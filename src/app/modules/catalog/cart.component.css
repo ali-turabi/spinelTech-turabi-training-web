@@ -1,0 +1,164 @@
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 72fr) minmax(17rem, 28fr);
+  align-items: start;
+  gap: clamp(.8rem, 1.5vw, 1.6rem);
+  color: var(--turabi-ink);
+}
+
+.cart-panel, .cart-confirm {
+  padding: clamp(.85rem, 1.45vw, 1.45rem);
+  border: 1px solid var(--turabi-line);
+  border-radius: 1.2rem;
+  background: #fff;
+  box-shadow: var(--turabi-shadow);
+}
+
+.cart-panel { --turabi-border-duration: 3s; min-width: 0; }
+.cart-toolbar, .cart-subtotal, .cart-summary-total, .cart-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+}
+
+.cart-toolbar { padding-bottom: .7rem; border-bottom: 1px solid #dce7f2; }
+.cart-search {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: .45rem;
+  border: 1px solid var(--turabi-action);
+  background: #f2f7fd;
+  border-radius: .7rem;
+  padding-inline: .7rem;
+}
+.cart-search:focus-within { outline: 2px solid var(--turabi-action); outline-offset: 2px; }
+.cart-search input {
+  width: min(100%, 15rem);
+  min-width: 0;
+  min-height: 2.5rem;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+}
+svg { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.cart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(4rem, 6vw, 6rem) 7rem clamp(4rem, 6vw, 6rem) 7rem;
+  align-items: center;
+  gap: clamp(.6rem, 1.6vw, 1.65rem);
+  min-height: 3.75rem;
+  padding: .35rem .2rem;
+  border-bottom: 1px solid #e0e9f3;
+  transition: background-color 180ms ease;
+}
+.cart-row:hover { background-color: #f5faff; }
+.cart-product { display: flex; align-items: center; min-width: 0; gap: .8rem; overflow-wrap: anywhere; }
+.cart-product app-image-thumbnail {
+  --thumbnail-size: clamp(2.65rem, 3.7vw, 3.75rem);
+  --thumbnail-fit: contain;
+  padding: .12rem;
+  transition: scale 220ms ease;
+}
+.cart-row:hover app-image-thumbnail { scale: 1.055; }
+.cart-unit, .cart-line-total { text-align: end; font-variant-numeric: tabular-nums; }
+.cart-line-total, .cart-footer strong { color: var(--turabi-action); }
+.cart-stepper {
+  display: grid;
+  grid-template-columns: 1fr minmax(2rem, auto) 1fr;
+  align-items: center;
+  border: 1px solid #b6cee8;
+  border-radius: .65rem;
+  background: #f1f7ff;
+  text-align: center;
+  font-weight: 700;
+}
+.cart-stepper button {
+  padding: 0;
+  min-height: 2.2rem;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: var(--turabi-action);
+  font-size: 1.15rem;
+  transition: background-color 180ms ease;
+}
+.cart-stepper button:hover:not(:disabled) { background-color: #dcecff; }
+
+.cart-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.2rem;
+  padding: .38rem .7rem;
+  border: 1px solid;
+  border-radius: .65rem;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.cart-button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .58; cursor: not-allowed; }
+.cart-clear { color: #153155; background: #f2f7fd; border-color: #d5e5f7; }
+.cart-remove { color: #aa1528; background: #fff; border-color: #e74451; }
+.cart-remove:hover:not(:disabled) { background: #fff0f2; }
+.cart-clear:hover:not(:disabled), .cart-continue:hover { background: #e6f2ff; }
+.cart-footer { padding-top: .9rem; font-weight: 600; }
+.cart-footer strong { display: inline-block; font-size: clamp(1.15rem, 1.55vw, 1.65rem); }
+.cart-empty { margin: 0; padding-block: 1rem; }
+
+.cart-summary { display: grid; gap: .85rem; }
+.cart-summary h2 { display: flex; align-items: center; gap: .6rem; margin: 0; padding-bottom: .8rem; border-bottom: 1px solid #dce7f2; font-size: clamp(1.2rem, 1.55vw, 1.55rem); }
+.cart-summary h2 svg { color: var(--turabi-action); }
+.cart-subtotal { padding: .25rem .45rem; flex-wrap: wrap; }
+.cart-summary-total { padding: .8rem; border: 1px solid var(--turabi-line); border-radius: .8rem; background: var(--turabi-wash); color: var(--turabi-action); font-size: clamp(1.15rem, 1.55vw, 1.55rem); }
+.cart-summary .cart-button { min-height: 2.85rem; white-space: normal; text-align: center; }
+.cart-continue { background: #f4f6f9; border-color: var(--turabi-accent); color: var(--turabi-action); }
+.cart-checkout {
+  position: relative;
+  overflow: hidden;
+  color: white;
+  border-color: var(--turabi-action);
+  background: linear-gradient(120deg, var(--turabi-action), var(--turabi-action-hover));
+}
+.cart-checkout:hover:not(:disabled) { box-shadow: 0 5px 15px rgb(11 31 58 / 30%); }
+.cart-checkout:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, #ffffff42 50%, transparent 65%);
+  pointer-events: none;
+  animation: cart-checkout-sweep 4.5s ease-in-out infinite;
+}
+
+.cart-confirm { color: var(--turabi-ink); width: min(26rem, calc(100% - 2rem)); }
+.cart-confirm::backdrop { background: #06172c85; }
+.cart-confirm h2 { font-size: 1.35rem; }
+.cart-confirm-actions { justify-content: flex-end; }
+.cart-row-exit { animation: cart-row-exit 200ms ease both; pointer-events: none; }
+@keyframes cart-row-exit { to { opacity: 0; translate: .65rem 0; } }
+@keyframes cart-checkout-sweep { 0% { transform: translateX(-100%); } 45%, 100% { transform: translateX(100%); } }
+
+@media (max-width: 68rem) {
+  .cart-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 36rem) {
+  .cart-row { grid-template-columns: minmax(2.6rem, 1fr) minmax(4rem, auto) minmax(3rem, auto) auto; gap: .45rem; padding-block: .55rem; font-size: .875rem; }
+  .cart-product { grid-column: 1 / -1; }
+  .cart-unit { text-align: start; }
+  .cart-stepper { grid-template-columns: minmax(1.5rem, 1fr) auto minmax(1.5rem, 1fr); gap: .15rem; }
+  .cart-button { padding-inline: .45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cart-row-exit, .cart-checkout::after { animation: none; }
+  .cart-row, .cart-row app-image-thumbnail, .cart-button, .cart-stepper button { transition: none; }
+  .cart-row:hover app-image-thumbnail { scale: 1; }
+}
+
+

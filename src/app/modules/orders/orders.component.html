@@ -1,0 +1,150 @@
+<section appAnimatedBorder class="record-panel orders-card admin-record-card orders-center" aria-label="orders" [attr.aria-busy]="isLoading()">
+  <header class="admin-record-toolbar">
+    <div class="orders-overview"><span class="orders-overview-icon"><svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 18v-8m9-5-9 5-9-5"/></svg></span>
+
+      <span class="order-count" role="status">
+        @if (!isLoading() && !listError()) {
+          {{ totalCount | number }} {{ hasFilters ? (totalCount === 1 ? 'matching order' : 'matching orders') : (totalCount === 1 ? 'order' : 'orders') }}
+        }
+      </span>
+    </div>
+    <div class="admin-record-filters orders-filters" role="group" aria-label="Order filters">
+      <span class="admin-record-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input class="form-control orders-number-filter" type="number" min="1" step="1" aria-label="Order number"
+        placeholder="Order number" #orderSearch [value]="orderIdFilter ?? ''" [disabled]="editingOrder !== null"
+        (change)="filterByOrderId(orderSearch.valueAsNumber)"></span>
+      <span class="turabi-field-border"><select class="form-select orders-status-filter" aria-label="Order status" [ngModel]="statusFilter"
+        [disabled]="isLoadingStatuses || statuses.length === 0 || editingOrder !== null"
+        (ngModelChange)="changeStatusFilter($event)">
+        <option [ngValue]="null">All statuses</option>
+        @for (status of statuses; track status.code) {
+          <option [ngValue]="status.value">{{ status.label }}</option>
+        }
+      </select></span>
+      <button type="button" class="btn btn-outline-primary admin-record-reset" [disabled]="!hasFilters || editingOrder !== null" (click)="clearFilters()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg> Clear filters</button>
+    </div>
+  </header>
+
+  @if (statusesError) {
+    <div class="alert alert-warning orders-notice">
+      <span role="alert">{{ statusesError }}</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadStatuses()">Retry statuses</button>
+    </div>
+  }
+
+
+  @if (readError) {
+    <p class="alert alert-danger orders-notice" role="alert">{{ readError }}</p>
+  }
+
+  <div class="table-responsive record-body stable-table-region order-results" [style.--stable-rows]="pageSize" [class.refreshing]="isLoading() && orders().length > 0" tabindex="0" role="region" aria-label="orders">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Customer</th>
+          <th scope="col">Date</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="amount">Total</th>
+          <th scope="col" class="order-edit-cell">Edit</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (isLoading() && !orders().length) {
+          <tr><td colspan="6" class="orders-state"><span role="status" class="visually-hidden">Loading orders…</span><span class="motion-skeleton admin-record-skeleton" aria-hidden="true"></span></td></tr>
+        } @else if (listError()) {
+          <tr>
+            <td colspan="6" class="orders-state">
+              <p class="text-danger mb-2" role="alert">{{ listError() }}</p>
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadOrders()">Try again</button>
+            </td>
+          </tr>
+        } @else {
+          @for (order of orders(); track order.id) {
+            <tr class="order-row" [style.--row-delay]="($index % 8) * 65 + 'ms'" [class.order-unread]="highlightedOrderIds.has(order.id)" [class.order-live]="liveHighlightIds().has(order.id)">
+              <th scope="row" class="order-id"><span class="admin-record-symbol"><svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 18v-8m9-5-9 5-9-5m4.5-2.5 9 5"/></svg></span> <a routerLink="." [queryParams]="{detail: order.id}" queryParamsHandling="merge" aria-haspopup="dialog" [id]="'view-order-' + order.id">#{{ order.id }}</a>
+                @if (highlightedOrderIds.has(order.id)) {
+                  <span class="visually-hidden">New order</span>
+                }
+              </th>
+              <td><div class="admin-entity"><span class="order-avatar" aria-hidden="true">{{ customerInitials(order.customerName) }}</span><span><bdi class="order-customer-name">{{ order.customerName?.trim() || 'Customer' }}</bdi>
+                <small class="admin-entity-id">#{{ order.userId }}</small></span></div>
+              </td>
+              <td><span class="admin-date"><svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>{{ order.orderDate | date:'mediumDate' }}</span></td>
+              <td><span class="order-status motion-value" [appMotionChange]="order.status" [attr.data-status]="statusCodeFor(order.status)"><svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/>@switch (statusCodeFor(order.status)?.toLowerCase()) { @case ('pending') { <path d="M12 7v5l3 2"/> } @case ('shipped') { <path d="M3 9h11v7H3zm11 2h4l3 3v2h-7"/><circle cx="7" cy="17" r="1"/><circle cx="18" cy="17" r="1"/> } @case ('cancelled') { <path d="m9 9 6 6m0-6-6 6"/> } @default { <path d="m8 12 3 3 5-6"/> } }</svg> {{ order.status }}</span></td>
+              <td class="amount">{{ order.totalAmount | number:'1.2-2' }}</td>
+              <td class="order-edit-cell">
+                @if (nextStatusFor(order.status)) {
+                  <button type="button" class="btn btn-sm btn-outline-primary edit-order" title="Edit order status"
+                    [attr.aria-label]="'Edit status for order #' + order.id" (click)="openEditor(order)">
+                    <svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16v4h4L20 8l-4-4zM13 7l4 4"/></svg> Edit
+                  </button>
+                } @else {
+                  <span class="action-note">
+                    {{ isLoadingStatuses ? 'Loading statuses…' : statusesError ? 'Status options unavailable' : 'No further status changes' }}
+                  </span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="orders-state">
+                {{ hasFilters ? 'No orders match your filters' : 'No orders yet' }}
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="orders-pagination table-pagination admin-record-pagination stable-footer">
+    
+    @if (!isLoading() && !listError() && orders().length > 0 ) {
+      <nav class="table-page-navigation" aria-label="Order pagination">
+        <span>Showing {{ firstOrderNumber | number }}–{{ (firstOrderNumber + orders().length - 1) | number }} of {{ totalCount | number }} orders · Page {{ pageNumber }} of {{ totalPages }}</span>
+        <div class="order-page-buttons">
+          <button type="button" class="order-page-button" aria-label="Previous page"
+            [disabled]="pageNumber <= 1" (click)="changePage(pageNumber - 1)"><span aria-hidden="true">‹</span></button>
+          @for (page of visiblePages; track page) {
+            <button type="button" class="order-page-button" [attr.aria-label]="'Page ' + page"
+              [attr.aria-current]="page === pageNumber ? 'page' : null" (click)="changePage(page)">{{ page }}</button>
+          }
+          <button type="button" class="order-page-button" aria-label="Next page"
+            [disabled]="!hasNextPage" (click)="changePage(pageNumber + 1)"><span aria-hidden="true">›</span></button>
+        </div>
+      </nav>
+    }
+  </footer>
+</section>
+
+<dialog appAnimatedBorder #statusDialog class="status-dialog" aria-labelledby="status-dialog-title"
+  (cancel)="cancelEditor($event)" (close)="editingOrder = null">
+  @if (editingOrder; as order) {
+    <form class="status-editor" (submit)="saveSelectedStatus($event)">
+      <header>
+        <h2 id="status-dialog-title">Edit status · Order <a routerLink="." [queryParams]="{detail: order.id}" queryParamsHandling="merge" aria-haspopup="dialog" [id]="'view-order-' + order.id">#{{ order.id }}</a></h2>
+        <dl class="edit-order-facts"><div><dt>Customer</dt><dd>{{ order.customerName || 'Customer' }}</dd></div><div><dt>Current status</dt><dd>{{ order.status }}</dd></div><div><dt>Total</dt><dd>{{ order.totalAmount | number:'1.2-2' }}</dd></div></dl>
+      </header>
+      <label for="next-order-status" class="form-label mb-0">New status</label>
+      <span class="turabi-field-border"><select #nextStatusSelect id="next-order-status" class="form-select" autofocus
+        [disabled]="isSaving" (change)="selectedStatus = nextStatusSelect.value">
+        <option value="">Choose status</option>
+        @if (nextStatusFor(order.status); as nextStatus) {
+          <option [value]="nextStatus.value">{{ nextStatus.label }}</option>
+        }
+      </select></span>
+      @if (updateError) {
+        <p class="small text-danger mb-0" role="alert">{{ updateError }}</p>
+      }
+      <footer class="status-editor-actions">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving" (click)="closeEditor()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving || !selectedStatus">
+          {{ isSaving ? 'Saving…' : 'Save status' }}
+        </button>
+      </footer>
+    </form>
+  }
+</dialog>
+
+<app-order-details-dialog [detailId]="detailId" [details]="detail" [detailLoading]="detailLoading"
+  [detailError]="detailError" (dismiss)="closeDetails()"></app-order-details-dialog>

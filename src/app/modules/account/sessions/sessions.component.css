@@ -1,0 +1,170 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.session-page {
+  gap: .75rem;
+  min-width: 0;
+}
+
+.session-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid var(--turabi-line);
+}
+
+.session-heading {
+  min-width: 0;
+}
+
+.session-heading .admin-record-heading {
+  align-items: center;
+  margin-bottom: .25rem;
+}
+
+.session-heading .admin-record-heading h2 {
+  color: var(--turabi-ink);
+}
+
+.session-heading p {
+  margin: 0;
+  color: var(--turabi-muted);
+  font-size: .88rem;
+}
+
+.session-actions,
+.session-confirmation > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.session-actions .btn,
+.session-confirmation .btn,
+.session-revoke {
+  min-height: 2.45rem;
+}
+
+.session-table-region {
+  min-width: 0;
+  padding: 0;
+}
+
+.session-table {
+  width: 100%;
+  min-width: 66rem;
+  border-collapse: collapse;
+}
+
+.session-table th,
+.session-table td {
+  padding: .68rem .8rem;
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.session-table tbody th {
+  font-weight: 650;
+}
+
+.session-table tbody tr.session-current > * {
+  background-color: #f0f6ff;
+}
+
+.session-device {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.session-device-icon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--turabi-line);
+  border-radius: .6rem;
+  color: var(--turabi-action);
+  background: #e9eef5;
+}
+
+.session-device-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.session-device-name {
+  display: block;
+}
+
+.session-current-badge {
+  display: inline-flex;
+  margin-top: .15rem;
+  padding: .08rem .4rem;
+  border-radius: 999px;
+  color: var(--turabi-action);
+  background: #e9eef5;
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.session-state {
+  padding: 1rem;
+  color: var(--turabi-muted);
+  text-align: center !important;
+}
+
+.session-error,
+.session-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .85rem 1rem;
+  border: 1px solid #f1c7ce;
+  border-radius: .75rem;
+  color: #8d2432;
+  background: #fff7f7;
+}
+
+.session-error p,
+.session-confirmation p {
+  margin: 0;
+}
+
+.session-confirmation {
+  border-color: #f0d7a6;
+  color: #704b0b;
+  background: #fffaf0;
+}
+
+.session-confirmation > div {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 767px) {
+  .session-toolbar {
+    display: grid;
+  }
+
+  .session-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .session-actions .btn {
+    white-space: normal;
+  }
+
+  .session-actions .btn:first-child {
+    grid-column: 1 / -1;
+  }
+}

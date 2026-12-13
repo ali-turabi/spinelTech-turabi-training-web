@@ -1,0 +1,119 @@
+<section appAnimatedBorder class="record-panel notification-list" [class.admin-inbox]="!state.customer()" aria-label="Notifications">
+  <header>
+    @if (state.customer()) {
+      <div class="notification-heading"><span>{{ state.unreadCount() }} unread</span></div>
+    } @else {
+      <div class="inbox-overview">
+        <div class="inbox-unread"><strong>{{ state.unreadCount() }}</strong><span>Unread notifications</span></div>
+      </div>
+    }
+    <div class="notification-filters" [formGroup]="filters">
+      <span class="turabi-field-border inbox-search">@if (!state.customer()) { <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> }<input class="form-control" type="search" formControlName="search" aria-label="Search notifications" placeholder="Search notifications" /></span>
+      <span class="turabi-field-border"><select class="form-select" formControlName="category" aria-label="Category">
+        <option value="">All categories</option><option value="Orders">Orders</option><option value="Inventory">Inventory</option><option value="System">System</option>
+      </select></span>
+      <span class="turabi-field-border"><select class="form-select" formControlName="type" aria-label="Notification type">
+        <option value="">All types</option>
+        @for (type of types; track type[0]) { <option [value]="type[0]">{{ type[1] }}</option> }
+      </select></span>
+      <span class="turabi-field-border"><select class="form-select" formControlName="isRead" aria-label="Read status">
+        <option [ngValue]="null">All read states</option><option [ngValue]="false">Unread</option><option [ngValue]="true">Read</option>
+      </select></span>
+      <span class="turabi-field-border"><select class="form-select" formControlName="isResolved" aria-label="Resolution">
+        <option [ngValue]="null">All resolutions</option><option [ngValue]="false">Unresolved</option><option [ngValue]="true">Resolved</option>
+      </select></span>
+      <span class="turabi-field-border"><select class="form-select" formControlName="oldestFirst" aria-label="Sort notifications">
+        <option [ngValue]="false">Newest first</option><option [ngValue]="true">Oldest first</option>
+      </select></span>
+      @if (!state.customer()) {
+        <button type="button" class="btn btn-outline-primary inbox-reset" (click)="filters.reset()">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg> Clear filters
+        </button>
+      }
+    </div>
+  </header>
+
+  <div class="record-body stable-content stable-notifications" tabindex="0" role="region" aria-label="Notification results" [style.--stable-rows]="pageSize">
+  @if (state.readError()) { <p class="alert alert-danger mx-3" role="alert">{{ state.readError() }}</p> }
+  @if (error()) {
+    <div class="p-3"><p role="alert">{{ error() }}</p><button type="button" class="btn btn-sm btn-outline-primary" (click)="load(page()?.pageNumber ?? 1)">Try again</button></div>
+  } @else if (loading() && !page()) {
+    <p class="p-3" role="status">Loading notifications…</p>
+  } @else {
+    <div class="notification-results" aria-label="Notifications" [attr.aria-busy]="loading()">
+      @for (item of entries(); track item.id) {
+        <article appMotion="row" [motionIndex]="$index" [class.unread]="!item.isRead" [class.inbox-arrival]="arrivedIds().has(item.id)" [attr.data-kind]="state.customer() ? null : item.notificationType" [appReadWhenVisible]="item">
+          @if (!state.customer()) {
+            <span class="inbox-state" [class.is-unread]="!item.isRead">
+              <span class="visually-hidden">{{ item.isRead ? 'Read' : 'Unread' }}</span>
+            </span>
+            <span class="inbox-icon" [attr.data-kind]="item.notificationType" [attr.data-category]="item.category">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                @switch (item.notificationType) {
+                  @case ('NewOrder') { <path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/> }
+                  @case ('OrderPlaced') { <path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/> }
+                  @case ('OrderCancelled') { <circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/> }
+                  @case ('OrderStatusChanged') { <path d="M20 7v5h-5M4 17v-5h5m-4-3a8 8 0 0 1 13-3l2 2M4 16l2 2a8 8 0 0 0 13-3"/> }
+                  @case ('StockRestored') { <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/> }
+                  @default {
+                    @if (item.category === 'Inventory') { <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/> }
+                    @else { <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/> }
+                  }
+                }
+              </svg>
+            </span>
+          } @else { <span class="notification-icon" aria-hidden="true">{{ icon(item.category) }}</span> }
+          <div class="notification-copy">
+            @if (link(item); as route) {
+              <a [routerLink]="route" [queryParams]="{ detail: item.relatedEntityId }" (click)="state.markRead(item)">{{ item.title }}</a>
+            } @else {
+              <strong>{{ item.title }}</strong>
+            }
+            <p>{{ item.message }}</p>
+            @if (state.customer()) { <small>{{ item.category }} · {{ relativeTime(item.createdAt) }} @if (item.category === 'Inventory') { · {{ item.isResolved ? 'Resolved' : 'Unresolved' }} } @if (!item.isRead) { · Unread }</small> }
+          </div>
+          @if (!state.customer()) {
+            <div class="inbox-meta">
+              <span class="inbox-category" [attr.data-category]="item.category">{{ item.category }}</span>
+              @if (item.category === 'Inventory') { <small>{{ item.isResolved ? 'Resolved' : 'Unresolved' }}</small> }
+            </div>
+            <time class="inbox-time" [attr.datetime]="item.createdAt">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              {{ relativeTime(item.createdAt) }}
+            </time>
+            @if (link(item)) {
+              <span class="inbox-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+            }
+          }
+        </article>
+      } @empty {
+        <p class="notification-empty" role="status">No notifications match your filters.</p>
+      }
+    </div>
+  }
+
+  </div>
+  <div class="stable-footer adaptive-footer">
+  @if (page(); as current) {
+    @if (current.totalPages > 1 || (!state.customer() && current.totalCount > 0)) {
+      <nav class="table-pagination admin-record-pagination" aria-label="Notification pagination">
+        @if (state.customer()) {
+          <span>Page {{ current.pageNumber }} of {{ current.totalPages }}</span>
+        } @else {
+          <span class="inbox-total">{{ current.totalCount }} {{ current.totalCount === 1 ? 'notification' : 'notifications' }}</span>
+        }
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="loading() || current.pageNumber <= 1" (click)="load(current.pageNumber - 1)">Previous</button>
+        @if (!state.customer()) { <span class="inbox-page" aria-current="page" [attr.aria-label]="'Page ' + current.pageNumber">{{ current.pageNumber }}</span> }
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="loading() || current.pageNumber >= current.totalPages" (click)="load(current.pageNumber + 1)">Next</button>
+      </nav>
+    }
+  }
+  </div>
+</section>
+
+
+
+
+
+
+

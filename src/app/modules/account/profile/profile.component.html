@@ -1,0 +1,77 @@
+@if (profile?.role === 'Customer') {
+  <h1 class="profile-page-heading">My Profile</h1>
+}
+
+@if (isLoading) {
+  <p class="profile-state" role="status">Loading your profile…</p>
+} @else if (errorMessage) {
+  <div class="profile-state">
+    <p class="profile-error" role="alert">{{ errorMessage }}</p>
+    <button type="button" class="btn btn-outline-primary" (click)="loadProfile()">Try again</button>
+  </div>
+} @else if (profile) {
+  <article class="profile-card" aria-labelledby="profile-name">
+    <section class="profile-overview">
+      <div class="profile-photo">
+        <button type="button" class="profile-avatar" aria-label="Profile photo options" aria-haspopup="dialog"
+          [disabled]="photoEditor.busy()" (click)="photoOptions.showModal()">
+          @if (profileImage.url(); as avatarUrl) {
+            <img [src]="avatarUrl" alt="">
+          } @else {
+            <span>{{ initials || 'T' }}</span>
+          }
+        </button>
+        <dialog #photoOptions class="profile-photo-dialog profile-options" aria-labelledby="photo-options-title">
+          <header class="profile-dialog-header">
+            <h3 id="photo-options-title">Profile photo</h3>
+            <button type="button" class="btn-close" aria-label="Close photo options" (click)="photoOptions.close()"></button>
+          </header>
+          <div class="profile-photo-actions">
+            @if (profileImage.url()) {
+              <button type="button" class="btn btn-outline-primary" (click)="photoOptions.close(); photoPreview.showModal()">
+                <span aria-hidden="true">◉</span> View photo
+              </button>
+            }
+            <button type="button" class="btn btn-outline-primary" (click)="photoOptions.close(); photoEditor.openPicker()">
+              <span aria-hidden="true">✎</span> {{ profileImage.url() ? 'Change photo' : 'Add photo' }}
+            </button>
+            @if (profileImage.url()) {
+              <button type="button" class="btn btn-outline-danger" (click)="photoOptions.close(); photoEditor.action('delete')">
+                <span aria-hidden="true">×</span> Remove photo
+              </button>
+            }
+          </div>
+        </dialog>
+        <dialog #photoPreview class="profile-photo-dialog profile-preview-dialog" aria-label="Profile photo preview">
+          <button type="button" class="btn-close d-block ms-auto mb-2" aria-label="Close photo preview" (click)="photoPreview.close()"></button>
+          @if (profileImage.url(); as photoUrl) {
+            <img class="profile-photo-preview" [src]="photoUrl" alt="Your profile photo">
+          }
+        </dialog>
+      </div>
+
+      <div class="profile-info">
+        <p class="profile-eyebrow">Account profile</p>
+        <h2 id="profile-name">{{ profile.fullName }}</h2>
+        <span class="profile-role">{{ profile.role }}</span>
+        <dl class="profile-email">
+          <div>
+            <dt>Email address</dt>
+            <dd>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <path d="m3 7 9 6 9-6"/>
+              </svg>
+              <span>{{ profile.email }}</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <app-image-manager #photoEditor kind="user" (changed)="photoChanged()"/>
+    @if (profileImage.error()) {
+      <p class="profile-error" role="alert">{{ profileImage.error() }}</p>
+    }
+  </article>
+}

@@ -1,0 +1,156 @@
+<section appAnimatedBorder class="record-panel accounts-card accounts-center" aria-label="accounts" [attr.aria-busy]="loading()">
+  <header class="accounts-toolbar">
+
+    <div class="accounts-overview" aria-live="polite"><span class="accounts-symbol"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2H3m13-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2h-3"/></svg></span>@if (results(); as page) { <strong>{{ page.totalCount }} {{ page.totalCount === 1 ? 'account' : 'accounts' }}</strong> }</div>
+    <div class="accounts-filters" role="group" aria-label="Account filters">
+      <label class="accounts-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input #accountSearch class="form-control" type="search" maxlength="200"
+        aria-label="Search accounts" placeholder="Search by name, email, or account ID"
+        [value]="term()" (input)="search(accountSearch.value)"></label>
+      <select #statusFilter class="form-select" aria-label="Account status"
+        [value]="status()" (change)="filterStatus(statusFilter.value)">
+        <option value="">All statuses</option>
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
+      <button type="button" class="btn btn-outline-primary" [disabled]="!term()" (click)="search('')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg> Clear search</button>
+    </div>
+  </header>
+  <div class="table-responsive record-body stable-table-region accounts-results" [style.--stable-rows]="accountPageSize" [class.refreshing]="loading() && results()" tabindex="0" role="region" aria-label="Account results">
+    <table class="table accounts-table" role="table">
+      <colgroup><col class="identity-column"><col class="email-column"><col class="quantity-column"><col class="quantity-column"><col class="total-column"><col class="status-column"><col class="actions-column"></colgroup>
+      <thead role="rowgroup"><tr role="row"><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Orders</th><th scope="col">Delivered</th><th scope="col">Delivered total</th><th scope="col">Status</th><th scope="col" class="account-actions-heading">Actions</th></tr></thead>
+      <tbody role="rowgroup">
+        @if (loading() && !results()) {
+          <tr><td colspan="7" class="p-4 text-center"><span role="status">Loading accounts…</span></td></tr>
+        } @else if (error()) {
+          <tr><td colspan="7" class="p-4 text-center">
+            <p role="alert">{{ error() }}</p>
+            <button class="btn btn-outline-primary" type="button" (click)="load(1)">Retry</button>
+          </td></tr>
+        } @else {
+          @for (account of results()?.items ?? []; track account.id) {
+            <tr appMotion="row" [motionIndex]="$index" role="row" class="account-row">
+              <th scope="row" class="admin-identity-cell" role="rowheader">
+                <div class="admin-entity"><span class="account-avatar" [attr.data-tone]="account.id % 3" aria-hidden="true">{{ initials(account.fullName) }}</span><span><bdi class="admin-entity-name">{{ account.fullName }}</bdi>
+                <small class="admin-entity-id">#{{ account.id }}</small></span></div>
+              </th>
+              <td class="admin-account-email" role="cell"><bdi class="account-email-value" tabindex="0" [attr.title]="account.email">{{ account.email }}</bdi></td>
+              <td class="admin-numeric" role="cell"><span class="account-mobile-label" aria-hidden="true">Orders</span>{{ account.orderCount }}</td>
+              <td class="admin-numeric" role="cell"><span class="account-mobile-label" aria-hidden="true">Delivered</span>{{ account.deliveredCount }}</td>
+              <td class="admin-numeric admin-money" role="cell"><span class="account-mobile-label" aria-hidden="true">Delivered total</span>{{ account.deliveredTotal | number:'1.2-2' }}</td>
+              <td class="account-status-cell" role="cell"><span class="account-status" [class.active]="account.isActive" [appMotionChange]="account.isActive">
+                {{ account.isActive ? 'Active' : 'Inactive' }}
+              </span></td>
+              <td class="account-actions" role="cell"><div><button type="button" class="btn btn-sm btn-outline-primary"
+                  [attr.aria-label]="'View report for ' + account.fullName + ', account ' + account.id"
+                  (click)="openHistory(account, historyDialog)"><svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4m6 4V8m6 8V4"/></svg> View report</button>
+                <button type="button" class="btn btn-sm" [class.btn-outline-danger]="account.isActive"
+                  [class.btn-outline-success]="!account.isActive" [disabled]="loading()" (click)="openStatus(account, statusDialog)">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v9M6 5a9 9 0 1 0 12 0"/></svg> {{ account.isActive ? 'Deactivate' : 'Reactivate' }}
+                </button></div></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="p-4 text-center">{{ term().trim() ? 'No accounts match your search.' : 'No accounts yet.' }}</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="stable-footer accounts-footer">
+  @if (results(); as page) {
+    @if (page.totalPages > 0) {
+      <nav class="accounts-pagination" aria-label="Account pages">
+        <span>Page {{ page.pageNumber }} of {{ page.totalPages }} · {{ page.totalCount }} {{ page.totalCount === 1 ? 'account' : 'accounts' }}</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="loading() || page.pageNumber <= 1"
+          (click)="load(page.pageNumber - 1)">‹ Previous</button>
+        <strong aria-current="page" class="accounts-page-number">{{ page.pageNumber }}</strong>
+        <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="loading() || page.pageNumber >= page.totalPages"
+          (click)="load(page.pageNumber + 1)">Next ›</button>
+      </nav>
+    }
+  }
+  </div>
+</section>
+
+
+<dialog appAnimatedBorder #historyDialog class="accounts-dialog accounts-report p-0" aria-labelledby="history-title" (close)="closeHistory()">
+  <header class="accounts-dialog-header">
+    <div>
+      <h2 id="history-title">Customer report</h2>
+      <div><bdi>{{ customer()?.fullName }}</bdi> · #{{ customer()?.id }}</div>
+      <small class="text-body-secondary">{{ customer()?.email }}</small>
+    </div>
+    <button autofocus type="button" class="btn-close" aria-label="Close history" (click)="historyDialog.close()"></button>
+  </header>
+  <div class="accounts-dialog-body stable-content" [attr.aria-busy]="historyLoading()">
+    @let page = history();
+    @if (historyError()) {
+      <p role="alert">{{ historyError() }}</p>
+      <button type="button" class="btn btn-outline-primary" (click)="loadHistory(history()?.pageNumber ?? 1)">Retry</button>
+    } @else if (historyLoading()) {
+      <p role="status" class="mb-0">Loading order history…</p>
+    } @else if (page) {
+      <dl class="accounts-report-facts">
+        <div><dt>Total orders</dt><dd>{{ page.totalCount }}</dd></div>
+        <div><dt>Delivered orders</dt><dd>{{ customer()?.deliveredCount }}</dd></div>
+        <div><dt>Delivered order total</dt><dd>{{ page.deliveredOrderTotal | number:'1.2-2' }}</dd></div>
+      </dl>
+      @if (page.items.length) {
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Customer orders">
+          <table class="table mb-0">
+            <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="text-end">Total</th></tr></thead>
+            <tbody role="rowgroup">
+              @for (order of page.items; track order.id) {
+                <tr>
+                  <th scope="row" class="admin-identity-cell" role="rowheader"><a routerLink="/admin/orders" [queryParams]="{detail: order.id}">#{{ order.id }}</a></th>
+                  <td>{{ order.orderDate | date:'mediumDate' }}</td><td>{{ order.status }}</td>
+
+              <td class="text-end">{{ order.totalAmount | number:'1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (page.totalPages > 1) {
+          <nav class="d-flex align-items-center gap-2 mt-3" aria-label="Order history pages">
+            <span class="me-auto">Page {{ page.pageNumber }} of {{ page.totalPages }}</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="page.pageNumber <= 1"
+              (click)="loadHistory(page.pageNumber - 1)">Previous</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="loading() || page.pageNumber >= page.totalPages"
+              (click)="loadHistory(page.pageNumber + 1)">Next</button>
+          </nav>
+        }
+      } @else { <p class="mb-0">This customer has no orders yet.</p> }
+    }
+  </div>
+</dialog>
+
+
+
+
+<dialog appAnimatedBorder #statusDialog class="accounts-dialog accounts-confirm" aria-labelledby="status-title" (cancel)="preventStatusCancel($event)">
+  <h2 id="status-title">{{ statusTarget()?.isActive ? 'Deactivate customer?' : 'Reactivate customer?' }}</h2>
+  <p><bdi>{{ statusTarget()?.fullName }}</bdi> · #{{ statusTarget()?.id }}</p>
+  <p>{{ statusTarget()?.isActive ? 'This customer will be signed out and unable to sign in.' : 'This customer will be able to sign in again.' }}</p>
+  @if (statusError()) { <p class="alert alert-danger" role="alert">{{ statusError() }}</p> }
+  <div class="d-flex flex-wrap justify-content-end gap-2">
+    <button type="button" autofocus class="btn btn-outline-secondary" [disabled]="savingStatus()" (click)="statusDialog.close()">Cancel</button>
+    <button type="button" class="btn" [class.btn-danger]="statusTarget()?.isActive" [class.btn-primary]="!statusTarget()?.isActive"
+      [disabled]="savingStatus()" (click)="saveStatus(statusDialog)">
+      {{ savingStatus() ? 'Saving…' : statusTarget()?.isActive ? 'Deactivate customer' : 'Reactivate customer' }}
+    </button>
+  </div>
+</dialog>
+
+
+
+
+
+
+
+
+
+
+
+
+

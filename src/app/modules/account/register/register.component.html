@@ -1,0 +1,102 @@
+<main class="auth-page auth-register">
+  <div class="auth-shell">
+    <section class="auth-panel" aria-labelledby="register-title">
+      <div class="auth-content">
+        <img class="auth-logo" src="assets/login-wordmark-navy.png" width="1026" height="177" alt="Turabi Ecommerce">
+
+        <header class="auth-intro">
+          <h1 class="auth-title" id="register-title">Create your account</h1>
+          <p class="auth-description">Set up your Turabi account to track orders and manage your details.</p>
+        </header>
+
+        <form
+          [formGroup]="registerForm"
+          (ngSubmit)="onSubmit()"
+          [attr.aria-busy]="isSubmitting"
+          novalidate
+        >
+          <div class="auth-fields">
+            <div class="auth-field">
+              <label class="auth-field-label" for="register-full-name">Full name</label>
+              <input
+                id="register-full-name"
+                type="text"
+                class="auth-input-control"
+                formControlName="fullName"
+                autocomplete="name"
+                aria-describedby="register-full-name-error"
+                [attr.aria-invalid]="fullName.touched && fullName.invalid"
+                required
+              >
+              <div id="register-full-name-error" class="auth-field-error" aria-live="polite">
+                @if (fullName.touched && fullName.hasError('required')) {
+                  <p>Enter your full name.</p>
+                }
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <label class="auth-field-label" for="register-email">Email address</label>
+              <input
+                id="register-email"
+                type="email"
+                class="auth-input-control"
+                formControlName="email"
+                autocomplete="email"
+                aria-describedby="register-email-error"
+                [attr.aria-invalid]="email.touched && email.invalid"
+                required
+              >
+              <div id="register-email-error" class="auth-field-error" aria-live="polite">
+                @if (email.touched && email.hasError('required')) {
+                  <p>Enter your email address.</p>
+                } @else if (email.touched && email.hasError('email')) {
+                  <p>Enter a valid email address.</p>
+                }
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <label class="auth-field-label" for="register-password">Password</label>
+              <div class="auth-password-shell">
+                <input
+                  id="register-password"
+                  [type]="showPassword ? 'text' : 'password'"
+                  class="auth-input-control auth-password-control"
+                  formControlName="password"
+                  autocomplete="new-password"
+                  aria-describedby="register-password-error"
+                  [attr.aria-invalid]="password.touched && password.invalid"
+                  required
+                >
+                <button
+                  class="auth-password-toggle"
+                  type="button"
+                  aria-controls="register-password"
+                  [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                  (click)="showPassword = !showPassword"
+                >{{ showPassword ? 'Hide' : 'Show' }}</button>
+              </div>
+              <div id="register-password-error" class="auth-field-error" aria-live="polite">
+                @if (password.touched && password.hasError('required')) {
+                  <p>Enter your password.</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-primary-action auth-submit" [disabled]="isSubmitting">
+            @if (isSubmitting) {
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              Creating account…
+            } @else {
+              Create account
+            }
+          </button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a class="auth-switch-link" routerLink="/account/login">Sign in</a></p>
+      </div>
+    </section>
+  </div>
+</main>

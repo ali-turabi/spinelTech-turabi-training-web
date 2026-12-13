@@ -1,0 +1,143 @@
+:root {
+  --motion-fast: 150ms;
+  --motion-ui: 240ms;
+  --motion-page: 330ms;
+  --motion-ease: cubic-bezier(.2,.75,.25,1);
+  --motion-spring: cubic-bezier(.2,1.35,.35,1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: none; opacity: 0; }
+  ::view-transition-new(root) { animation: turabi-route-wipe var(--motion-page) var(--motion-ease) both; }
+
+  .workspace > app-dashboard-header,
+  .content :is(h1, .products-toolbar, .categories-toolbar, .orders-header, .lookups-toolbar) { animation: turabi-route-in var(--motion-page) var(--motion-ease) both; }
+  .dashboard-layout > app-dashboard-nav { animation: turabi-sidebar var(--motion-page) var(--motion-ease) both; }
+  :is(.admin-workspace, .dashboard-layout, .not-found-page) :is(.btn, .primary-action, .secondary-action),
+  .dashboard-layout :is(.form-control, .form-select, .form-check-input) {
+    transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast),
+      background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+  }
+  :is(.dashboard-layout, .not-found-page) :is(.btn, .primary-action, .secondary-action):active:not(:disabled) {
+    transform: scale(.97);
+  }
+  .dashboard-layout :is(.invalid-feedback, .alert, [role="alert"]),
+  :is(.products-state, .orders-state, .categories-state, .lookups-state) > [role="status"],
+  :is(.image-manager .preview, .order-detail .shop-row) { animation: turabi-feedback var(--motion-ui) var(--motion-ease) both; }
+  .dashboard-layout details[open] > :not(summary) {
+    transform-origin: top center;
+    animation: turabi-menu var(--motion-ui) var(--motion-ease) both;
+  }
+  :is(.catalog-gallery, .avatar-dialog, .status-editor)[open] { animation: turabi-menu var(--motion-page) var(--motion-ease) both; }
+  dialog[open]::backdrop { animation: turabi-backdrop var(--motion-ui) ease-out both; }
+  .dashboard-layout :is(.nav-icon, .profile-avatar, .category-icon, .bell-count),
+  .motion-product, .motion-product .catalog-image img { transition: transform var(--motion-ui) var(--motion-ease), box-shadow var(--motion-ui), background-color var(--motion-ui); }
+  .dashboard-layout :is(.nav-row:hover, .nav-row:focus-visible) .nav-icon { transform: translateX(2px) scale(1.08); }
+  .admin-workspace tbody tr > td, .notification-list article, .notification-menu li {
+    transition: background-color var(--motion-ui) var(--motion-ease), color var(--motion-ui);
+  }
+  .order-unread > td { animation: turabi-highlight 720ms ease-out; }
+  :is(.motion-order-success, .motion-cart-success)::before {
+    content: '';
+    display: inline-block;
+    width: .45em;
+    height: .8em;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    margin-inline: .2em .65em;
+    transform: rotate(45deg);
+    animation: turabi-check 400ms var(--motion-spring) both;
+  }
+  .motion-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, #ffffffa0 50%, transparent 80%);
+    animation: turabi-shimmer 1.45s linear infinite;
+  }
+}
+
+.motion-skeleton {
+  position: relative;
+  overflow: hidden;
+  min-height: 12rem;
+  aspect-ratio: 4/5;
+  border-radius: .8rem;
+  background: #e8eef6;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .motion-product:is(:hover, :focus-within) { transform: translateY(-4px); box-shadow: 0 12px 24px #1326411c; }
+  .motion-product .catalog-image { overflow: hidden; }
+  .motion-product:hover .catalog-image img { transform: scale(1.065); }
+  .profile-avatar:hover { transform: translateY(-3px); }
+  .notification-menu li:hover .category-icon, .notification-list article:hover .category-icon { transform: scale(1.12); }
+}
+
+@keyframes turabi-route-in { from { opacity: .65; translate: 0 7px; } to { opacity: 1; translate: none; } }
+@keyframes turabi-route-wipe { from { opacity: .78; clip-path: inset(0 0 1.4%); } to { opacity: 1; clip-path: inset(0); } }
+@keyframes turabi-sidebar { from { opacity: .7; translate: -10px 0; } }
+@keyframes turabi-feedback { from { opacity: .6; translate: 0 4px; } }
+@keyframes turabi-menu { from { opacity: .55; scale: .97; translate: 0 -5px; } }
+@keyframes turabi-backdrop { from { opacity: 0; } }
+@keyframes turabi-highlight { from { background-color: #cbe3ff; } }
+@keyframes turabi-check { from { opacity: .5; scale: .25; } }
+@keyframes turabi-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
+
+.motion-value { display: inline-block; }
+.motion-bell-icon { transform-origin: center top; }
+
+@media (prefers-reduced-motion: no-preference) {
+  app-image-thumbnail img.image-loaded { animation: turabi-image-in 260ms var(--motion-ease); }
+  :is(.categories-card, .lookups-card, .products-card) .empty-row,
+  :is(.shop-panel, .notification-list) [role="status"] { animation: turabi-feedback var(--motion-ui) var(--motion-ease); }
+  .nav-row.active::before { animation: turabi-active-indicator var(--motion-ui) var(--motion-spring); }
+  .dashboard-layout .list-filter-toolbar .form-control:focus-visible { box-shadow: 0 0 0 3px rgb(154 109 53 / 16%); }
+}
+@keyframes turabi-image-in { from { opacity: .6; } }
+@keyframes turabi-active-indicator { from { opacity: .45; scale: 1 .45; } }
+
+.order-confirmation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.2rem;
+  margin-bottom: 1rem;
+  border: 1px solid #c1dfd5;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 0% 0%, #dbf2e9, #f5fbf8 65%);
+  color: #183d35;
+}
+.order-confirmation h2 { font-size: clamp(1.2rem, 3vw, 1.75rem); margin-bottom: .3rem; }
+.confirmation-mark { width: 3.4rem; height: 3.4rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .confirmation-mark circle, .confirmation-mark path { stroke-dasharray: 100; animation: turabi-stroke .56s var(--motion-ease) both; }
+  .confirmation-mark path { animation-delay: .36s; }
+  .workspace .notification-toasts article { animation: turabi-panel-unfold .32s var(--motion-ease) both; }
+  :is(.product-dialog, .category-dialog, .lookup-dialog, .avatar-dialog)[open] > :first-child {
+    animation: turabi-panel-unfold .36s var(--motion-ease) both;
+  }
+  :is(.orders-card,.products-card,.categories-card,.lookups-card) thead th {
+    background-image: linear-gradient(90deg, #7ab6ff26, transparent);
+    background-repeat: no-repeat;
+    animation: turabi-table-scan .58s var(--motion-ease) both;
+  }
+  :is(.auth-panel,.not-found-card) h1 { animation: turabi-title-mask .65s var(--motion-ease) both; }
+  app-image-thumbnail img { transition: scale .34s var(--motion-ease); }
+}
+@keyframes turabi-stroke { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes turabi-panel-unfold { from { clip-path: inset(0 0 100% round 1rem); } to { clip-path: inset(0); } }
+@keyframes turabi-table-scan { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+@keyframes turabi-title-mask { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+

@@ -1,0 +1,88 @@
+<section class="image-manager" aria-label="Image management"
+  [class.profile-crop-editor]="kind() === 'user'"
+  [hidden]="kind() === 'user' && (!error() || previews().length > 0)">
+  <h3>{{ kind() === 'product' ? 'Product images' : kind() === 'category' ? 'Category image' : 'Adjust profile photo' }}</h3>
+  @if (!canUpload) {
+    <p class="text-body-secondary">Choose images now. They’ll upload after you save this {{ kind() }}.</p>
+  }
+  @if (canUpload) {
+    @if (kind() === 'product') {
+      @if (loading()) { <p role="status">Loading images…</p> }
+      @for (image of images(); track image.id; let index = $index; let first = $first; let last = $last) {
+        <div class="image-row">
+          <app-image-thumbnail [path]="image.imagePath" [alt]="'Product image ' + (index + 1)" />
+          @if (image.isPrimary) { <span class="badge text-bg-primary">Primary</span> }
+          @else { <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="busy()" (click)="action(image.id + '/primary')">Set primary</button> }
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy() || first" (click)="move(index, -1)">Move up</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy() || last" (click)="move(index, 1)">Move down</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy() || loading()" (click)="openReplacement(image.id)">Replace</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy()" (click)="action(image.id + '/delete')">Remove</button>
+        </div>
+      }
+    } @else if (kind() === 'category') {
+      <div class="image-row">
+        <app-image-thumbnail kind="category" [path]="path()" alt="Current image" />
+        @if (path()) {
+          <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy()" (click)="action('delete')">Remove image</button>
+        }
+      </div>
+    }
+  }
+
+    @if (replacement() !== null) {
+      <p class="mb-1">Select a replacement image.
+        <button type="button" class="btn btn-sm btn-link" [disabled]="busy()" (click)="selectReplacement(null)">Cancel replacement</button>
+      </p>
+    }
+    <label class="image-drop" [class.d-none]="kind() === 'user'" (dragover)="$event.preventDefault()" (drop)="drop($event)">
+      <span>Choose {{ kind() === 'product' && replacement() === null ? 'images' : 'an image' }} or drop files here</span>
+      <input type="file" class="form-control form-control-sm" accept=".jpg,.jpeg,.jfif,.png,.webp"
+        [multiple]="kind() === 'product' && replacement() === null" [disabled]="busy() || loading()"
+        #picker (change)="choose(picker.files); picker.value = ''">
+    </label>
+
+    @if (kind() !== 'user' && previews().length > 0) {
+      <div class="previews">
+        @for (item of previews(); track item.url; let index = $index) {
+          <div class="preview">
+              <img [src]="item.url" [alt]="'Preview of ' + item.file.name">
+            <button type="button" class="btn btn-sm btn-link" [disabled]="busy()" (click)="removePreview(index)">Remove selection</button>
+          </div>
+        }
+      </div>
+      @if (canUpload && (!autoUpload() || error())) {
+        <button type="button" class="btn btn-sm btn-primary" [disabled]="busy()" (click)="upload()">
+          {{ autoUpload() ? 'Retry upload' : 'Upload' }}
+        </button>
+      }
+    }
+    @if (busy() && progress() !== null) {
+      <label class="progress-label">Uploading or processing image <progress [value]="progress()" max="100"></progress></label>
+    }
+    @if (error()) {
+      <p class="small text-danger my-2" role="alert">{{ error() }}</p>
+      @if (kind() === 'product' && images().length === 0) {
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadGallery()">Reload images</button>
+      }
+    }
+</section>
+
+<dialog #cropDialog class="avatar-dialog" aria-labelledby="avatar-dialog-title"
+  (cancel)="busy() && $event.preventDefault()" (close)="dismissCrop()">
+  <header class="d-flex align-items-center justify-content-between gap-3">
+    <h3 id="avatar-dialog-title" class="m-0">Update profile photo</h3>
+    <button type="button" class="btn-close" aria-label="Close" [disabled]="busy()" (click)="cropDialog.close()"></button>
+  </header>
+  @if (previews()[0]; as preview) {
+    <div class="avatar-crop">
+      <img [src]="preview.url" alt="Circular profile photo preview">
+    </div>
+    @if (error()) { <p class="text-danger small" role="alert">{{ error() }}</p> }
+    <footer class="d-flex justify-content-end gap-2 mt-3">
+      <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="cropDialog.close()">Cancel</button>
+      <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="upload()">
+        {{ busy() ? 'Saving…' : 'Save photo' }}
+      </button>
+    </footer>
+  }
+</dialog>

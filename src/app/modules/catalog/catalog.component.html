@@ -1,0 +1,226 @@
+<header class="catalog-introduction">
+  <h1>Shop automotive parts</h1>
+</header>
+<div class="shop-section-heading">
+  <h2>Browse categories</h2>
+</div>
+@if (categories().length) {
+  <div class="category-carousel">
+    <button type="button" class="category-step" aria-label="Previous categories" (click)="slideCategories(categoryTrack, -1)">‹</button>
+    <nav #categoryTrack id="shop-categories" class="catalog-categories" aria-label="Browse product categories">
+      @for (category of categories(); track category.id) {
+        <button appAnimatedBorder class="category-tile" [style.--category-index]="$index" type="button" [attr.aria-pressed]="categoryId === category.id"
+          (click)="browseCategory(category.id, resultsStart)">
+          <span class="category-art"><app-image-thumbnail kind="category" [path]="category.imagePath" alt="" /></span>
+          <span class="category-caption"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path [attr.d]="categoryIcon(category.name)"/></svg><span>{{ category.name }}</span></span>
+        </button>
+      }
+    </nav>
+    <button type="button" class="category-step" aria-label="Next categories" (click)="slideCategories(categoryTrack, 1)">›</button>
+  </div>
+}
+
+<ng-template #filters>
+  <div class="filters-title">
+    <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg> Filters</h2>
+    <button type="button" [disabled]="!hasFilters" (click)="resetPanel(resetIcon)">
+      <svg #resetIcon aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/></svg>
+      Clear all
+    </button>
+  </div>
+  <details open>
+    <summary>Price range</summary>
+    <div class="filter-section-body">
+      <div class="price-values">
+        <input #minEntry type="number" inputmode="numeric" min="0" max="499" step="1"
+          aria-label="Enter minimum price" [value]="minPrice"
+          (change)="changePrice(minEntry, 'min')" (keydown.enter)="$event.preventDefault(); changePrice(minEntry, 'min'); minEntry.blur()">
+        <input #maxEntry type="number" inputmode="numeric" min="1" max="500" step="1"
+          aria-label="Enter maximum price" placeholder="500+" [value]="maxPrice ?? ''"
+          (change)="changePrice(maxEntry, 'max')" (keydown.enter)="$event.preventDefault(); changePrice(maxEntry, 'max'); maxEntry.blur()">
+      </div>
+      <div class="price-range" role="group" aria-label="Price range"
+        [style.--price-start-number]="minPrice / 500" [style.--price-end-number]="(maxPrice ?? 500) / 500">
+        <input #minimum type="range" min="0" max="500" step="1" aria-label="Minimum price"
+          [value]="minPrice" (input)="changePrice(minimum, 'min')">
+        <input #maximum type="range" min="0" max="500" step="1" aria-label="Maximum price"
+          [value]="maxPrice ?? 500" [attr.aria-valuetext]="maxPrice === null ? '500 or more, no upper limit' : maxPrice"
+          (input)="changePrice(maximum, 'max')">
+      </div>
+    </div>
+  </details>
+  <details open>
+    <summary>Category</summary>
+    <div class="filter-section-body">
+      <span class="turabi-field-border"><select aria-label="Category" [(ngModel)]="categoryId" (ngModelChange)="load(1)">
+        <option [ngValue]="null">All categories</option>
+        @for (category of categories(); track category.id) { <option [ngValue]="category.id">{{ category.name }}</option> }
+      </select></span>
+    </div>
+  </details>
+  <label class="stock-toggle">
+    In stock only
+    <input #available type="checkbox" role="switch" [checked]="inStockOnly" (change)="setStockOnly(available.checked)">
+    <span aria-hidden="true"></span>
+  </label>
+    <label class="catalog-sort">Sort by
+      <span class="turabi-field-border"><select aria-label="Sort products" [(ngModel)]="sort" (ngModelChange)="load(1)">
+        <option value="">Default order</option><option value="newest">Newest</option><option value="name">Name A–Z</option>
+        <option value="low">Price low to high</option><option value="high">Price high to low</option>
+      </select></span>
+    </label>
+</ng-template>
+
+<div class="catalog-layout">
+  <aside appAnimatedBorder class="catalog-filters" aria-label="Shop filters"><ng-container [ngTemplateOutlet]="filters" /></aside>
+  <div class="catalog-results stable-content stable-catalog">
+    <div #resultsStart id="catalog-results" tabindex="-1" class="results-toolbar">
+      <span class="turabi-field-border"><input class="catalog-search" type="search" placeholder="Search products…" aria-label="Search catalog products"
+        [ngModel]="search" (ngModelChange)="scheduleSearch($event)"></span>
+      <div class="results-summary">
+        @if (loading() || (!error() && pageSize === 0)) {
+          <span class="products-count" role="status">Loading products…</span>
+        } @else if (!error()) {
+          <span class="products-count" role="status">{{ totalCount() | number }} {{ totalCount() === 1 ? 'product' : 'products' }}</span>
+        }
+        @if (hasFilters) {
+          <button type="button" class="clear-active-filters" (click)="clearFilters()">Clear filters</button>
+        }
+      </div>
+    <div class="view-switch" role="group" aria-label="Product layout">
+      <button type="button" aria-label="Grid view" [attr.aria-pressed]="!listView()" (click)="listView.set(false)">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+      </button>
+      <button type="button" aria-label="List view" [attr.aria-pressed]="listView()" (click)="listView.set(true)">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5h13M8 12h13M8 19h13M3 5h2M3 12h2M3 19h2"/></svg>
+      </button>
+    </div>
+      <button class="mobile-filters-toggle" type="button" aria-haspopup="dialog" aria-controls="catalog-filter-drawer"
+        [attr.aria-expanded]="filterDrawer.open" (click)="filterDrawer.showModal()">Filters</button>
+    </div>
+    <dialog #filterDrawer id="catalog-filter-drawer" appAnimatedBorder class="filter-drawer" aria-label="Shop filters">
+      <button type="button" class="drawer-done" (click)="filterDrawer.close()">Done</button>
+      <ng-container [ngTemplateOutlet]="filters" />
+    </dialog>
+<div #productViewport class="product-viewport" role="region" tabindex="0" aria-label="Product results">
+@if (categoryError()) { <p class="small text-body-secondary" role="status">Categories could not be loaded.</p> }
+
+@if (loading()) {
+  <p class="visually-hidden" role="status">Loading products…</p>
+  <div class="catalog-grid" [class.catalog-list]="listView()" aria-hidden="true">
+    @for (tile of [1, 2, 3, 4, 5, 6]; track tile) { <div class="catalog-card-skeleton motion-skeleton"><span></span><span></span><span></span></div> }
+  </div>
+} @else if (error()) {
+  <p role="alert">{{ error() }}</p>
+  <button type="button" class="btn btn-outline-primary" (click)="load(page())">Retry</button>
+} @else {
+  <div class="catalog-grid" [class.catalog-list]="listView()">
+    @for (item of products(); track item.id) {
+      <article appMotion="card" [motionIndex]="$index" class="motion-product">
+        <button type="button" class="catalog-image" (click)="openGallery(item, gallery)" [attr.aria-label]="'View images of ' + item.name">
+          <app-image-thumbnail [path]="item.primaryImagePath" [alt]="item.name" />
+        </button>
+        <div class="catalog-card-copy">
+          <h2 class="catalog-product-name">{{ item.name }}</h2>
+          @if (item.categoryName) { <p class="catalog-product-category">{{ item.categoryName }}</p> }
+          <button type="button" class="catalog-quick-view" (click)="openGallery(item, gallery)"
+            [attr.aria-label]="'Quick view: ' + item.name">Quick view</button>
+        </div>
+        <div class="catalog-product-purchase">
+          <ng-container [ngTemplateOutlet]="purchase" [ngTemplateOutletContext]="{ $implicit: item }" />
+        </div>
+      </article>
+    } @empty {
+      <p appMotion="rise">{{ hasFilters ? 'No products match your filters.' : 'No products available.' }}</p>
+    }
+  </div>
+}
+</div>
+<div class="stable-footer catalog-footer adaptive-footer">
+@if (page() > 1 || hasNext()) {
+    <nav class="catalog-pagination" aria-label="Catalog pagination">
+      <span>Page {{ page() }} of {{ totalPages() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="loading() || page() <= 1" (click)="changePage(page() - 1, productViewport)">Previous</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="loading() || !hasNext()" (click)="changePage(page() + 1, productViewport)">Next</button>
+    </nav>
+}
+</div>
+
+</div>
+</div>
+
+<ng-template #purchase let-product>
+  <p class="catalog-price">{{ product.sellingPrice | number:'1.2-2' }}</p>
+  <span class="catalog-stock" [class.stock-unavailable]="product.stockQuantity <= 0">
+    {{ product.stockQuantity > 0 ? 'In stock' : 'Out of stock' }}
+  </span>
+  <button #cartButton type="button" class="catalog-add" [class.catalog-added]="addedId() === product.id"
+    [disabled]="addingId() !== null || product.stockQuantity <= 0" (click)="add(product, cartButton)">
+    @if (addingId() === product.id) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Adding…
+    } @else if (addedId() === product.id) {
+      <span aria-hidden="true">✓</span> Added to cart
+    } @else {
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+      {{ product.stockQuantity <= 0 ? 'Out of stock' : 'Add to cart' }}
+    }
+  </button>
+</ng-template>
+<dialog appAnimatedBorder #gallery class="catalog-gallery" aria-labelledby="catalog-gallery-title" (close)="closeGallery()" (click)="closeGalleryBackdrop($event, gallery)"
+  (keydown.arrowleft)="$event.preventDefault(); moveGallery(-1)" (keydown.arrowright)="$event.preventDefault(); moveGallery(1)">
+  @if (selected(); as product) {
+    <header class="gallery-header">
+      <div>
+        <h2 id="catalog-gallery-title">{{ product.name }}</h2>
+        @if (product.categoryName) { <p class="catalog-product-category">{{ product.categoryName }}</p> }
+      </div>
+      <button type="button" class="btn-close" autofocus aria-label="Close quick view" (click)="gallery.close()"></button>
+    </header>
+    <div class="gallery-stage">
+      <button type="button" class="gallery-main" [class.is-zoomed]="galleryZoom()"
+        [attr.aria-pressed]="galleryZoom()" aria-label="Zoom product photo" (click)="galleryZoom.set(!galleryZoom())">
+        @for (path of [galleryPaths()[galleryIndex()]]; track path) {
+          <span class="gallery-reveal" appShowcaseReveal>
+            <app-image-thumbnail data-showcase-image [path]="path" [alt]="product.name" />
+          </span>
+        }
+      </button>
+      @if (galleryPaths().length > 1) {
+        <button type="button" class="gallery-prev" aria-label="Previous photo" (click)="moveGallery(-1)">‹</button>
+        <button type="button" class="gallery-next" aria-label="Next photo" (click)="moveGallery(1)">›</button>
+      }
+    </div>
+    @if (galleryLoading()) { <p class="small mt-2" role="status">Loading gallery…</p> }
+    @if (galleryError()) { <p class="small mt-2" role="alert">{{ galleryError() }}</p> }
+    @if (galleryPaths().length > 1) {
+      <div class="gallery-strip" role="group" aria-label="Product photos">
+        @for (path of galleryPaths(); track path) {
+          <button type="button" [attr.aria-label]="'View photo ' + ($index + 1)" [attr.aria-pressed]="$index === galleryIndex()"
+            (click)="selectGalleryImage($index)">
+            <app-image-thumbnail [path]="path" alt="" />
+          </button>
+        }
+      </div>
+      <p class="visually-hidden" aria-live="polite">Photo {{ galleryIndex() + 1 }} of {{ galleryPaths().length }}</p>
+    }
+    <div class="quick-view-details">
+      @if (product.description) { <p>{{ product.description }}</p> }
+      <ng-container [ngTemplateOutlet]="purchase" [ngTemplateOutletContext]="{ $implicit: product }" />
+    </div>
+  }
+</dialog>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

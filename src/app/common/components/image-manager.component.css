@@ -1,0 +1,36 @@
+.image-manager { padding: 0.85rem; border: 1px solid #dbe3ec; border-radius: 0.7rem; }
+h3 { font-size: 1rem; font-weight: 700; margin: 0 0 0.65rem; }
+.image-row, .previews { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem; }
+.image-row app-image-thumbnail { --thumbnail-size: 3.5rem; }
+.preview { display: grid; justify-items: start; }
+.preview img { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: 0.5rem; }
+.image-drop { display: grid; gap: 0.4rem; padding: 0.6rem; margin-bottom: 0.6rem; border: 1px dashed #a9bad0; border-radius: 0.55rem; }
+.image-drop span, .progress-label { font-size: var(--font-size-secondary); color: var(--text-muted); }
+.progress-label { display: grid; margin-block-start: 0.5rem; }
+
+.avatar-crop {
+  position: relative;
+  width: min(17rem, 65vw, 42dvh);
+  margin: 0 auto;
+  cursor: grab;
+  touch-action: none;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #edf2f8;
+}
+.avatar-crop img { pointer-events: none; object-fit: cover; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+
+.profile-crop-editor { margin: 0 clamp(1.25rem, 4vw, 2.5rem) 1.5rem; }
+
+.avatar-crop:active { cursor: grabbing; }
+.avatar-dialog {
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  border: 1px solid #dbe3ec;
+  border-radius: 1rem;
+  color: #132641;
+}
+.avatar-dialog::backdrop { background: rgb(19 38 65 / 55%); }
+.avatar-zoom { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.75rem; margin-top: 1rem; }

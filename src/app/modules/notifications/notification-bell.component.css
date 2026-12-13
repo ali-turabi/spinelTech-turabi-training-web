@@ -1,0 +1,74 @@
+:host { display: block; }
+.notification-bell { position: relative; }
+summary {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border: 1px solid var(--notification-button-border, #dbe3ec);
+  border-radius: 0.7rem;
+  background: var(--notification-button-background, #fff);
+  cursor: pointer;
+  list-style: none;
+  color: var(--notification-button-color, #132641);
+}
+summary::-webkit-details-marker { display: none; }
+.bell-count {
+  position: absolute;
+  inset: -0.35rem -0.35rem auto auto;
+  padding: 0.1rem 0.33rem;
+  border-radius: 1rem;
+  color: white;
+  background: var(--turabi-action);
+  font-size: var(--font-size-secondary);
+  font-weight: 700;
+}
+.notification-menu {
+  position: absolute;
+  z-index: 10;
+  inset-inline-end: 0;
+  top: calc(100% + 0.55rem);
+  width: min(24rem, 90vw);
+  border: 1px solid #dbe3ec;
+  border-radius: 0.85rem;
+  background: #f7faff;
+  color: #132641;
+  box-shadow: 0 12px 32px #13264126;
+}
+.notification-menu header, .notification-menu footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.8rem;
+}
+.notification-menu header, .notification-menu footer { background: #edf3fb; }
+.notification-menu header { border-radius: .85rem .85rem 0 0; }
+.notification-menu footer { border-top: 1px solid #dbe3ec; border-radius: 0 0 .85rem .85rem; }
+.notification-menu a { color: var(--turabi-action); font-weight: 650; text-decoration: none; }
+.notification-menu a:is(:hover, :focus-visible) { text-decoration: underline; }
+.notification-text small { color: #495e79; }
+.notification-menu ul { max-height: 50dvh; overflow: auto; }
+.notification-menu li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border-top: 1px solid #edf1f6;
+}
+.notification-menu li.unread { background: #edf4ff; }
+.notification-text { min-width: 0; overflow-wrap: anywhere; }
+.notification-text p { margin: 0.15rem 0; }
+.category-icon {
+  flex: 0 0 1.8rem;
+  display: grid;
+  place-items: center;
+  height: 1.8rem;
+  border-radius: 0.4rem;
+  background: #e9eef5; color: var(--turabi-action);
+}
+@media (max-width: 550px) {
+  .notification-bell { position: static; }
+  .notification-menu { position: fixed; top: auto; inset-inline-end: 0.65rem; margin-top: 0.5rem; }
+}

@@ -1,0 +1,81 @@
+:root {
+  --font-ui: var(--turabi-font-ui);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-size-ui: .9375rem;
+  --font-size-secondary: .875rem;
+  --line-height-ui: 1.5;
+  --bs-font-sans-serif: var(--font-ui);
+  --bs-body-color: var(--turabi-ink);
+  --bs-secondary-color: var(--turabi-muted);
+  --bs-secondary-rgb: 100, 116, 139;
+  --bs-link-color-rgb: 11, 31, 58;
+  --bs-link-hover-color-rgb: 18, 59, 104;
+}
+
+body { font-size: var(--font-size-ui); line-height: var(--line-height-ui); }
+:where(h1, h2, h3, h4, h5, h6) { color: var(--text-heading); line-height: 1.2; }
+:where(h1) { font-weight: var(--font-weight-extrabold); }
+:where(h2, h3, h4, h5, h6) { font-weight: var(--font-weight-bold); }
+:where(small, .small, .form-text, .invalid-feedback, .valid-feedback) { font-size: var(--font-size-secondary); }
+:where(.form-text) { color: var(--text-muted); }
+:where(label, legend, .form-label, .form-check-label) { font-weight: var(--font-weight-semibold); }
+:where(input, select, textarea, button) { font-family: inherit; }
+.btn { --bs-btn-font-weight: var(--font-weight-semibold); }
+.btn-sm { --bs-btn-font-size: var(--font-size-secondary); }
+.btn-outline-primary {
+  --bs-btn-color: var(--text-link);
+  --bs-btn-hover-bg: var(--turabi-action);
+  --bs-btn-disabled-color: var(--text-link);
+}
+.badge { --bs-badge-font-size: .8125rem; --bs-badge-font-weight: var(--font-weight-semibold); }
+
+:is(input, textarea)::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+
+.dashboard-layout :is(input, select, textarea):enabled:focus-visible,
+:is(.auth-page) :is(input, select, textarea):enabled:focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 1px;
+}
+
+.dashboard-layout .form-control:enabled:not(.is-invalid),
+.dashboard-layout .form-select:enabled,
+.dashboard-layout .catalog-search,
+.dashboard-layout .form-check-input:enabled:not(:checked) {
+  border-color: var(--control-boundary);
+}
+
+.dashboard-layout .table-responsive table {
+  font-size: var(--font-size-ui);
+  line-height: 1.4;
+}
+.dashboard-layout .table-responsive :is(thead, tbody) th { font-weight: var(--font-weight-semibold); }
+.dashboard-layout :is(.table-pagination, .catalog-pagination, nav[aria-label='Account pages']) { font-size: var(--font-size-secondary); }
+.dashboard-layout :is(.table-pagination, .catalog-pagination) :is(.form-select, .order-page-button) { font-size: var(--font-size-secondary); }
+
+:is(.topbar, .shop-navigation, app-dashboard-nav) {
+  --text-primary: var(--text-on-dark);
+  --text-heading: var(--text-on-dark);
+  --text-body: var(--text-on-dark);
+  --text-secondary: var(--text-secondary-on-dark);
+  --text-muted: var(--text-muted-on-dark);
+}
+:is(.topbar, .shop-navigation, app-dashboard-nav) :is(h1, h2) { color: var(--text-heading); }
+:is(.topbar, .shop-navigation, app-dashboard-nav) :is(.actions, .notification-menu, .notification-toasts) {
+  --text-primary: #0f172a;
+  --text-heading: #142b49;
+  --text-body: #1e293b;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+}
+
+@media (forced-colors: active) {
+  .animated-heading-text { color: CanvasText; background: none; }
+}
+

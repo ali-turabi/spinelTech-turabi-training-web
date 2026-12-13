@@ -1,0 +1,42 @@
+<details class="notification-bell" #menu>
+  <summary aria-label="Notifications">
+    <svg [appMotionChange]="state.toastSequence()" motionChangeStyle="ring" class="motion-bell-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>
+    </svg>
+    @if (state.unreadCount()) {
+      <span class="bell-count" [appMotionChange]="state.toastSequence()" aria-hidden="true">{{ state.unreadCount() > 99 ? '99+' : state.unreadCount() }}</span>
+      <span class="visually-hidden">{{ state.unreadCount() }} unread notifications</span>
+    }
+  </summary>
+  <section class="notification-menu" aria-label="Recent notifications">
+    <header>
+      <strong>Notifications</strong>
+    </header>
+    @if (state.loading()) {
+      <p class="p-3 mb-0" role="status">Loading notifications…</p>
+    } @else if (state.error()) {
+      <div class="p-3"><p role="alert">{{ state.error() }}</p><button type="button" class="btn btn-sm btn-outline-primary" (click)="state.refresh()">Retry</button></div>
+    } @else {
+      <ul class="list-unstyled mb-0">
+        @for (item of state.recent(); track item.id) {
+          <li [class.unread]="!item.isRead" [appReadWhenVisible]="item">
+            <span class="category-icon" aria-hidden="true">{{ icon(item.category) }}</span>
+            <div class="notification-text">
+              @if (link(item); as route) {
+                <a [routerLink]="route" [queryParams]="{ detail: item.relatedEntityId }" (click)="state.markRead(item); menu.open = false">{{ item.title }}</a>
+              } @else {
+                <strong>{{ item.title }}</strong>
+              }
+              <p>{{ item.message }}</p>
+              <small>{{ relativeTime(item.createdAt) }} @if (!item.isRead) { · Unread }</small>
+            </div>
+          </li>
+        } @empty {
+          <li>No notifications yet.</li>
+        }
+      </ul>
+    }
+    @if (state.readError()) { <p class="small text-danger px-3" role="alert">{{ state.readError() }}</p> }
+    <footer><a [routerLink]="state.customer() ? '/shop/notifications' : '/admin/notifications'" (click)="menu.open = false">View all notifications</a></footer>
+  </section>
+</details>

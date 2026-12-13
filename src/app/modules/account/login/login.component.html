@@ -1,0 +1,83 @@
+<main class="auth-page auth-login">
+  <div class="auth-shell">
+    <section class="auth-panel" aria-labelledby="login-title" [attr.aria-busy]="isSubmitting || isRedirecting">
+      <div class="auth-content">
+        <img class="auth-logo" src="assets/login-wordmark-navy.png" width="1026" height="177" alt="Turabi Ecommerce">
+
+        <header class="auth-intro">
+          <h1 class="auth-title" id="login-title">Sign in</h1>
+          <p class="auth-description">Access your Turabi account.</p>
+        </header>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="auth-field">
+            <label for="login-email" class="auth-field-label">Email address</label>
+            <input
+              id="login-email"
+              type="email"
+              class="auth-input-control"
+              formControlName="email"
+              autocomplete="username"
+              aria-describedby="login-email-error"
+              [attr.aria-invalid]="email.touched && email.invalid"
+              required
+            >
+            <div id="login-email-error" class="auth-field-error" aria-live="polite">
+              @if (email.touched && email.hasError('required')) {
+                <p>Enter your email address.</p>
+              } @else if (email.touched && email.hasError('email')) {
+                <p>Enter a valid email address.</p>
+              }
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="login-password" class="auth-field-label">Password</label>
+            <div class="auth-password-shell">
+              <input
+                id="login-password"
+                [type]="showPassword ? 'text' : 'password'"
+                class="auth-input-control auth-password-control"
+                formControlName="password"
+                autocomplete="current-password"
+                aria-describedby="login-password-error"
+                [attr.aria-invalid]="password.touched && password.invalid"
+                required
+              >
+              <button
+                type="button"
+                class="auth-password-toggle"
+                aria-controls="login-password"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                (click)="showPassword = !showPassword"
+              >{{ showPassword ? 'Hide' : 'Show' }}</button>
+            </div>
+            <div id="login-password-error" class="auth-field-error" aria-live="polite">
+              @if (password.touched && password.hasError('required')) {
+                <p>Enter your password.</p>
+              }
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary auth-primary-action auth-submit"
+            [disabled]="isSubmitting || isRedirecting"
+          >
+            @if (isSubmitting || isRedirecting) {
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              {{ isRedirecting ? 'Opening your dashboard…' : 'Signing in…' }}
+            } @else {
+              Sign in
+            }
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          New to Turabi?
+          <a routerLink="/account/register" class="auth-switch-link">Create an account</a>
+        </p>
+      </div>
+    </section>
+  </div>
+</main>

@@ -1,0 +1,27 @@
+.not-found-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: radial-gradient(ellipse at top, #e7efff, #f7f9fc 65%);
+  color: #111b36;
+}
+
+.not-found-card {
+  width: 100%;
+  max-width: 34rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid #e1e8f4;
+  box-shadow: 0 16px 48px rgb(17 27 54 / 9%);
+}
+
+.not-found-card h1 {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 575px) {
+  .sign-in-link {
+    width: 100%;
+  }
+}

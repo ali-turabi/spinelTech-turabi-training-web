@@ -1,0 +1,65 @@
+@property --turabi-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0turn;
+}
+
+:where([data-animated-border]) { position: relative; isolation: isolate; }
+
+[data-animated-border]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: var(--turabi-border-width, 2.5px);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(from var(--turabi-border-angle), transparent 42%,
+    color-mix(in srgb, var(--turabi-action) 32%, transparent) 58%,
+    var(--turabi-accent) 81%, #e9eef5 93%, #f5f7fa 98%, transparent);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.turabi-field-border {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: .65rem;
+}
+.turabi-field-border > :is(input, select, textarea) { display: block; max-width: 100%; }
+.turabi-field-border:has(.form-control, .form-select) { border-radius: var(--bs-border-radius, .375rem); }
+.turabi-field-border:has(.catalog-search) { flex: 1; border-radius: .8rem; }
+.turabi-field-border > .catalog-search { width: 100%; }
+.turabi-field-border:has(.list-filter-search, .orders-number-filter) { flex: 1 1 12rem; }
+.turabi-field-border > .list-filter-search { width: 100%; }
+.turabi-field-border:has(.flex-grow-1) { flex: 1 1 auto; }
+.turabi-field-border > .form-control.flex-grow-1 { width: 100% !important; }
+.turabi-field-border:has(.quantity) { flex: 0 1 auto; }
+
+[data-animated-border='continuous']::before,
+[data-animated-border='hover']:focus-within::before {
+  opacity: 1;
+  animation: turabi-border-travel var(--turabi-border-duration, 2.5s) linear infinite;
+}
+
+@media (hover: hover) {
+  [data-animated-border='hover']:hover::before {
+    opacity: 1;
+    animation: turabi-border-travel var(--turabi-border-duration, 2.5s) linear infinite;
+  }
+}
+
+/* Keep the perimeter highlight while avoiding faster movement in reduced-motion environments. */
+@media (prefers-reduced-motion: reduce) {
+  [data-animated-border]::before {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+@keyframes turabi-border-travel {
+  from { --turabi-border-angle: 0turn; opacity: 1; }
+  to { --turabi-border-angle: 1turn; opacity: 1; }
+}

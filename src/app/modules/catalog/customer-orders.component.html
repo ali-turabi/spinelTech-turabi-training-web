@@ -1,0 +1,99 @@
+<section appAnimatedBorder class="record-panel history-panel" aria-label="Customer orders" [attr.aria-busy]="loading()">
+  @if (placed()) { <section class="order-confirmation" aria-label="Order confirmation">
+    <svg class="confirmation-mark" aria-hidden="true" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="20" pathLength="100"/>
+      <path d="m15 24 6 6 12-13" pathLength="100"/>
+    </svg>
+    <div>
+      <h2 role="status">Your order was placed.</h2>
+      <a routerLink="/shop/catalog">Continue shopping <span aria-hidden="true">↗</span></a>
+    </div>
+  </section> }
+  <form class="history-filters" aria-label="Order filters" (ngSubmit)="load(1)">
+    <label class="history-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+      <input name="orderId" type="number" min="1" placeholder="Order number" aria-label="Order number"
+        [(ngModel)]="orderId" (change)="load(1)">
+    </label>
+    <select class="history-select" name="status" aria-label="Order status" [(ngModel)]="status" (ngModelChange)="load(1)">
+      <option [ngValue]="null">All statuses</option>
+      @for (option of statuses(); track option.id) { <option [ngValue]="option.id">{{ option.label }}</option> }
+    </select>
+    <button class="history-button" type="button" (click)="clearFilters()">Clear filters</button>
+    @if (!listError()) {
+      <span class="history-count" role="status">{{ loading() ? 'Loading orders…' : totalCount() + (totalCount() === 1 ? ' order' : ' orders') }}</span>
+    }
+  </form>
+  <div class="record-body stable-content stable-order-history" tabindex="0" role="region" aria-label="Order results" [style.--stable-rows]="pageSize">
+    <table class="history-table" role="table">
+      <thead role="rowgroup"><tr role="row">
+        <th scope="col" role="columnheader">Order number</th><th scope="col" role="columnheader">Order date</th>
+        <th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Total</th><th scope="col" role="columnheader">Details</th>
+      </tr></thead>
+      <tbody role="rowgroup">
+        @if (listError()) {
+          <tr class="history-state-row" role="row"><td colspan="5" role="cell">
+            <p class="alert alert-danger" role="alert">{{ listError() }}</p>
+            <button type="button" class="history-button" (click)="load(page())">Retry</button>
+          </td></tr>
+        } @else {
+        @for (order of orders(); track order.id) {
+          <tr appMotion="row" [motionIndex]="$index" role="row">
+            <th scope="row" role="rowheader"><span class="history-order-id"><ng-container [ngTemplateOutlet]="packageIcon" /> #{{ order.id }}</span></th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Date</span>{{ order.orderDate | date:'mediumDate' }}</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Status</span><ng-container [ngTemplateOutlet]="statusPill" [ngTemplateOutletContext]="{ $implicit: order.status }" /></td>
+            <td class="history-amount" role="cell"><span class="mobile-label" aria-hidden="true">Total</span>{{ order.totalAmount | number:'1.2-2' }}</td>
+            <td class="history-action" role="cell">
+              <a class="history-button" routerLink="." aria-haspopup="dialog" [id]="'view-order-' + order.id"
+                [queryParams]="{detail: order.id}" queryParamsHandling="merge">
+                View order <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr class="history-state-row" role="row"><td colspan="5" class="history-empty" role="cell">
+            @if (loading()) { <span>Loading orders…</span> }
+            @else { 
+      <p>{{ orderId !== null || status !== null ? 'No orders match your filters.' : 'No orders yet.' }}</p>
+      <a routerLink="/shop/catalog">Browse products</a>
+     }
+          </td></tr>
+        }
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="stable-footer">
+    @if (pages() > 1) {
+      <nav class="history-pagination" aria-label="Order pagination">
+        <span>Page {{ page() }} of {{ pages() }}</span>
+        <button type="button" class="history-button" [disabled]="loading() || page() <= 1" (click)="load(page() - 1)">Previous</button>
+        <button type="button" class="history-button" [disabled]="loading() || page() >= pages()" (click)="load(page() + 1)">Next</button>
+      </nav>
+    }
+
+  </div>
+</section>
+
+<app-order-details-dialog [detailId]="detailId()" [details]="details()" [detailLoading]="detailLoading()"
+  [detailError]="detailError()" (dismiss)="closeDetails()">
+  @if (details(); as order) {
+    @if (order.statusId === 0) {
+      @if (confirmingCancel()) {
+        <strong class="order-cancel-prompt" role="status">Cancel this order?</strong>
+        <button type="button" class="history-button" [disabled]="cancelling()" (click)="confirmingCancel.set(false)">Keep order</button>
+        <button type="button" class="history-button order-danger" [disabled]="cancelling()" (click)="cancel(order)">Confirm cancellation</button>
+      } @else {
+        <button type="button" class="history-button order-danger" (click)="confirmingCancel.set(true)">Cancel order</button>
+      }
+    }
+  }
+</app-order-details-dialog>
+
+<ng-template #statusPill let-status>
+  <span class="order-status" [attr.data-status]="status.toLowerCase()" [appMotionChange]="status">{{ status }}</span>
+</ng-template>
+
+<ng-template #packageIcon>
+  <svg class="order-package" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 18v-8m9-5-9 5-9-5m4.5-2.5 9 5"/></svg>
+</ng-template>

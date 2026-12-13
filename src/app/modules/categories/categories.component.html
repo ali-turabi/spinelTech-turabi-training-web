@@ -1,0 +1,231 @@
+<section appAnimatedBorder class="record-panel categories-card admin-record-card" aria-label="categories">
+  <header class="admin-record-toolbar">
+
+    <div class="admin-record-heading admin-record-actions">
+
+      @if (!isLoading && !listError) {
+        <span role="status">{{ totalCount }} {{ totalCount === 1 ? 'category' : 'categories' }}</span>
+      }
+    <div class="admin-create"><button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="isBusy"
+      (click)="openEditor(categoryDialog)"
+    >
+      Add category
+    </button></div>
+    </div>
+    <div class="admin-record-filters" aria-label="Category filters" role="group">
+      <span class="admin-record-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input class="form-control" type="search" placeholder="Search categories" aria-label="Search categories"
+        [ngModel]="search" (ngModelChange)="changeSearch($event)"></span>
+      <button class="btn btn-outline-primary admin-record-reset" type="button" [disabled]="!search" (click)="changeSearch('')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg> Clear search</button>
+    </div>
+  </header>
+
+
+  <div
+    class="table-responsive record-body stable-table-region" [style.--stable-rows]="pageSize"
+    role="region"
+    tabindex="0"
+    aria-label="categories"
+  >
+    <table class="categories-table">
+      <thead>
+        <tr>
+          <th scope="col">Category</th>
+          <th scope="col">Description</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @if (isLoading) {
+          <tr><td colspan="3" class="categories-state"><span role="status" class="visually-hidden">Loading categories…</span><span class="motion-skeleton admin-record-skeleton" aria-hidden="true"></span></td></tr>
+        } @else if (listError) {
+          <tr><td colspan="3" class="categories-state">
+            <p class="text-danger mb-2" role="alert">{{ listError }}</p>
+            <button type="button" class="btn btn-outline-primary" (click)="loadCategories()">
+              Try again
+            </button>
+          </td></tr>
+        } @else {
+        @for (category of categories; track category.id) {
+          <tr appMotion="row" [motionIndex]="$index">
+            <th scope="row">
+              <div class="admin-entity admin-category-entity">
+                <app-image-thumbnail kind="category" [path]="category.imagePath" [alt]="category.name" />
+                <strong class="admin-entity-name">{{ category.name }}</strong>
+              </div>
+            </th>
+            <td class="category-description">{{ category.description || '—' }}</td>
+            <td>
+              <div class="category-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  [disabled]="isBusy"
+                  title="Edit category" [attr.aria-label]="'Edit ' + category.name"
+                  (click)="openEditor(categoryDialog, category)"
+                >
+                  <svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16v4h4L20 8l-4-4zM13 7l4 4"/></svg> Edit
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  [disabled]="isBusy"
+                  title="Delete category" [attr.aria-label]="'Delete ' + category.name"
+                  (click)="openDeleteDialog(category, deleteDialog)"
+                >
+                  <svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg> {{ deletingId === category.id ? 'Deleting…' : 'Delete' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="categories-state text-center py-4">
+              <span role="status">{{ search.trim() ? 'No categories match your search.' : 'No categories yet.' }}</span>
+            </td>
+          </tr>
+        }
+        }
+      </tbody>
+    </table>
+  </div>
+  <footer class="categories-pagination table-pagination admin-record-pagination stable-footer">
+    
+    @if (!isLoading && !listError && categories.length > 0 ) {
+      <nav class="table-page-navigation" aria-label="Category pagination">
+        <span>Showing {{ (pageNumber - 1) * pageSize + 1 }}–{{ (pageNumber - 1) * pageSize + categories.length }} of {{ totalCount }} · Page {{ pageNumber }} of {{ totalPages }}</span>
+
+        <div class="d-flex gap-2">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            [disabled]="isBusy || pageNumber <= 1"
+            (click)="loadCategories(pageNumber - 1)"
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            [disabled]="isBusy || !hasNextPage"
+            (click)="loadCategories(pageNumber + 1)"
+          >
+            Next
+          </button>
+        </div>
+      </nav>
+    }
+  </footer>
+</section>
+
+<dialog appAnimatedBorder
+  #categoryDialog
+  class="category-dialog"
+  aria-labelledby="category-dialog-title"
+  (close)="editingId = null"
+  (cancel)="onEditorCancel($event)"
+>
+  <header class="category-dialog-header">
+    <h2 id="category-dialog-title">
+      {{ editingId === null ? 'Add category' : 'Edit category' }}
+    </h2>
+
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close category editor"
+      [disabled]="saving || imageUploadInProgress"
+      (click)="closeEditor(categoryDialog)"
+    ></button>
+  </header>
+
+  <form #categoryForm="ngForm" (ngSubmit)="saveCategory(categoryDialog)">
+    <fieldset class="category-dialog-body" [disabled]="saving || imageUploadInProgress">
+      @if (editError) {
+        <p class="alert alert-danger" role="alert">{{ editError }}</p>
+      }
+
+      <label class="d-block mb-3">
+        <span class="form-label d-block">Name</span>
+        <span class="turabi-field-border"><input
+          class="form-control"
+          name="name"
+          [(ngModel)]="name"
+          maxlength="100"
+          required
+          autofocus
+        /></span>
+      </label>
+
+      <label class="d-block">
+        <span class="form-label d-block">Description</span>
+        <span class="turabi-field-border"><textarea
+          class="form-control"
+          name="description"
+          [(ngModel)]="description"
+          rows="4"
+          maxlength="500"
+        ></textarea></span>
+      </label>
+      @if (categoryDialog.open) {
+        <app-image-manager class="d-block mt-3" kind="category" [autoUpload]="true" [ownerId]="editingId"
+          [initialPath]="editingImagePath" (changed)="updateCategoryThumbnail($event, categoryDialog)" />
+      }
+    </fieldset>
+
+    <footer class="category-dialog-footer">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="saving || imageUploadInProgress"
+        (click)="closeEditor(categoryDialog)"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="isBusy || imageUploadInProgress || categoryForm.invalid || !name.trim()"
+      >
+        {{ saving ? 'Saving…' : 'Save category' }}
+      </button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog appAnimatedBorder #deleteDialog class="category-dialog category-delete-dialog"
+  aria-labelledby="delete-category-title" aria-describedby="delete-category-description"
+  (close)="categoryToDelete = null" (cancel)="onDeleteCancel($event)">
+  <header class="category-dialog-header">
+    <h2 id="delete-category-title">Delete category?</h2>
+  </header>
+  <div class="category-dialog-body">
+    <p id="delete-category-description" class="mb-0 text-break">
+      <strong><bdi>{{ categoryToDelete?.name }}</bdi></strong> will be removed from the catalog.
+    </p>
+    @if (deleteError) {
+      <p class="alert alert-danger mt-3 mb-0" role="alert">{{ deleteError }}</p>
+    }
+    @if (deletingId !== null) {
+      <p class="small text-body-secondary mt-3 mb-0" role="status">Deleting category…</p>
+    }
+  </div>
+  <footer class="category-dialog-footer">
+    <button type="button" class="btn btn-outline-secondary" autofocus
+      [disabled]="deletingId !== null" (click)="deleteDialog.close()">Cancel</button>
+    <button type="button" class="btn btn-danger"
+      [disabled]="deletingId !== null" (click)="confirmDelete(deleteDialog)">Delete category</button>
+  </footer>
+</dialog>
+
+
+
+
+
+
+
+
+

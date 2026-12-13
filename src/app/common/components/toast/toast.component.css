@@ -1,0 +1,50 @@
+:host { display: block; }
+.notice {
+  --accent: var(--turabi-action);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.85rem minmax(0, 1fr) 1.75rem;
+  align-items: start;
+  gap: .7rem;
+  padding: .9rem .85rem 1rem;
+  overflow: hidden;
+  pointer-events: auto;
+  border: 1px solid var(--turabi-line);
+  border-radius: var(--turabi-radius-sm);
+  background: var(--turabi-card);
+  color: var(--turabi-ink);
+  box-shadow: var(--turabi-shadow);
+  animation: toast-enter .26s ease-out both;
+  overflow-wrap: anywhere;
+}
+.notice[data-type='success'] { --accent: var(--turabi-navy); }
+.notice[data-type='error'] { --accent: var(--turabi-danger); }
+.notice[data-type='warning'] { --accent: var(--turabi-warning); }
+.icon {
+  display: grid;
+  place-items: center;
+  height: 1.85rem;
+  border-radius: 50%;
+  color: white;
+  background: var(--accent);
+  font-weight: 800;
+  animation: toast-icon .28s .07s ease-out both;
+}
+p { margin: .18rem 0 0; font-size: .875rem; }
+button { border: 0; border-radius: .4rem; background: rgb(11 31 58 / 6%); color: var(--turabi-ink); font: inherit; }
+button:hover { background: rgb(11 31 58 / 12%); }
+.progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: toast-countdown var(--toast-duration) linear both;
+}
+@keyframes toast-enter { from { opacity: 0; transform: translateX(1.5rem) scale(.97); } }
+@keyframes toast-icon { from { opacity: 0; scale: .7; } }
+@keyframes toast-countdown { to { scale: 0 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .notice, .icon { animation-timing-function: steps(1, end); }
+  .progress { animation-duration: var(--toast-duration) !important; animation-timing-function: steps(1, end); }
+}

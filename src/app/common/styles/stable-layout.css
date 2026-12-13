@@ -1,0 +1,44 @@
+.stable-content { min-block-size: clamp(12rem, 42svh, 30rem); }
+.stable-content.stable-catalog { min-block-size: clamp(33rem, 60svh, 38rem); }
+.stable-content.stable-cart { min-block-size: clamp(13rem, 38svh, 26rem); }
+.cart-panel.stable-cart { display: flex; flex-direction: column; }
+.stable-cart .cart-footer { margin-block-start: auto; }
+.catalog-results.stable-catalog { display: flex; flex-direction: column; }
+.catalog-results.stable-catalog .catalog-pagination { margin-block-start: auto; }
+.stable-footer { min-block-size: 3.25rem; }
+
+@media (max-width: 48rem) {
+  .stable-footer { min-block-size: 6.5rem; }
+  .stable-content { min-block-size: clamp(10rem, 34svh, 22rem); }
+}
+
+@media (max-width: 62rem) {
+  .dashboard-layout .content .stable-footer { min-block-size: 6.5rem; }
+}
+.stable-content:is(.stable-notifications,.stable-order-history) {
+  min-block-size: calc(var(--stable-rows, 5) * var(--stable-row-size, 4rem));
+
+}
+.stable-catalog .catalog-footer { margin-block-start: auto; }
+.dashboard-layout .content :is(.lookups-heading,.admin-record-heading) { min-block-size: 1.8rem; }
+.dashboard-layout .content .lookups-heading { min-block-size: 2.75rem; }
+
+
+
+.stable-notifications .notification-results { max-height: none; overflow: visible; }
+.stable-notifications { --stable-row-size: 5.2rem; }
+.accounts-footer { display: flex; flex-wrap: wrap; align-items: start; gap: .6rem 1rem; padding-top: .6rem; }
+.accounts-footer .accounts-pagination { flex: 1 1 20rem; padding-top: 0; border-top: 0; }
+.layout-page-size { display: inline-flex; align-items: center; gap: .55rem; margin-top: .65rem; }
+.layout-page-size select { width: auto; }
+.dashboard-layout.admin-workspace .content:has(.stable-table-region) { padding-inline: clamp(.75rem, 1.65vw, 1.8rem); }
+
+@media (max-width: 42rem) {
+  .stable-order-history { --stable-row-size: 11rem; }
+  .stable-notifications { --stable-row-size: 9rem; }
+}
+.adaptive-footer { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; }
+.adaptive-footer nav { margin-inline-start: auto; }
+
+
+

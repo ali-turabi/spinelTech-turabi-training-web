@@ -1,0 +1,80 @@
+.history-panel {
+  --turabi-border-duration: 3s;
+  border: 1px solid var(--turabi-line);
+  border-radius: 1.2rem;
+  color: var(--turabi-ink);
+  background: #fff;
+  box-shadow: var(--turabi-shadow);
+}
+
+.history-panel { padding: clamp(.8rem, 2vw, 1.4rem); }
+.history-filters, .history-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+.history-filters { margin-bottom: .9rem; }
+.history-pagination { justify-content: end; padding-top: .85rem; }
+.history-count { margin-inline-start: auto; font-weight: 700; color: #233e62; }
+.history-empty { padding: 1rem 0; }
+.history-empty p { margin-bottom: .35rem; }
+
+.history-search, .history-select, .history-button {
+  min-height: 2.6rem;
+  border: 1px solid #a6c8ee;
+  border-radius: .7rem;
+  background: #f2f7fd;
+  color: #12315b;
+}
+.history-search, .history-button, .history-order-id {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+.history-search, .history-select, .history-button { padding: .4rem .7rem; }
+.history-search input { width: 9rem; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; }
+.history-search:focus-within, :is(.history-select,.history-button):focus-visible { outline: 2px solid var(--turabi-action); outline-offset: 2px; }
+.history-button { justify-content: center; font-weight: 700; text-decoration: none; transition: background .2s, box-shadow .2s, transform .2s; }
+.history-button:hover:not(:disabled) { background: #e1efff; box-shadow: 0 3px 8px #1163cb25; }
+.history-button:active:not(:disabled) { transform: translateY(1px); }
+.history-button:disabled { opacity: .55; }
+svg { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.history-table { width: 100%; font-variant-numeric: tabular-nums; }
+.history-table :is(th, td) { padding: .7rem clamp(.45rem, 1.2vw, 1rem); border-bottom: 1px solid #e0e9f3; text-align: start; }
+.history-table thead { background: #edf6ff; color: #183960; }
+.history-table tbody tr { transition: background .2s; }
+.history-table tbody tr:hover { background: #f5faff; }
+.history-table th:nth-child(4), .history-table .history-amount, .history-table .history-action, .history-table th:last-child { text-align: end; }
+.history-order-id svg { color: var(--turabi-action); }
+.history-order-id svg, .history-action svg { transition: transform .2s; }
+.history-table tr:hover .history-order-id svg { transform: translateY(-2px); }
+.history-action a:hover svg { transform: translateX(3px); }
+.history-amount { color: var(--turabi-action); font-weight: 800; }
+.mobile-label { display: none; }
+
+.order-status { display: inline-block; padding: .23rem .65rem; border-radius: 2rem; background: #e8eef7; color: #263e60; font-size: .875rem; font-weight: 700; transition: background .22s, color .22s; }
+.order-status[data-status='pending'] { color: #754100; background: #ffefc9; }
+.order-status:is([data-status='confirmed'],[data-status='shipped']) { color: var(--turabi-action); background: #e9eef5; }
+.order-status[data-status='delivered'] { color: #0c5942; background: #d8f4e9; }
+.order-status[data-status='cancelled'] { color: #871d2f; background: #ffe2e7; }
+
+@media (max-width: 37rem) {
+  .history-table, .history-table tbody { display: block; }
+  .history-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .history-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-top: .7rem; padding: .7rem; border: 1px solid #dce7f2; border-radius: .75rem; }
+  .history-table tbody :is(th, td) { padding: 0; border: 0; }
+  .history-table tbody th { grid-column: 1 / -1; }
+  .history-table tbody .history-amount, .history-table tbody .history-action { text-align: start; }
+  .history-action { align-self: end; }
+  .mobile-label { display: block; color: #304d74; font-size: .8rem; }
+  .history-count { margin-inline-start: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-button:active, .history-table tr:hover .history-order-id svg, .history-action a:hover svg { transform: none; }
+}
+.order-danger { color: #9b2032; border-color: #e7a4ae; background: #fff5f6; }
+.order-danger:hover:not(:disabled) { background: #ffe5e9; }
+.order-cancel-prompt { flex: 1 1 100%; text-align: end; }

@@ -1,0 +1,230 @@
+/* You can add global styles to this file, and also import other style files */
+@import "./app/common/motion/motion.css";
+@import "./app/common/motion/animated-border.css";
+@import "./app/common/motion/animated-heading.css";
+@import "./app/common/styles/turabi-theme.css";
+@import "./app/common/styles/admin-record-table.css";
+@import "./app/common/styles/typography.css";
+@import "./app/common/styles/stable-layout.css";
+@import "./app/common/styles/record-layout.css";
+@import "./app/common/styles/experience-design.css";
+@import "./app/common/styles/application-refinement.css";
+/* Admin styles are scoped to routes guarded for the Admin role. */
+.admin-workspace {
+  --admin-ink: var(--turabi-ink);
+  --admin-muted: var(--turabi-muted);
+  --admin-line: var(--turabi-line);
+  --admin-surface: var(--turabi-card);
+  --admin-wash: var(--turabi-wash);
+  --admin-brand: var(--turabi-action);
+  --admin-brand-hover: var(--turabi-action-hover);
+  --admin-radius: var(--turabi-radius);
+  color: var(--admin-ink);
+  font-family: var(--turabi-font-ui);
+}
+
+.dashboard-layout.admin-workspace {
+  background: var(--turabi-page);
+}
+
+.admin-workspace app-dashboard-nav .sidebar {
+  background: var(--turabi-navy);
+}
+
+
+.admin-workspace app-dashboard-header h1 {
+  color: var(--turabi-ink);
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+  letter-spacing: -0.035em;
+}
+
+.admin-workspace :is(.orders-card, .products-card, .categories-card, .lookups-card, .accounts-card) {
+  color: var(--admin-ink);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--turabi-shadow);
+}
+
+.admin-workspace :is(.orders-header, .products-toolbar, .categories-toolbar, .lookups-toolbar) {
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+}
+
+.admin-workspace :is(.orders-header, .products-toolbar, .categories-toolbar, .lookups-toolbar) h2 {
+  margin: 0;
+  color: var(--admin-ink);
+  font-size: 1.15rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.admin-workspace :is(.form-control, .form-select) {
+  border-color: var(--admin-line);
+  background-color: var(--admin-wash);
+  color: var(--admin-ink);
+}
+
+.admin-workspace :is(.form-control, .form-select):focus {
+  border-color: var(--admin-brand);
+  box-shadow: 0 0 0 .2rem rgb(11 31 58 / 14%);
+}
+
+.admin-workspace :is(.btn, .primary-action, .secondary-action, .edit-action) {
+  border-radius: 0.625rem;
+  font-weight: 650;
+}
+
+.admin-workspace :is(.btn-primary, .primary-action) {
+  --bs-btn-bg: var(--admin-brand);
+  --bs-btn-border-color: var(--admin-brand);
+  --bs-btn-hover-bg: var(--admin-brand-hover);
+  --bs-btn-hover-border-color: var(--admin-brand-hover);
+  --bs-btn-active-bg: var(--admin-brand-hover);
+  --bs-btn-active-border-color: var(--admin-brand-hover);
+  --bs-btn-disabled-bg: var(--admin-brand);
+  --bs-btn-disabled-border-color: var(--admin-brand);
+}
+
+.admin-workspace .primary-action {
+  background-color: var(--admin-brand);
+  border-color: var(--admin-brand);
+}
+
+.admin-workspace .primary-action:hover:not(:disabled) {
+  background-color: var(--admin-brand-hover);
+}
+
+.admin-workspace .btn-outline-primary {
+  --bs-btn-color: var(--admin-brand);
+  --bs-btn-border-color: var(--admin-line);
+  --bs-btn-hover-bg: var(--admin-brand);
+  --bs-btn-hover-border-color: var(--admin-brand);
+  --bs-btn-active-bg: var(--admin-brand-hover);
+  --bs-btn-active-border-color: var(--admin-brand-hover);
+  --bs-btn-disabled-color: var(--admin-brand);
+  --bs-btn-disabled-border-color: var(--admin-line);
+}
+
+.admin-workspace :is(.orders-table, .products-table, .categories-table, .lookups-table) thead {
+  background: var(--admin-wash);
+  color: var(--admin-ink);
+  border-block: 1px solid var(--admin-line);
+}
+
+.admin-workspace :is(.orders-table, .products-table, .categories-table, .lookups-table) thead th {
+  padding-block: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.admin-workspace :is(.orders-table, .products-table, .categories-table, .lookups-table) tbody tr + tr {
+  border-top-color: var(--admin-line);
+}
+
+.admin-workspace :is(.orders-pagination, .products-pagination, .categories-pagination, .lookups-pagination) {
+  background: var(--admin-wash);
+  border-top-color: var(--admin-line);
+  color: var(--admin-muted);
+}
+
+.admin-workspace :is(.status-dialog, .product-dialog, .category-dialog, .lookup-dialog) {
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-workspace app-dashboard-nav .nav-row.active::before {
+    animation: admin-nav-select 220ms ease-out;
+  }
+
+  @keyframes admin-nav-select {
+    from {
+      opacity: 0;
+      transform: translateX(-4px) scaleY(0.5);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0) scaleY(1);
+    }
+  }
+}
+
+
+.admin-workspace .table-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.admin-workspace .table-page-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-workspace .table-page-size .form-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.admin-workspace .table-page-size .form-select {
+  width: auto;
+  min-width: 4.25rem;
+  font-size: 0.875rem;
+}
+
+.admin-workspace .table-page-navigation {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+
+.admin-workspace :is(.orders-card, .products-card, .categories-card, .lookups-card, .accounts-card) > .table-responsive {
+  min-height: 0;
+  overflow: auto;
+}
+
+.admin-workspace :is(.orders-table, .products-table, .categories-table, .lookups-table) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--admin-wash);
+  box-shadow: inset 0 -1px var(--admin-line);
+}
+
+.admin-workspace .orders-table thead th {
+  background: var(--admin-wash);
+}
+
+.list-filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+.list-filter-toolbar .form-select,
+.list-filter-toolbar .list-filter-order { width: auto; max-width: 100%; }
+.list-filter-toolbar .list-filter-search { flex: 1 1 12rem; width: auto; min-width: 0; }
+.list-filter-toolbar .btn { white-space: nowrap; }
+
+
+
+
+@media (pointer: fine) {
+  body { cursor: url('/assets/turabi-cursor.svg') 4 3, default; }
+  :where(a[href], button:not(:disabled), summary, [role='button']) { cursor: pointer; }
+  :where(input:not([type]), input:is([type='email'], [type='password'], [type='text'], [type='search'], [type='number']), textarea) { cursor: text; }
+}
+
+

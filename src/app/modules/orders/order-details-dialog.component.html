@@ -1,0 +1,46 @@
+<dialog #orderDialog appAnimatedBorder class="customer-order-dialog" aria-labelledby="order-details-title"
+  (close)="restoreOrderFocus(orderDialog)" (cancel)="$event.preventDefault(); dismiss.emit()" (click)="dismissBackdrop($event, orderDialog)">
+  @let order = details();
+  <header class="order-dialog-header">
+    <span class="order-dialog-icon"><ng-container [ngTemplateOutlet]="packageIcon" /></span>
+    <h2 id="order-details-title">Order Details @if (detailId(); as id) { <span>#{{ id }}</span> }</h2>
+    <button class="history-button order-close-icon" type="button" aria-label="Close order details" autofocus (click)="dismiss.emit()">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+  <div class="order-dialog-body">
+    @if (detailLoading()) { <p role="status">Loading order details…</p> }
+    @if (detailError()) { <p class="alert alert-danger" role="alert">{{ detailError() }}</p> }
+    @if (order) {
+      <dl class="order-facts">
+        <div><dt>Order date</dt><dd>{{ order.orderDate | date:'mediumDate' }}</dd></div>
+        <div><dt>Status</dt><dd><ng-container [ngTemplateOutlet]="statusPill" [ngTemplateOutletContext]="{ $implicit: order.status }" /></dd></div>
+        <div><dt>Order total</dt><dd class="history-amount" [appMotionChange]="order.totalAmount">{{ order.totalAmount | number:'1.2-2' }}</dd></div>
+      </dl>
+      <h3>Products</h3>
+      <ul class="order-products">
+        @for (item of order.items; track item.productId) {
+          <li appMotion="row" [motionIndex]="$index">
+            <app-image-thumbnail [path]="item.productImagePath" alt="" />
+            <strong>{{ item.productName }}</strong>
+            <span class="order-product-quantity"><span class="visually-hidden">Quantity </span>× {{ item.quantity }}</span>
+            <strong class="history-amount">{{ item.totalPrice | number:'1.2-2' }}</strong>
+          </li>
+        }
+      </ul>
+      <div class="order-grand-total"><strong>Total</strong><strong [appMotionChange]="order.totalAmount">{{ order.totalAmount | number:'1.2-2' }}</strong></div>
+    }
+  </div>
+  <footer class="order-dialog-footer">
+    <ng-content />
+    <button type="button" class="history-button" (click)="dismiss.emit()">Close</button>
+  </footer>
+</dialog>
+
+<ng-template #statusPill let-status>
+  <span class="order-status" [attr.data-status]="status.toLowerCase()" [appMotionChange]="status">{{ status }}</span>
+</ng-template>
+
+<ng-template #packageIcon>
+  <svg class="order-package" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 18v-8m9-5-9 5-9-5m4.5-2.5 9 5"/></svg>
+</ng-template>

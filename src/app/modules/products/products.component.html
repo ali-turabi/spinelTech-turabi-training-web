@@ -1,0 +1,344 @@
+<section appAnimatedBorder class="record-panel products-card admin-record-card" aria-label="products">
+  <header class="admin-record-toolbar">
+
+    <div class="products-heading">
+      <div class="admin-record-heading admin-record-actions">
+
+        @if (!isLoading && !listError) {
+          <span class="product-count">{{ totalCount }} {{ totalCount === 1 ? 'product' : 'products' }}</span>
+        }
+      <div class="admin-create"><button type="button" class="btn btn-primary" (click)="openEditor(null, productDialog)">
+        <span aria-hidden="true">+</span> Create product
+      </button></div>
+    </div>
+
+    </div>
+
+    <div role="group" aria-label="Product filters">
+      <div class="admin-record-filters">
+        <label class="filter-field product-search admin-record-search">
+          <span class="visually-hidden">Search products</span>
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="turabi-field-border"><input type="search" class="form-control" name="searchTerm"
+            placeholder="Search by name or description" [ngModel]="filters.searchTerm"
+            (ngModelChange)="filters.searchTerm = $event; scheduleFilters(true)" /></span>
+        </label>
+        @if (categoryError()) {
+          <label class="filter-field">
+            <span>Category ID</span>
+            <span class="turabi-field-border"><input type="number" class="form-control" name="categoryId" min="1" step="1"
+              [ngModel]="filters.categoryId" (ngModelChange)="filters.categoryId = $event; scheduleFilters(true)" /></span>
+          </label>
+        } @else {
+          <label class="filter-field">
+            <span class="visually-hidden">Category</span>
+            <span class="turabi-field-border"><select class="form-select" name="categoryId" [ngModel]="filters.categoryId" (ngModelChange)="filters.categoryId = $event; scheduleFilters()">
+              <option [ngValue]="null">All categories</option>
+              @for (category of categoryOptions(); track category.id) {
+                <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            </select></span>
+          </label>
+        }
+        <label class="filter-field">
+          <span class="visually-hidden">Stock</span>
+          <span class="turabi-field-border"><select class="form-select" name="stockStatus" [ngModel]="filters.stockStatus" (ngModelChange)="filters.stockStatus = $event; scheduleFilters()">
+            <option value="">All stock levels</option>
+            <option value="InStock">In stock</option>
+            <option value="LowStock">Low stock</option>
+            <option value="OutOfStock">Out of stock</option>
+          </select></span>
+        </label>
+        <div class="filter-actions">
+          <button type="button" class="btn btn-outline-primary" (click)="clearFilters()">Clear filters</button>
+        </div>
+      </div>
+
+      <details class="advanced-filters">
+        <summary>More filters</summary>
+        <div class="advanced-grid">
+
+        <label class="filter-field">
+          <span class="form-label">Min price</span>
+          <span class="turabi-field-border"><input
+            type="number" min="0" step="any" class="form-control"
+            name="minPrice" [ngModel]="filters.minPrice" (ngModelChange)="filters.minPrice = $event; scheduleFilters(true)"
+          /></span>
+        </label>
+
+        <label class="filter-field">
+          <span class="form-label">Max price</span>
+          <span class="turabi-field-border"><input
+            type="number" min="0" step="any" class="form-control"
+            name="maxPrice" [ngModel]="filters.maxPrice" (ngModelChange)="filters.maxPrice = $event; scheduleFilters(true)"
+          /></span>
+        </label>
+
+        <label class="filter-field">
+          <span class="form-label">Sort by</span>
+          <span class="turabi-field-border"><select class="form-select" name="sortBy" [ngModel]="filters.sortBy" (ngModelChange)="filters.sortBy = $event; scheduleFilters()">
+            <option value="Id">Product ID</option>
+            <option value="Name">Name</option>
+            <option value="SellingPrice">Price</option>
+            <option value="CreatedAt">Date added</option>
+          </select></span>
+        </label>
+
+        <label class="filter-field">
+          <span class="form-label">Direction</span>
+          <span class="turabi-field-border"><select class="form-select" name="sortDescending" [ngModel]="filters.sortDescending" (ngModelChange)="filters.sortDescending = $event; scheduleFilters()">
+            <option [ngValue]="false">Ascending</option>
+            <option [ngValue]="true">Descending</option>
+          </select></span>
+        </label>
+        </div>
+      </details>
+
+      @if (filterError) {
+        <p class="text-danger mt-2 mb-0" role="alert">{{ filterError }}</p>
+      }
+    </div>
+  </header>
+
+
+  <div class="table-responsive record-body stable-table-region" [style.--stable-rows]="filters.pageSize" tabindex="0" role="region" aria-label="products">
+    <table class="products-table">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Product</th>
+          <th scope="col">Category</th>
+          <th scope="col" class="numeric">Price</th>
+          <th scope="col" class="numeric">Stock</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @if (isLoading) {
+          <tr><td colspan="6" class="products-state"><span role="status">Loading products…</span></td></tr>
+        } @else if (listError) {
+          <tr><td colspan="6" class="products-state">
+            <p class="text-danger mb-2" role="alert">{{ listError }}</p>
+            <button type="button" class="btn btn-outline-primary" (click)="loadProducts(pageNumber)">
+              Try again
+            </button>
+          </td></tr>
+        } @else {
+        @for (product of products; track product.id) {
+          <tr appMotion="row" [motionIndex]="$index">
+            <td class="product-id">#{{ product.id }}</td>
+            <th scope="row">
+              <div class="admin-entity admin-product-entity">
+                <app-image-thumbnail [path]="product.primaryImagePath" [alt]="product.name" />
+                <div>
+                  <strong class="admin-entity-name">{{ product.name }}</strong>
+                  @if (product.description) {
+                    <span class="product-description">{{ product.description }}</span>
+                  }
+                </div>
+              </div>
+            </th>
+            <td><span class="category-tag">{{ product.categoryName }}</span></td>
+            <td class="numeric admin-money">{{ product.sellingPrice | number:'1.2-2' }}</td>
+            <td class="numeric">
+              <span class="stock-badge motion-value" [appMotionChange]="product.stockStatus" [class.out-of-stock]="product.stockStatus === 'OutOfStock'"
+                [class.low-stock]="product.stockStatus === 'LowStock'">{{ stockLabel(product.stockStatus) }}</span>
+              <small class="admin-stock"><strong>{{ product.stockQuantity }} units</strong><span>Threshold {{ product.lowStockThreshold }}</span></small>
+            </td>
+            <td class="text-end">
+              <button
+                type="button"
+                class="secondary-action edit-action"
+                [disabled]="loadingEditor || saving"
+                [attr.aria-label]="'Edit ' + product.name"
+                (click)="openEditor(product.id, productDialog)"
+              >
+                <svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16v4h4L20 8l-4-4zM13 7l4 4"/></svg> Edit
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger ms-2"
+                [disabled]="deleting || saving || loadingEditor"
+                [attr.aria-label]="'Delete ' + product.name"
+                (click)="openDeleteDialog(product.id, product.name, deleteDialog)"><svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg> Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr class="empty-row">
+            <td colspan="6" class="products-state">
+              <span role="status">
+                {{ hasActiveFilters ? 'No products match your filters' : 'No products yet' }}
+              </span>
+            </td>
+          </tr>
+        }
+        }
+      </tbody>
+    </table>
+  </div>
+  <footer class="products-pagination table-pagination admin-record-pagination stable-footer">
+    
+    @if (!isLoading && !listError && products.length > 0) {
+      <nav class="table-page-navigation" aria-label="Product pagination">
+        <span>Showing {{ (pageNumber - 1) * filters.pageSize + 1 }}–{{ (pageNumber - 1) * filters.pageSize + products.length }} of {{ totalCount }} · Page {{ pageNumber }} of {{ totalPages }}</span>
+        <div class="d-flex gap-2">
+          <button
+            type="button" class="btn btn-sm btn-outline-secondary"
+            [disabled]="pageNumber <= 1" (click)="loadProducts(pageNumber - 1)"
+          >
+            Previous
+          </button>
+          <button
+            type="button" class="btn btn-sm btn-outline-secondary"
+            [disabled]="!hasNextPage" (click)="loadProducts(pageNumber + 1)"
+          >
+            Next
+          </button>
+        </div>
+      </nav>
+    }
+  </footer>
+</section>
+
+<dialog appAnimatedBorder
+  #productDialog
+  class="product-dialog"
+  aria-labelledby="edit-product-title"
+  (close)="clearDetailLink()"
+  (cancel)="onEditorCancel($event, productDialog)"
+>
+  <header class="product-dialog-header">
+    <h2 id="edit-product-title">{{ editorId === null ? 'Add product' : 'Edit product' }}</h2>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close product form"
+      autofocus
+      [disabled]="saving || imageUploadInProgress"
+      (click)="closeEditor(productDialog)"
+    ></button>
+  </header>
+
+  @if (loadingEditor) {
+    <p class="product-dialog-body mb-0" role="status">Loading product form…</p>
+  }
+
+  @if (editError) {
+    <p class="alert alert-danger mx-3 mt-3 mb-0" role="alert">{{ editError }}</p>
+  }
+
+  @if (editing; as product) {
+    <form #editForm="ngForm" (ngSubmit)="saveProduct(productDialog)">
+      <fieldset class="product-dialog-body" [disabled]="saving || imageUploadInProgress">
+        <div class="row g-3">
+          <label class="col-12 col-sm-7">
+            <span class="form-label">Name</span>
+            <span class="turabi-field-border"><input
+              class="form-control" name="name" required maxlength="100"
+              [(ngModel)]="product.name"
+            /></span>
+          </label>
+
+          <label class="col-12 col-sm-5">
+            <span class="form-label">Category</span>
+            <span class="turabi-field-border"><select
+              class="form-select"
+              name="categoryId"
+              required
+              [(ngModel)]="product.categoryId"
+            >
+              <option [ngValue]="null" disabled>Choose a category</option>
+              @for (category of categories; track category.id) {
+                <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            </select></span>
+          </label>
+
+          <label class="col-12">
+            <span class="form-label">Description</span>
+            <span class="turabi-field-border"><textarea
+              class="form-control" name="description" rows="3" maxlength="500"
+              [(ngModel)]="product.description"
+            ></textarea></span>
+          </label>
+
+          <label class="col-12 col-sm-4">
+            <span class="form-label">Purchase price</span>
+            <span class="turabi-field-border"><input
+              type="number" class="form-control" name="purchasePrice"
+              min="0" step="any" required [(ngModel)]="product.purchasePrice"
+            /></span>
+          </label>
+
+          <label class="col-12 col-sm-4">
+            <span class="form-label">Selling price</span>
+            <span class="turabi-field-border"><input
+              type="number" class="form-control" name="sellingPrice"
+              min="0.01" step="any" required [(ngModel)]="product.sellingPrice"
+            /></span>
+          </label>
+
+          <label class="col-12 col-sm-4">
+            <span class="form-label">Stock quantity</span>
+            <span class="turabi-field-border"><input
+              type="number" class="form-control" name="stockQuantity"
+              min="0" step="1" required [(ngModel)]="product.stockQuantity"
+            /></span>
+          </label>
+          <label class="col-sm-6">
+            <span class="form-label">Low Stock Threshold</span>
+            <span class="turabi-field-border"><input type="number" class="form-control" name="lowStockThreshold" min="0" max="2147483647" step="1"
+              required [(ngModel)]="product.lowStockThreshold" /></span>
+            @if (stockStatus(product.stockQuantity, product.lowStockThreshold); as status) {
+              <small class="d-block mt-1 stock-badge" [class.low-stock]="status === 'LowStock'"
+                [class.out-of-stock]="status === 'OutOfStock'">{{ stockLabel(status) }}</small>
+            }
+          </label>
+        </div>
+        <app-image-manager class="d-block mt-3" kind="product" [autoUpload]="true" [ownerId]="editorId"
+          (changed)="editorId && updateProductThumbnail(editorId, $event)" />
+      </fieldset>
+
+      <footer class="product-dialog-footer">
+        <button
+          type="button" class="btn btn-outline-secondary"
+          [disabled]="saving || imageUploadInProgress" (click)="closeEditor(productDialog)"
+        >
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving || imageUploadInProgress || editForm.invalid">
+          {{ saving ? 'Saving…' : (editorId === null ? 'Create product' : 'Save changes') }}
+        </button>
+      </footer>
+    </form>
+  }
+</dialog>
+
+<dialog appAnimatedBorder #deleteDialog class="product-dialog product-delete-dialog"
+  aria-labelledby="delete-product-title" aria-describedby="delete-product-description"
+  (cancel)="deleting && $event.preventDefault()">
+  <header class="product-dialog-header">
+    <h2 id="delete-product-title">Delete product?</h2>
+  </header>
+  <div class="product-dialog-body">
+    <p id="delete-product-description" class="mb-0 text-break">
+      <strong>{{ productToDelete?.name }}</strong> will be removed from the catalog.
+    </p>
+    @if (deleteError) {
+      <p class="alert alert-danger mt-3 mb-0" role="alert">{{ deleteError }}</p>
+    }
+    @if (deleting) {
+      <p class="small text-body-secondary mt-3 mb-0" role="status">Deleting product…</p>
+    }
+  </div>
+  <footer class="product-dialog-footer">
+    <button type="button" class="btn btn-outline-secondary" autofocus
+      [disabled]="deleting" (click)="deleteDialog.close()">Cancel</button>
+    <button type="button" class="btn btn-danger"
+      [disabled]="deleting" (click)="deleteProduct(deleteDialog)">Delete product</button>
+  </footer>
+</dialog>
+
+
+
+
+

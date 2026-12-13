@@ -1,0 +1,708 @@
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#turabi-app button,
+#turabi-app input,
+#turabi-app select,
+#turabi-app textarea {
+  font: inherit;
+}
+
+#turabi-app :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid rgb(11 31 58 / 38%);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #fff;
+  background: var(--turabi-navy);
+}
+
+#turabi-app :is(input, textarea, [contenteditable='true']) {
+  caret-color: var(--turabi-navy);
+}
+
+#turabi-app .dashboard-layout {
+  color: var(--turabi-ink);
+  background: var(--turabi-page);
+}
+
+#turabi-app .dashboard-layout :is(.form-control, .form-select) {
+  min-height: 2.85rem;
+  border: 1px solid var(--turabi-line);
+  border-radius: var(--turabi-radius-sm);
+  color: var(--turabi-ink);
+  background-color: var(--turabi-wash);
+  box-shadow: none;
+}
+
+#turabi-app .dashboard-layout :is(.form-control, .form-select):focus {
+  border-color: var(--turabi-action);
+  background-color: #fff;
+  box-shadow: 0 0 0 .22rem rgb(11 31 58 / 14%);
+}
+
+#turabi-app .dashboard-layout .btn-primary,
+#turabi-app .not-found-page .btn-primary {
+  --bs-btn-bg: var(--turabi-action);
+  --bs-btn-border-color: var(--turabi-action);
+  --bs-btn-hover-bg: var(--turabi-action-hover);
+  --bs-btn-hover-border-color: var(--turabi-action-hover);
+  --bs-btn-active-bg: var(--turabi-action-hover);
+  --bs-btn-active-border-color: var(--turabi-action-hover);
+  border-radius: .72rem;
+  color: #fff;
+  background: var(--turabi-action);
+  box-shadow: 0 5px 14px rgb(11 31 58 / 18%);
+  font-weight: 680;
+}
+
+#turabi-app .dashboard-layout .btn-outline-primary,
+#turabi-app .dashboard-layout .btn-outline-secondary,
+#turabi-app .dashboard-layout .btn-outline-danger,
+#turabi-app .dashboard-layout .btn-outline-success {
+  border-radius: .68rem;
+  font-weight: 620;
+}
+
+#turabi-app .dashboard-layout .content {
+  min-width: 0;
+  overflow-x: clip;
+  background-color: var(--turabi-page);
+  background-image: none;
+}
+
+#turabi-app .dashboard-layout.admin-workspace {
+  background: var(--turabi-page);
+}
+
+#turabi-app .admin-workspace app-dashboard-nav .sidebar,
+#turabi-app .admin-workspace app-dashboard-nav .sidebar.admin-sidebar {
+  background: #0b1f3a;
+}
+
+#turabi-app .admin-workspace app-dashboard-nav .nav-section-label {
+  color: #91a0ad;
+}
+
+#turabi-app .admin-workspace app-dashboard-nav .nav-row {
+  min-height: 2.85rem;
+  border-radius: .65rem;
+  color: #dbeafe;
+}
+
+#turabi-app .admin-workspace app-dashboard-nav .nav-icon {
+  border-color: var(--turabi-line);
+  color: #cbd5e1;
+}
+
+#turabi-app .admin-workspace app-dashboard-nav a.nav-row:is(:hover, :focus-visible):not(.active) {
+  border-color: var(--turabi-line);
+  background: #102b4d;
+  box-shadow: none;
+}
+
+#turabi-app .admin-workspace app-dashboard-nav a.nav-row.active {
+  border-color: #334e75;
+  background: #123b68;
+  color: #fff;
+}
+
+#turabi-app .admin-workspace app-dashboard-nav a.nav-row.active .nav-icon {
+  border-color: var(--turabi-accent);
+  color: #fff;
+}
+
+#turabi-app .admin-workspace app-dashboard-nav .account-nav {
+  border-top-color: #334155;
+}
+
+#turabi-app .admin-workspace app-dashboard-header .topbar {
+  min-height: 5.25rem;
+  padding: .9rem clamp(1.25rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--turabi-line);
+  background: #fff;
+  color: var(--turabi-ink);
+  --notification-button-background: #f2f5f7;
+  --notification-button-color: var(--turabi-action);
+  --notification-button-border: var(--turabi-line);
+}
+
+#turabi-app .admin-workspace app-dashboard-header .page-heading-kicker {
+  color: #64748b;
+  letter-spacing: .12em;
+}
+
+#turabi-app .admin-workspace app-dashboard-header .page-heading h1 {
+  color: var(--turabi-action);
+}
+
+#turabi-app .admin-workspace app-dashboard-header .page-description {
+  color: var(--turabi-muted);
+}
+
+#turabi-app .admin-workspace app-dashboard-header .account-menu summary,
+#turabi-app .admin-workspace app-dashboard-header .account-menu summary:hover,
+#turabi-app .admin-workspace app-dashboard-header app-notification-bell {
+  color: var(--turabi-action);
+}
+
+#turabi-app .admin-workspace app-dashboard-header .account-menu summary:hover,
+#turabi-app .admin-workspace app-dashboard-header .account-menu[open] summary {
+  background: #f1f4f6;
+}
+
+#turabi-app .admin-workspace app-dashboard-header .account-menu .identity small {
+  color: var(--turabi-muted);
+}
+
+#turabi-app .admin-workspace .content {
+  padding-block: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+#turabi-app .admin-workspace :is(.orders-card, .products-card, .categories-card, .lookups-card, .accounts-card, .notification-list) {
+  border: 1px solid var(--turabi-line);
+  border-radius: 1rem;
+  background: var(--turabi-card);
+  box-shadow: var(--turabi-shadow);
+  color: var(--turabi-ink);
+}
+
+#turabi-app .admin-workspace :is(.admin-record-toolbar, .accounts-toolbar, .lookups-toolbar, .notification-list > header) {
+  color: var(--turabi-ink);
+}
+
+#turabi-app .admin-workspace :is(.orders-overview-icon, .accounts-symbol, .lookup-counter-icon) {
+  border-radius: .75rem;
+  background: #eff6ff;
+  box-shadow: none;
+  color: var(--turabi-action);
+}
+
+#turabi-app .admin-workspace :is(.orders-overview .order-count, .admin-record-heading > span, .lookups-heading > span, .notification-heading > span) {
+  border-radius: 99px;
+  background: #f8fafc;
+  color: #475569;
+}
+
+#turabi-app .admin-workspace :is(.admin-record-filters, .notification-filters) :is(.form-control, .form-select, .btn), #turabi-app .admin-workspace .accounts-filters :is(input, select, button) {
+  min-height: 2.7rem;
+  border-radius: .65rem;
+}
+
+#turabi-app .admin-workspace :is(.admin-record-filters, .notification-filters) :is(.form-control, .form-select), #turabi-app .admin-workspace .accounts-filters :is(input, select) {
+  border-color: var(--turabi-line);
+  background-color: #f8fafc;
+  color: var(--turabi-ink);
+}
+
+#turabi-app .admin-workspace :is(.table-responsive, .record-body) {
+  max-width: 100%;
+  border-color: var(--turabi-line);
+  scrollbar-color: #becbd5 #f4f7fb;
+}
+
+#turabi-app .admin-workspace .content table {
+  color: var(--turabi-ink);
+  background: transparent;
+}
+
+#turabi-app .admin-workspace .content table thead th,
+#turabi-app .admin-workspace .content .orders-table thead th,
+#turabi-app .admin-workspace .content .accounts-table thead th {
+  border-color: var(--turabi-line);
+  background: #f4f7fb;
+  box-shadow: inset 0 -1px var(--turabi-line);
+  color: #475569;
+  font-size: .77rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+#turabi-app .admin-workspace .content table tbody :is(td, th) {
+  border-color: #edf0f3;
+  color: #172033;
+}
+
+#turabi-app .admin-workspace .content table tbody tr:hover > * {
+  background-color: #f8fafc;
+}
+
+#turabi-app .admin-workspace .content :is(.table-pagination, .admin-record-pagination, .accounts-pagination) {
+  border-top-color: var(--turabi-line);
+  background: transparent;
+  color: var(--turabi-muted);
+}
+
+#turabi-app .admin-workspace .content :is(.lookup-status, .order-status, .stock-badge, .account-status) {
+  border-radius: 99px;
+  font-weight: 650;
+}
+
+#turabi-app .admin-workspace :is(.product-dialog, .category-dialog, .lookup-dialog, .status-dialog, .accounts-dialog) {
+  border: 1px solid var(--turabi-line);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--turabi-ink);
+  box-shadow: 0 24px 80px rgb(16 25 35 / 20%);
+}
+
+#turabi-app .customer-workspace {
+  min-height: 100dvh;
+  background: var(--turabi-page);
+}
+
+#turabi-app .dashboard-layout.customer-workspace .content {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: clamp(1.2rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2rem) 4rem;
+  background: var(--turabi-page);
+}
+
+#turabi-app .dashboard-layout.customer-workspace .shop-masthead {
+  --shop-header-bg: #0b1f3a;
+  padding: 0;
+  background: #0b1f3a;
+}
+
+#turabi-app .dashboard-layout.customer-workspace .shop-navigation {
+  min-height: 4.7rem;
+  gap: .75rem 1.5rem;
+  padding: .65rem max(1rem, calc((100% - 86rem) / 2));
+  border-bottom: 1px solid #233b5b;
+  background: #0b1f3a;
+}
+
+#turabi-app .dashboard-layout.customer-workspace .shop-links {
+  gap: .3rem;
+}
+
+#turabi-app .dashboard-layout.customer-workspace .shop-links a {
+  padding: .58rem .82rem;
+  border-radius: .55rem;
+  color: #d2dbe3;
+  font-size: .88rem;
+  font-weight: 620;
+}
+
+#turabi-app .dashboard-layout.customer-workspace .shop-links a:is(:hover, .shop-active) {
+  background: #1a2e4a;
+  color: #fff;
+}
+
+#turabi-app .dashboard-layout.customer-workspace .shop-links a::after {
+  inset-inline: .82rem;
+  bottom: .28rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--turabi-accent);
+}
+
+#turabi-app .dashboard-layout.customer-workspace .shop-links a.shop-brand,
+#turabi-app .dashboard-layout.customer-workspace .shop-links a.shop-brand:is(:hover, :focus-visible, .shop-active) {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+#turabi-app .dashboard-layout.customer-workspace .shop-links a.shop-brand::after {
+  display: none;
+}
+
+#turabi-app .dashboard-layout.customer-workspace .shop-brand img {
+  filter: brightness(0) invert(1);
+}
+
+#turabi-app .dashboard-layout.customer-workspace app-dashboard-header .topbar.compact {
+  color: #f8fafc;
+}
+
+#turabi-app .dashboard-layout.customer-workspace app-dashboard-header .account-menu summary {
+  background: transparent;
+}
+
+#turabi-app .dashboard-layout.customer-workspace app-dashboard-header .account-menu summary:hover,
+#turabi-app .dashboard-layout.customer-workspace app-dashboard-header .account-menu[open] summary {
+  background: #1a2e4a;
+}
+
+#turabi-app .customer-workspace .shop-page-title,
+#turabi-app .customer-workspace .profile-page-heading {
+  margin: 0 0 .45rem;
+  color: var(--turabi-ink);
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-weight: 720;
+  letter-spacing: -.035em;
+}
+
+#turabi-app .customer-workspace :is(.record-panel, .cart-panel, .profile-card, .notification-list, .card) {
+  border: 1px solid var(--turabi-line);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: var(--turabi-shadow);
+  color: var(--turabi-ink);
+}
+
+#turabi-app .customer-workspace :is(.cart-panel, .cart-confirm) {
+  border-color: var(--turabi-line);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: var(--turabi-shadow);
+}
+
+#turabi-app .customer-workspace :is(.cart-summary-total, .order-grand-total) {
+  border-color: #e2e8f0;
+  border-radius: .8rem;
+  background: #f8fafc;
+  color: var(--turabi-ink);
+}
+
+#turabi-app .customer-workspace :is(.cart-line-total, .cart-footer strong, .history-amount) {
+  color: var(--turabi-action);
+}
+
+#turabi-app .customer-workspace :is(.history-table, .orders-table) {
+  color: var(--turabi-ink);
+}
+
+#turabi-app .customer-workspace :is(.history-table, .history-table thead, .history-table th, .history-table td) {
+  border-color: var(--turabi-line);
+}
+
+#turabi-app .customer-workspace .history-table thead {
+  background: #f4f7fb;
+  color: #475569;
+}
+
+#turabi-app .customer-workspace .history-table tbody tr:hover > * {
+  background: #f8fafc;
+}
+
+#turabi-app .customer-workspace :is(.history-button, .cart-button) {
+  border-radius: .65rem;
+}
+
+#turabi-app .customer-workspace .catalog-introduction {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  margin: 0 0 .9rem;
+  padding: 0;
+  background: transparent;
+  color: var(--turabi-ink);
+}
+
+#turabi-app .customer-workspace .catalog-introduction h1 {
+  margin: 0;
+  color: var(--turabi-ink);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+#turabi-app .customer-workspace .shop-section-heading h2 {
+  color: var(--turabi-ink);
+  font-size: 1.05rem;
+  letter-spacing: -.025em;
+}
+
+#turabi-app .customer-workspace .catalog-filters,
+#turabi-app .customer-workspace .catalog-grid > .motion-product,
+#turabi-app .customer-workspace .catalog-card-skeleton {
+  border: 1px solid var(--turabi-line);
+  border-radius: .95rem;
+  background: #fff;
+  box-shadow: 0 8px 22px rgb(16 25 35 / 5%);
+}
+
+#turabi-app .customer-workspace .catalog-image {
+  background: #f4f7fb;
+}
+
+#turabi-app .customer-workspace .catalog-product-name {
+  color: #1b2935;
+  letter-spacing: -.012em;
+}
+
+#turabi-app .customer-workspace .catalog-price {
+  color: var(--turabi-action);
+  font-weight: 740;
+}
+
+#turabi-app .customer-workspace .catalog-add {
+  border-radius: .65rem;
+  background: var(--turabi-action);
+  box-shadow: none;
+}
+
+#turabi-app .customer-workspace .catalog-add:hover:not(:disabled, .catalog-added) {
+  background: var(--turabi-action-hover);
+}
+
+#turabi-app .customer-workspace .catalog-stock {
+  color: #317156;
+  background: #edf6f1;
+}
+
+#turabi-app .customer-workspace .catalog-stock.stock-unavailable {
+  color: #9d3945;
+  background: #fbf0f0;
+}
+
+#turabi-app .customer-workspace .catalog-gallery,
+#turabi-app .customer-workspace .filter-drawer,
+#turabi-app .customer-workspace .customer-order-dialog {
+  border: 1px solid var(--turabi-line);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--turabi-ink);
+  box-shadow: 0 24px 80px rgb(16 25 35 / 20%);
+}
+
+#turabi-app .customer-workspace .profile-card {
+  overflow: hidden;
+}
+
+#turabi-app .customer-workspace .profile-card .profile-art {
+  opacity: .23;
+  filter: grayscale(1);
+}
+
+#turabi-app .customer-workspace .profile-photo::before,
+#turabi-app .customer-workspace .profile-avatar::before {
+  background: conic-gradient(transparent 25%, #7db6d5, #dbeafe 88%, transparent);
+}
+
+#turabi-app .customer-workspace .profile-card[data-animated-border]::before {
+  background: conic-gradient(from var(--turabi-border-angle), transparent 25%, var(--turabi-action), var(--turabi-accent) 88%, transparent);
+}
+
+#turabi-app .customer-workspace .notification-list article {
+  border-color: #edf0f3;
+}
+
+#turabi-app .not-found-page {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 18% 0%, #dbeafe, transparent 38%),
+    var(--turabi-page);
+}
+
+#turabi-app .not-found-card {
+  border: 1px solid var(--turabi-line);
+  border-radius: 1.25rem;
+  box-shadow: var(--turabi-shadow);
+}
+
+@media (max-width: 767px) {
+  #turabi-app .admin-workspace app-dashboard-nav .sidebar {
+    padding: .8rem 1rem;
+  }
+
+  #turabi-app .admin-workspace app-dashboard-nav .sidebar .brand {
+    margin: 0;
+  }
+
+  #turabi-app .admin-workspace app-dashboard-nav .mobile-menu-toggle {
+    border-color: #334155;
+    border-radius: .6rem;
+    background: #102b4d;
+  }
+
+  #turabi-app .admin-workspace .content {
+    padding: 1rem;
+  }
+
+  #turabi-app .dashboard-layout.customer-workspace .shop-navigation {
+    gap: .4rem;
+    padding: .55rem .75rem;
+  }
+
+  #turabi-app .dashboard-layout.customer-workspace .shop-links {
+    order: 0;
+    min-width: 0;
+    flex: 1 1 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  #turabi-app .dashboard-layout.customer-workspace .shop-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  #turabi-app .dashboard-layout.customer-workspace .shop-links a {
+    flex: none;
+    padding-inline: .65rem;
+  }
+
+  #turabi-app .dashboard-layout.customer-workspace app-dashboard-header {
+    margin-inline-start: auto;
+  }
+
+  #turabi-app .dashboard-layout.customer-workspace .content {
+    padding: 1.15rem .8rem 2.5rem;
+  }
+
+  #turabi-app .customer-workspace .cart-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #turabi-app .customer-workspace .cart-summary {
+    position: static;
+  }
+
+  #turabi-app .customer-workspace .catalog-filters {
+    min-width: 0;
+  }
+
+  #turabi-app .customer-workspace .profile-body {
+    gap: 1.5rem;
+  }
+
+  #turabi-app .customer-workspace .record-panel,
+  #turabi-app .customer-workspace .cart-panel,
+  #turabi-app .customer-workspace .notification-list {
+    border-radius: .8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: .9rem;
+  }
+
+  #turabi-app .admin-workspace .content {
+    padding: .7rem;
+  }
+
+  #turabi-app .admin-workspace :is(.record-panel, .orders-card, .products-card, .categories-card, .lookups-card, .accounts-card) {
+    padding: .8rem;
+    border-radius: .8rem;
+  }
+
+  #turabi-app .dashboard-layout.customer-workspace .content {
+    padding-inline: .65rem;
+  }
+
+  #turabi-app .dashboard-layout.customer-workspace app-dashboard-header .identity {
+    max-width: 7rem;
+  }
+
+  #turabi-app .customer-workspace .cart-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  #turabi-app .customer-workspace .cart-row > :is(.cart-unit, .cart-stepper, .cart-line-total, .cart-remove) {
+    justify-self: start;
+  }
+
+  #turabi-app .customer-workspace .cart-toolbar {
+    flex-wrap: wrap;
+  }
+
+  #turabi-app .customer-workspace .cart-search {
+    flex: 1 1 100%;
+  }
+
+  #turabi-app .customer-workspace .cart-search input {
+    width: 100%;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #turabi-app .dashboard-layout .btn:not(:disabled),
+  #turabi-app .dashboard-layout a {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease,
+      box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  #turabi-app .dashboard-layout .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  #turabi-app .customer-workspace .catalog-grid > .motion-product {
+    transition: transform 220ms cubic-bezier(.2, .75, .25, 1), box-shadow 220ms ease, border-color 180ms ease;
+  }
+
+  #turabi-app .customer-workspace .catalog-grid > .motion-product:hover {
+    transform: translateY(-4px);
+    border-color: #cbd5e1;
+    box-shadow: 0 18px 36px rgb(16 25 35 / 10%);
+  }
+
+  #turabi-app .customer-workspace .catalog-image img {
+    transition: transform 360ms cubic-bezier(.2, .75, .25, 1);
+  }
+
+  #turabi-app .customer-workspace .catalog-grid > .motion-product:hover .catalog-image img {
+    transform: scale(1.035);
+  }
+
+  #turabi-app .admin-workspace app-dashboard-nav .nav-row {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #turabi-app .workspace > .content > * {
+    animation: turabi-page-arrive 320ms cubic-bezier(.2, .75, .25, 1) both;
+  }
+
+  #turabi-app .dashboard-layout.customer-workspace .shop-links a::after {
+    transition: scale 200ms cubic-bezier(.2, .75, .25, 1);
+  }
+
+  #turabi-app .dashboard-layout :is(dialog, .filter-drawer)[open] {
+    animation: turabi-dialog-arrive 220ms cubic-bezier(.2, .75, .25, 1) both;
+  }
+
+  ::view-transition-old(root) {
+    animation: turabi-view-out 180ms ease both;
+  }
+
+  ::view-transition-new(root) {
+    animation: turabi-view-in 300ms cubic-bezier(.2, .75, .25, 1) both;
+  }
+}
+
+@keyframes turabi-page-arrive {
+  from { opacity: .7; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes turabi-card-arrive {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes turabi-dialog-arrive {
+  from { opacity: .5; scale: .985; translate: 0 5px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+
+@keyframes turabi-view-out {
+  to { opacity: 0; }
+}
+
+@keyframes turabi-view-in {
+  from { opacity: .85; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+}
