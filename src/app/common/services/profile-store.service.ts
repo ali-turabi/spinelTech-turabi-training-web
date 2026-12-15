@@ -1,15 +1,16 @@
-import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { defer, finalize, map, of, shareReplay, takeUntil, tap, timeout, type Observable } from 'rxjs';
 import { AuthSessionService } from './auth-session.service';
 import { HttpClientService } from './http-client.service';
+import { ImageApiService } from './image-api.service';
 
 export interface UserProfile {
   readonly id: number;
   readonly fullName: string;
   readonly email: string;
   readonly role: 'Admin' | 'Customer';
-  readonly hasProfileImage: boolean;
+  readonly profileImagePath: string | null;
 }
 
 interface ProfileResponse {
@@ -21,8 +22,9 @@ interface ProfileResponse {
 export class ProfileStore {
   private readonly session = inject(AuthSessionService);
   private readonly api = inject(HttpClientService);
-  private readonly http = inject(HttpClient);
+  private readonly images = inject(ImageApiService);
   private readonly state = signal<{ version: number; profile: UserProfile } | null>(null);
+  private readonly failedImageUrl = signal<string | null>(null);
   private pending?: { version: number; request: Observable<UserProfile> };
 
   readonly profile = computed(() => {
@@ -30,8 +32,14 @@ export class ProfileStore {
     return entry?.version === this.session.sessionVersion ? entry.profile : null;
   });
 
+  readonly profileImageUrl = computed(() => {
+    const path = this.profile()?.profileImagePath;
+    const url = path ? this.images.publicUrl(path, 'user') : null;
+    return url === this.failedImageUrl() ? null : url;
+  });
+
   constructor() {
-    this.session.sessionChanges.subscribe(() => this.clear());
+    this.session.sessionChanges.pipe(takeUntilDestroyed()).subscribe(() => this.clear());
   }
 
   load(): Observable<UserProfile> {
@@ -50,7 +58,7 @@ export class ProfileStore {
         takeUntil(this.session.sessionChanges),
         tap(profile => this.update(profile, version)),
         finalize(() => {
-          if (this.pending?.request === request) this.pending = undefined;
+          if (this.pending?.version === version) this.pending = undefined;
         }),
         shareReplay({ bufferSize: 1, refCount: false }),
       );
@@ -60,9 +68,8 @@ export class ProfileStore {
   }
 
   fetch(accessToken?: string): Observable<UserProfile> {
-    return this.http.get<ProfileResponse>(this.api.baseUrl + '/account/profile', {
-      headers: accessToken ? { Authorization: 'Bearer ' + accessToken } : {},
-    }).pipe(
+    const headers = accessToken ? { Authorization: 'Bearer ' + accessToken } : undefined;
+    return this.api.get<ProfileResponse>('account/profile', undefined, headers).pipe(
       timeout(10000),
       map(response => {
         const profile = response?.data;
@@ -81,7 +88,12 @@ export class ProfileStore {
     }
   }
 
-  clear(): void {
+  profileImageFailed(url: string): void {
+    if (this.profileImageUrl() === url) this.failedImageUrl.set(url);
+  }
+
+  private clear(): void {
+    this.failedImageUrl.set(null);
     this.state.set(null);
     this.pending = undefined;
   }

@@ -22,7 +22,8 @@
           [fullName]="fullName"
           [role]="role"
           [initials]="initials"
-          [profileImageUrl]="profileImage.url()"
+          [profileImageUrl]="profileImageUrl()"
+          (profileImageFailed)="profileImageFailed($event)"
           [isSigningOut]="isSigningOut"
           (signOut)="signOut()"
         />

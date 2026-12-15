@@ -1,8 +1,5 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
-import { MotionChangeDirective } from '../../common/motion/motion-change.directive';
 import { ToastService } from '../../common/components/toast/toast.service';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
-import { MotionDirective } from '../../common/motion/motion.directive';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { OrdersService } from '../orders/services/orders.service';
@@ -33,7 +30,7 @@ interface AccountPage {
 @Component({
   selector: 'app-admin-accounts',
   standalone: true,
-  imports: [ AnimatedBorderDirective, MotionDirective, MotionChangeDirective, DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink],
   templateUrl: './admin-accounts.component.html',
   styleUrl: './admin-accounts.component.css',
 })

@@ -1,8 +1,6 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { signal } from '@angular/core';
 import { ToastService } from '../../common/components/toast/toast.service';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
-import { MotionChangeDirective } from '../../common/motion/motion-change.directive';
 import { DatePipe, DecimalPipe, DOCUMENT } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, type ElementRef, inject, type OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -40,7 +38,7 @@ const NEXT_STATUS_CODE = new Map<string, string>([
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [AnimatedBorderDirective, MotionChangeDirective, DatePipe, DecimalPipe, FormsModule, RouterLink, OrderDetailsDialogComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, OrderDetailsDialogComponent],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.css',
 })

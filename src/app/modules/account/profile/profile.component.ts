@@ -5,8 +5,7 @@ import { finalize } from 'rxjs';
 import { getApiMessage } from '../../../common/utils/api-message';
 import { ProfileStore } from '../../../common/services/profile-store.service';
 
-import { ImageManagerComponent } from '../../../common/components/image-manager.component';
-import { ProfileImageStateService } from '../../../common/services/profile-image-state.service';
+import { ImageManagerComponent } from '../../../common/components/image-manager/image-manager.component';
 
 @Component({
   selector: 'app-profile',
@@ -20,7 +19,7 @@ export class ProfileComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   get profile() { return this.profiles.profile(); }
-  readonly profileImage = inject(ProfileImageStateService);
+  readonly profileImageUrl = this.profiles.profileImageUrl;
   isLoading = false;
   errorMessage = '';
 
@@ -41,14 +40,15 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadProfile();
-    if (!this.profileImage.url()) this.profileImage.refresh();
   }
 
-  photoChanged(): void {
-    this.profileImage.refresh();
-    this.profiles.reload().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      error: error => { this.errorMessage = getApiMessage(error, 'Unable to refresh your profile.'); },
-    });
+  profileImageFailed(url: string): void {
+    this.profiles.profileImageFailed(url);
+  }
+
+  photoChanged(path: string | null): void {
+    const profile = this.profiles.profile();
+    if (profile) this.profiles.update({ ...profile, profileImagePath: path });
   }
 
   loadProfile(): void {

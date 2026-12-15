@@ -1,31 +1,39 @@
-import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { Observable } from 'rxjs';
-
 import { HttpClientService } from '../../../common/services/http-client.service';
+
+interface Credentials {
+  email: string;
+  password: string;
+}
+
+interface AccountResult {
+  success: boolean;
+  message: string | null;
+  errors: string[];
+}
+
+interface TokenResult extends AccountResult {
+  data: { accessToken: string; refreshToken: string } | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AccountService {
-  private readonly http = inject(HttpClient);
   private readonly api = inject(HttpClientService);
-  private readonly accountPath = 'account';
 
-  login(request: any): Observable<any> {
-    return this.api.post(`${this.accountPath}/login`, request);
+  login(request: Credentials) {
+    return this.api.post<TokenResult>('account/login', request);
   }
 
-  register(request: any): Observable<any> {
-    return this.api.post(`${this.accountPath}/register`, request);
+  register(request: Credentials & { fullName: string }) {
+    return this.api.post<AccountResult>('account/register', request);
   }
-refreshToken(refreshToken: string): Observable<any> {
-  return this.api.post(`${this.accountPath}/refresh-token`, { refreshToken });
-}
-logout(refreshToken: string, accessToken?: string): Observable<any> {
-  if (accessToken) {
-    return this.http.post(this.api.baseUrl + '/account/logout', { refreshToken }, {
-      headers: { Authorization: 'Bearer ' + accessToken },
-    });
+
+  refreshToken(refreshToken: string) {
+    return this.api.post<TokenResult>('account/refresh-token', { refreshToken });
   }
-  return this.api.post(`${this.accountPath}/logout`, { refreshToken });
-}
+
+  logout(refreshToken: string, accessToken?: string) {
+    const headers = accessToken ? { Authorization: 'Bearer ' + accessToken } : undefined;
+    return this.api.post<AccountResult>('account/logout', { refreshToken }, headers);
+  }
 }

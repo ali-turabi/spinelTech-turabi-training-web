@@ -15,13 +15,11 @@
   background: #fff;
 }
 
-.products-toolbar,
 .products-pagination {
   padding: 1rem clamp(1rem, 2.5vw, 1.5rem);
 }
 
 .products-heading,
-.products-title,
 .products-pagination,
 .filter-actions {
   display: flex;
@@ -39,22 +37,9 @@
   margin-bottom: 1rem;
 }
 
-.products-toolbar h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 750;
-}
-
 .product-count {
   color: var(--muted);
   font-size: var(--font-size-secondary);
-}
-
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.6rem;
 }
 
 .filter-field {
@@ -97,40 +82,23 @@
   content: '';
 }
 
-.filter-field :is(.form-control, .form-select),
-.primary-action,
-.secondary-action {
+.filter-field :is(.form-control, .form-select), .secondary-action {
   min-height: 2.35rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
   font-size: 0.875rem;
 }
 
-.filter-bar :is(.form-control, .form-select) {
-  background-color: var(--surface);
-}
-
 .product-search input {
   padding-inline-start: 2.15rem;
 }
 
-.primary-action,
 .secondary-action {
   padding: 0.38rem 0.8rem;
   background: #fff;
   color: #18316a;
   font-weight: 650;
   white-space: nowrap;
-}
-
-.primary-action {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
-}
-
-.primary-action:hover:not(:disabled) {
-  background: var(--turabi-action-hover);
 }
 
 .secondary-action:hover:not(:disabled) {

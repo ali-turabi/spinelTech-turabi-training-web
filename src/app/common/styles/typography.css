@@ -74,8 +74,3 @@ body { font-size: var(--font-size-ui); line-height: var(--line-height-ui); }
   --text-secondary: #334155;
   --text-muted: #475569;
 }
-
-@media (forced-colors: active) {
-  .animated-heading-text { color: CanvasText; background: none; }
-}
-

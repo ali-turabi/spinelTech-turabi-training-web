@@ -1,4 +1,4 @@
-<section appAnimatedBorder class="record-panel notification-list" [class.admin-inbox]="!state.customer()" aria-label="Notifications">
+<section class="record-panel notification-list" [class.admin-inbox]="!state.customer()" aria-label="Notifications">
   <header>
     @if (state.customer()) {
       <div class="notification-heading"><span>{{ state.unreadCount() }} unread</span></div>
@@ -42,7 +42,7 @@
   } @else {
     <div class="notification-results" aria-label="Notifications" [attr.aria-busy]="loading()">
       @for (item of entries(); track item.id) {
-        <article appMotion="row" [motionIndex]="$index" [class.unread]="!item.isRead" [class.inbox-arrival]="arrivedIds().has(item.id)" [attr.data-kind]="state.customer() ? null : item.notificationType" [appReadWhenVisible]="item">
+        <article [class.unread]="!item.isRead" [class.inbox-arrival]="arrivedIds().has(item.id)" [attr.data-kind]="state.customer() ? null : item.notificationType">
           @if (!state.customer()) {
             <span class="inbox-state" [class.is-unread]="!item.isRead">
               <span class="visually-hidden">{{ item.isRead ? 'Read' : 'Unread' }}</span>
@@ -65,7 +65,7 @@
           } @else { <span class="notification-icon" aria-hidden="true">{{ icon(item.category) }}</span> }
           <div class="notification-copy">
             @if (link(item); as route) {
-              <a [routerLink]="route" [queryParams]="{ detail: item.relatedEntityId }" (click)="state.markRead(item)">{{ item.title }}</a>
+              <a [routerLink]="route" [queryParams]="{ detail: item.relatedEntityId }">{{ item.title }}</a>
             } @else {
               <strong>{{ item.title }}</strong>
             }

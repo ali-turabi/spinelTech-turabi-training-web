@@ -6,12 +6,20 @@ export function getApiMessage(result: unknown, fallback: string): string {
   const body: unknown =
     result instanceof HttpErrorResponse ? result.error : result;
 
-  if (typeof body === 'object' && body !== null && 'message' in body) {
-    const message = body.message;
+  if (typeof body === 'object' && body !== null) {
+    const message = 'message' in body ? body.message : 'Message' in body ? body.Message : undefined;
+    const rawErrors = 'errors' in body ? body.errors : 'Errors' in body ? body.Errors : undefined;
+    const errors = Array.isArray(rawErrors)
+      ? rawErrors
+      : typeof rawErrors === 'object' && rawErrors !== null
+        ? Object.values(rawErrors).flatMap(value => Array.isArray(value) ? value : [value])
+        : [rawErrors];
+    const messages = errors.filter((error): error is string => typeof error === 'string' && !!error.trim());
 
     if (typeof message === 'string' && message.trim()) {
-      return message;
+      return messages.length ? `${message} (${messages.join('; ')})` : message;
     }
+    if (messages.length) return messages.join('; ');
   }
 
   if (result instanceof HttpErrorResponse) {

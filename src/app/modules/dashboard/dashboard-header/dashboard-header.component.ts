@@ -1,14 +1,14 @@
-import { Component, computed, ElementRef, inject, input, output } from '@angular/core';
+import { Component, computed, ElementRef, EventEmitter, inject, input, output, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { accountRouteForRole } from '../../../common/utils/account-route';
+import { ClickOutsideDirective } from '../../../common/directives/click-outside.directive';
 import { NotificationBellComponent } from '../../notifications/notification-bell.component';
 
 @Component({
   selector: 'app-dashboard-header',
   standalone: true,
-  imports: [RouterLink, NotificationBellComponent],
+  imports: [RouterLink, NotificationBellComponent, ClickOutsideDirective],
   host: {
-    '(document:click)': 'dismissOutsideMenus($event)',
     '(document:keydown.escape)': 'dismissOpenMenu($event)',
   },
   template: `
@@ -21,10 +21,10 @@ import { NotificationBellComponent } from '../../notifications/notification-bell
 
       <div class="header-actions">
         @if (role() === 'Admin' || role() === 'Customer') { <app-notification-bell /> }
-      <details class="account-menu" #accountMenu>
+      <details class="account-menu" #accountMenu (appClickOutside)="accountMenu.open = false">
         <summary>
           <span class="avatar" aria-hidden="true">
-            @if (profileImageUrl(); as url) { <img [src]="url" alt=""> }
+            @if (profileImageUrl(); as url) { <img [src]="url" alt="" (error)="profileImageFailed.emit(url)"> }
             @else { {{ initials() || 'T' }} }
           </span>
           <span class="identity">
@@ -36,7 +36,6 @@ import { NotificationBellComponent } from '../../notifications/notification-bell
         </summary>
 
         <div class="actions">
-          <a [routerLink]="sessionsRoute()" (click)="accountMenu.open = false">Session Management</a>
           <a [routerLink]="profileRoute()" (click)="accountMenu.open = false">
             My profile
           </a>
@@ -194,13 +193,6 @@ import { NotificationBellComponent } from '../../notifications/notification-bell
 export class DashboardHeaderComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-  dismissOutsideMenus(event: MouseEvent): void {
-    const path = event.composedPath();
-    for (const menu of this.openMenus()) {
-      if (!path.includes(menu)) menu.open = false;
-    }
-  }
-
   dismissOpenMenu(event: Event): void {
     if (event.defaultPrevented || this.host.ownerDocument.querySelector('dialog:modal')) return;
 
@@ -221,9 +213,9 @@ export class DashboardHeaderComponent {
   readonly initials = input('');
   readonly profileImageUrl = input<string | null>(null);
   readonly isSigningOut = input(false);
-  readonly sessionsRoute = computed(() => accountRouteForRole(this.role(), 'sessions'));
   readonly profileRoute = computed(() => accountRouteForRole(this.role(), 'profile'));
 
+  @Output() readonly profileImageFailed = new EventEmitter<string>();
   readonly signOut = output<void>();
 }
 

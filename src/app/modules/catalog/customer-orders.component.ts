@@ -1,30 +1,26 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
-import { MotionChangeDirective } from '../../common/motion/motion-change.directive';
-import { MotionDirective } from '../../common/motion/motion.directive';
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, of, switchMap, type Subscription } from 'rxjs';
-import { OrderDetailsDialogComponent, type OrderDetails } from '../orders/order-details-dialog.component';
+import { OrderDetailsDialogComponent } from '../orders/order-details-dialog.component';
 import { getApiMessage } from '../../common/utils/api-message';
-import { ShopService } from './services/shop.service';
-
-interface Order { id: number; orderDate: string; totalAmount: number; status: string; }
-type Details = OrderDetails & { id: number; statusId: number };
+import { ShopService, type CustomerOrder, type CustomerOrderDetails, type OrderStatus } from './services/shop.service';
+import { LiveOrdersService } from '../orders/services/live-orders.service';
 
 @Component({
   standalone: true,
-  imports: [AnimatedBorderDirective, MotionDirective, MotionChangeDirective, DatePipe, DecimalPipe, NgTemplateOutlet, RouterLink, OrderDetailsDialogComponent, FormsModule],
+  imports: [DatePipe, DecimalPipe, NgTemplateOutlet, RouterLink, OrderDetailsDialogComponent, FormsModule],
   templateUrl: './customer-orders.component.html',
   styleUrl: './customer-orders.component.css',
 })
 export class CustomerOrdersComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly shop = inject(ShopService);
+  private readonly liveOrders = inject(LiveOrdersService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly detailId = signal<number | null>(null);
@@ -40,13 +36,13 @@ export class CustomerOrdersComponent implements OnInit {
 
   private readonly lifetime = inject(DestroyRef);
   private listRequest?: Subscription;
-  readonly orders = signal<Order[]>([]);
+  readonly orders = signal<CustomerOrder[]>([]);
   readonly page = signal(1);
   readonly totalCount = signal(0);
   readonly pages = signal(0);
   readonly loading = signal(true);
   readonly detailLoading = signal(false);
-  readonly details = signal<Details | null>(null);
+  readonly details = signal<CustomerOrderDetails | null>(null);
   readonly detailError = signal('');
   readonly listError = signal('');
   readonly placed = signal(false);
@@ -55,7 +51,7 @@ export class CustomerOrdersComponent implements OnInit {
 
   orderId: number | null = null;
   status: number | null = null;
-  readonly statuses = signal<{id: number; label: string}[]>([]);
+  readonly statuses = signal<OrderStatus[]>([]);
 
   clearFilters(): void {
     this.orderId = null;
@@ -69,6 +65,26 @@ export class CustomerOrdersComponent implements OnInit {
     adaptivePageSize({ row: 54, mobileRow: 175 }, size => { this.pageSize = size; this.load(1); });
   }
   ngOnInit(): void {
+    this.liveOrders.orderChanges.pipe(takeUntilDestroyed(this.lifetime)).subscribe(change => {
+      if (change.kind === 'updated' && change.order) {
+        const order = change.order;
+        this.orders.update(items => items.map(item =>
+          item.id === order.id ? { ...item, status: order.status } : item));
+        const details = this.details();
+        if (details?.id === order.id)
+          this.details.set({ ...details, status: order.status, statusId: order.statusId });
+        if (this.status !== null) this.load(this.page());
+      } else if (change.kind === 'reconnected') {
+        this.load(this.page());
+        const id = this.detailId();
+        if (id !== null) {
+          this.shop.order(id).pipe(takeUntilDestroyed(this.lifetime)).subscribe({
+            next: details => { if (this.detailId() === id) this.details.set(details); },
+            error: () => { if (this.detailId() === id) this.detailError.set('This order is unavailable.'); },
+          });
+        }
+      }
+    });
     this.shop.orderStatuses().pipe(takeUntilDestroyed(this.lifetime)).subscribe({
       next: values => this.statuses.set(values),
       error: () => this.statuses.set([]),
@@ -104,7 +120,7 @@ export class CustomerOrdersComponent implements OnInit {
       });
   }
 
-  cancel(order: Details): void {
+  cancel(order: CustomerOrderDetails): void {
     if (this.cancelling()) return;
     this.cancelling.set(true);
     this.shop.cancel(order.id).pipe(takeUntilDestroyed(this.lifetime), finalize(() => this.cancelling.set(false)))

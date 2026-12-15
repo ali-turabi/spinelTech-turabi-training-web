@@ -1,7 +1,5 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
-import { MotionDirective } from '../../common/motion/motion.directive';
 import { Component, DestroyRef, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -10,13 +8,13 @@ import { finalize, timer, type Subscription } from 'rxjs';
 import { getApiMessage } from '../../common/utils/api-message';
 import { CategoriesService, type Category } from './services/categories.service';
 
-import { ImageManagerComponent } from '../../common/components/image-manager.component';
-import { ImageThumbnailComponent } from '../../common/components/image-thumbnail.component';
+import { ImageManagerComponent } from '../../common/components/image-manager/image-manager.component';
+import { ImageThumbnailComponent } from '../../common/components/image-thumbnail/image-thumbnail.component';
 
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [AnimatedBorderDirective, MotionDirective, FormsModule, ImageManagerComponent, ImageThumbnailComponent],
+  imports: [FormsModule, ImageManagerComponent, ImageThumbnailComponent],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.css',
 })

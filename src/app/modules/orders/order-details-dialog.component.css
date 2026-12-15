@@ -29,7 +29,6 @@ svg { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColo
   box-shadow: 0 20px 60px #06142655;
 }
 .customer-order-dialog[open] { display: flex; flex-direction: column; }
-.customer-order-dialog [appMotion] { min-width: 0; }
 .customer-order-dialog::backdrop { background: #06142685; backdrop-filter: blur(4px); }
 .order-dialog-header {
   display: flex;
@@ -81,7 +80,6 @@ svg { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColo
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .customer-order-dialog[data-animated-border]::before { animation-name: none !important; opacity: 0; }
   .history-button:active { transform: none; }
   .order-products li:hover app-image-thumbnail { scale: 1; }
 }

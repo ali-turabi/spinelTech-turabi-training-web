@@ -1,22 +1,16 @@
 import { ToastService } from '../../common/components/toast/toast.service';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
-import { MotionChangeDirective } from '../../common/motion/motion-change.directive';
-import { MotionDirective } from '../../common/motion/motion.directive';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { concatMap, finalize, from, map, timer, toArray, type Observable } from 'rxjs';
-import { ImageThumbnailComponent } from '../../common/components/image-thumbnail.component';
+import { ImageThumbnailComponent } from '../../common/components/image-thumbnail/image-thumbnail.component';
 import { getApiMessage } from '../../common/utils/api-message';
-import { ShopService } from './services/shop.service';
-
-interface CartItem { id: number; productId: number; productName: string; productImagePath: string | null; quantity: number; unitPrice: number; totalPrice: number; }
-interface Cart { items: CartItem[]; totalAmount: number; }
+import { ShopService, type Cart, type CartItem } from './services/shop.service';
 
 @Component({
   standalone: true,
-  imports: [AnimatedBorderDirective, MotionDirective, MotionChangeDirective, DecimalPipe, RouterLink, ImageThumbnailComponent, NgTemplateOutlet],
+  imports: [DecimalPipe, RouterLink, ImageThumbnailComponent, NgTemplateOutlet],
   styleUrl: './cart.component.css',
   templateUrl: './cart.component.html',
 })
@@ -107,7 +101,7 @@ export class CartComponent implements OnInit {
     else this.toast.error('Cart action failed', message);
   }
 
-  private run(request: Observable<{ success: boolean; entityId?: number }>, title: string, success: (id?: number) => void): void {
+  private run(request: Observable<{ success: boolean; entityId: number | null }>, title: string, success: (id?: number) => void): void {
     if (this.busy() || this.loading()) return;
     this.error.set('');
     this.busy.set(true);
@@ -116,7 +110,7 @@ export class CartComponent implements OnInit {
         next: result => {
           if (result.success) {
             this.toast.success(title, getApiMessage(result, 'Your changes were saved.'));
-            success(result.entityId);
+            success(result.entityId ?? undefined);
           }
           else this.cartFailure(getApiMessage(result, 'Could not update your cart.'));
         },

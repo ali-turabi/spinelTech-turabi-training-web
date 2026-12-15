@@ -118,12 +118,6 @@
 .record-panel .record-body :is(.orders-state,.products-state,.lookups-state,.categories-state,.history-empty,.cart-empty,.notification-empty) {
   padding-block: 1rem;
 }
-@media (prefers-reduced-motion: reduce) {
-  .dashboard-layout .content .record-panel[data-animated-border]::before {
-    animation: none !important;
-    opacity: 0;
-  }
-}
 .record-panel .products-table tbody td:last-child { white-space: nowrap; }
 @media (max-width: 37rem) {
   .record-panel .history-state-row > td { grid-column: 1 / -1; }

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, defer, finalize, map, of, shareReplay, switchMap, takeUntil, throwError, timeout, type Observable } from 'rxjs';
 import { ToastService } from '../components/toast/toast.service';
 import { AccountService } from '../../modules/account/services/account.service';
@@ -16,7 +17,7 @@ export class SessionRefreshService {
   private rotated?: { accessToken: string; refreshToken: string };
 
   constructor() {
-    this.session.sessionChanges.subscribe(() => {
+    this.session.sessionChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.pending = undefined;
       this.rotated = undefined;
     });

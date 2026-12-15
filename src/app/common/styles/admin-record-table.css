@@ -2,18 +2,6 @@
   overflow: auto;
 }
 
-.admin-record-page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .75rem 1.5rem;
-  margin-bottom: 1.1rem;
-}
-.admin-record-page-heading h1 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0; }
-.admin-record-page-heading h1::after { display: none; }
-.admin-record-page-heading p { color: var(--text-muted); margin: .25rem 0 0; }
-
 .admin-workspace .admin-record-card {
   color: var(--turabi-ink);
   border: 1px solid var(--turabi-line);
@@ -69,7 +57,7 @@
 .admin-record-skeleton { display: block; height: 1.3rem; width: min(100%, 20rem); margin-inline: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .admin-record-page-heading, .admin-record-card { animation: admin-record-enter .32s ease-out both; }
+  .admin-record-card { animation: admin-record-enter .32s ease-out both; }
   .admin-record-reset svg { transition: rotate .25s ease; }
   .admin-record-reset:hover svg { rotate: -35deg; }
   .admin-record-reset:active svg { animation: admin-record-reset .35s ease-out; }
@@ -159,8 +147,6 @@
 .admin-workspace .table-pagination :is(.btn,.form-select) { min-height: 2.15rem; border-radius: .55rem; }
 .admin-workspace .table-pagination [aria-current='page'] { background: var(--turabi-action); color: #fff; border-color: var(--turabi-action); }
 .admin-workspace :is(.lookup-status,.admin-account-status,.order-status,.stock-badge) { border-radius: 2rem; font-weight: 750; }
-.admin-workspace .admin-account-status.text-bg-success { background: #d6f3e5 !important; color: #0e5940 !important; }
-.admin-workspace .admin-account-status.text-bg-secondary { background: #e6edf5 !important; color: #374b66 !important; }
 .admin-workspace :is(.lookup-status,.admin-account-status,.order-status,.stock-badge)::before {
   content: '';
   display: inline-block;
@@ -214,10 +200,6 @@
     .admin-workspace .content dialog[open]::backdrop { opacity: 0; }
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .admin-workspace .content > * > section[data-animated-border]:not(.orders-center, .accounts-center, .admin-inbox, .lookups-card, .categories-card, .products-card)::before,
-  .admin-workspace .content dialog[data-animated-border]::before { animation-name: none !important; opacity: 0; }
-}
 .admin-workspace .admin-record-actions { justify-content: space-between; align-items: center; }
 .admin-workspace .admin-record-actions .admin-create { margin: 0 0 .15rem auto; }
 .admin-workspace .admin-action-icon {
@@ -246,7 +228,6 @@
   color: var(--turabi-action);
   vertical-align: middle;
 }
-.admin-workspace .account-initials { border-radius: 50%; font-size: .75rem; }
 .admin-workspace .admin-identity-cell > span:last-child { display: inline-block; vertical-align: middle; }
 .dashboard-layout.admin-workspace .content {
   width: 100%;

@@ -1,9 +1,6 @@
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
-import { ImageThumbnailComponent } from '../../common/components/image-thumbnail.component';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
-import { MotionChangeDirective } from '../../common/motion/motion-change.directive';
-import { MotionDirective } from '../../common/motion/motion.directive';
+import { ImageThumbnailComponent } from '../../common/components/image-thumbnail/image-thumbnail.component';
 
 export interface OrderDetails {
   orderDate: string;
@@ -15,7 +12,7 @@ export interface OrderDetails {
 @Component({
   selector: 'app-order-details-dialog',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgTemplateOutlet, ImageThumbnailComponent, AnimatedBorderDirective, MotionChangeDirective, MotionDirective],
+  imports: [DatePipe, DecimalPipe, NgTemplateOutlet, ImageThumbnailComponent],
   templateUrl: './order-details-dialog.component.html',
   styleUrl: './order-details-dialog.component.css',
 })

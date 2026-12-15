@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
+import { catchError, defaultIfEmpty, map, of } from 'rxjs';
 
 import { ToastService } from '../components/toast/toast.service';
 import { AuthSessionService } from '../services/auth-session.service';
@@ -14,18 +14,18 @@ export const dashboardRedirectGuard: CanActivateFn = () => {
   const router = inject(Router);
   const toast = inject(ToastService);
 
-  if (!session.getAccessToken()) {
-    return router.createUrlTree(['/account/login']);
-  }
+  const loginRoute = router.createUrlTree(['/account/login']);
+  if (!session.getAccessToken()) return loginRoute;
 
   return profiles.load().pipe(
     map(profile => router.parseUrl(roleDashboardRoute(profile.role))),
+    defaultIfEmpty(loginRoute),
     catchError((error: unknown) => {
       toast.warning(
         'Session check',
         getApiMessage(error, 'Unable to verify your session. Sign in again to continue.'),
       );
-      return of(router.createUrlTree(['/account/login']));
+      return of(loginRoute);
     }),
   );
 };

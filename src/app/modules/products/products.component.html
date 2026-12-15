@@ -1,4 +1,4 @@
-<section appAnimatedBorder class="record-panel products-card admin-record-card" aria-label="products">
+<section class="record-panel products-card admin-record-card" aria-label="products">
   <header class="admin-record-toolbar">
 
     <div class="products-heading">
@@ -126,7 +126,7 @@
           </td></tr>
         } @else {
         @for (product of products; track product.id) {
-          <tr appMotion="row" [motionIndex]="$index">
+          <tr>
             <td class="product-id">#{{ product.id }}</td>
             <th scope="row">
               <div class="admin-entity admin-product-entity">
@@ -142,7 +142,7 @@
             <td><span class="category-tag">{{ product.categoryName }}</span></td>
             <td class="numeric admin-money">{{ product.sellingPrice | number:'1.2-2' }}</td>
             <td class="numeric">
-              <span class="stock-badge motion-value" [appMotionChange]="product.stockStatus" [class.out-of-stock]="product.stockStatus === 'OutOfStock'"
+              <span class="stock-badge" [class.out-of-stock]="product.stockStatus === 'OutOfStock'"
                 [class.low-stock]="product.stockStatus === 'LowStock'">{{ stockLabel(product.stockStatus) }}</span>
               <small class="admin-stock"><strong>{{ product.stockQuantity }} units</strong><span>Threshold {{ product.lowStockThreshold }}</span></small>
             </td>
@@ -199,7 +199,7 @@
   </footer>
 </section>
 
-<dialog appAnimatedBorder
+<dialog
   #productDialog
   class="product-dialog"
   aria-labelledby="edit-product-title"
@@ -313,7 +313,7 @@
   }
 </dialog>
 
-<dialog appAnimatedBorder #deleteDialog class="product-dialog product-delete-dialog"
+<dialog #deleteDialog class="product-dialog product-delete-dialog"
   aria-labelledby="delete-product-title" aria-describedby="delete-product-description"
   (cancel)="deleting && $event.preventDefault()">
   <header class="product-dialog-header">

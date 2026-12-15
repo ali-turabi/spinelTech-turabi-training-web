@@ -1,5 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ClickOutsideDirective } from '../../../common/directives/click-outside.directive';
 import { accountRouteForRole } from '../../../common/utils/account-route';
 
 interface NavItem {
@@ -11,9 +12,9 @@ interface NavItem {
 @Component({
   selector: 'app-dashboard-nav',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, ClickOutsideDirective],
   template: `
-    <aside class="sidebar" [class.admin-sidebar]="role().trim().toUpperCase() === 'ADMIN'">
+    <aside class="sidebar" (appClickOutside)="menuOpen.set(false)" [class.admin-sidebar]="role().trim().toUpperCase() === 'ADMIN'">
       <a class="brand" [routerLink]="role().trim().toUpperCase() === 'ADMIN' ? '/admin/orders' : '/dashboard'">
         <img class="admin-wordmark" src="/assets/login-wordmark-navy.png" width="1026" height="177" alt="Turabi Ecommerce" />
       </a>
@@ -77,11 +78,6 @@ interface NavItem {
 
         <div class="account-nav">
           <p class="nav-section-label">ACCOUNT</p>
-          <a class="nav-row" [routerLink]="sessionsRoute()" (click)="menuOpen.set(false)"
-             routerLinkActive="active" ariaCurrentWhenActive="page">
-            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6m-6 4h6m-6 4h3"/></svg></span>
-            <span>Session Management</span>
-          </a>
           <a
             class="nav-row"
             [routerLink]="profileRoute()"
@@ -368,7 +364,6 @@ export class DashboardNavComponent {
   readonly menuOpen = signal(false);
   readonly role = input('');
   readonly unreadOrders = input(0);
-  readonly sessionsRoute = computed(() => accountRouteForRole(this.role(), 'sessions'));
   readonly profileRoute = computed(() => accountRouteForRole(this.role(), 'profile'));
 
   private readonly adminItems: readonly NavItem[] = [

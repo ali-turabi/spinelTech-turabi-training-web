@@ -15,8 +15,8 @@
       <div class="profile-photo">
         <button type="button" class="profile-avatar" aria-label="Profile photo options" aria-haspopup="dialog"
           [disabled]="photoEditor.busy()" (click)="photoOptions.showModal()">
-          @if (profileImage.url(); as avatarUrl) {
-            <img [src]="avatarUrl" alt="">
+          @if (profileImageUrl(); as avatarUrl) {
+            <img [src]="avatarUrl" alt="" (error)="profileImageFailed(avatarUrl)">
           } @else {
             <span>{{ initials || 'T' }}</span>
           }
@@ -27,15 +27,15 @@
             <button type="button" class="btn-close" aria-label="Close photo options" (click)="photoOptions.close()"></button>
           </header>
           <div class="profile-photo-actions">
-            @if (profileImage.url()) {
+            @if (profileImageUrl()) {
               <button type="button" class="btn btn-outline-primary" (click)="photoOptions.close(); photoPreview.showModal()">
                 <span aria-hidden="true">◉</span> View photo
               </button>
             }
             <button type="button" class="btn btn-outline-primary" (click)="photoOptions.close(); photoEditor.openPicker()">
-              <span aria-hidden="true">✎</span> {{ profileImage.url() ? 'Change photo' : 'Add photo' }}
+              <span aria-hidden="true">✎</span> {{ profileImageUrl() ? 'Change photo' : 'Add photo' }}
             </button>
-            @if (profileImage.url()) {
+            @if (profileImageUrl()) {
               <button type="button" class="btn btn-outline-danger" (click)="photoOptions.close(); photoEditor.action('delete')">
                 <span aria-hidden="true">×</span> Remove photo
               </button>
@@ -44,8 +44,8 @@
         </dialog>
         <dialog #photoPreview class="profile-photo-dialog profile-preview-dialog" aria-label="Profile photo preview">
           <button type="button" class="btn-close d-block ms-auto mb-2" aria-label="Close photo preview" (click)="photoPreview.close()"></button>
-          @if (profileImage.url(); as photoUrl) {
-            <img class="profile-photo-preview" [src]="photoUrl" alt="Your profile photo">
+          @if (profileImageUrl(); as photoUrl) {
+            <img class="profile-photo-preview" [src]="photoUrl" alt="Your profile photo" (error)="profileImageFailed(photoUrl)">
           }
         </dialog>
       </div>
@@ -69,9 +69,6 @@
       </div>
     </section>
 
-    <app-image-manager #photoEditor kind="user" (changed)="photoChanged()"/>
-    @if (profileImage.error()) {
-      <p class="profile-error" role="alert">{{ profileImage.error() }}</p>
-    }
+    <app-image-manager #photoEditor kind="user" (changed)="photoChanged($event)"/>
   </article>
 }

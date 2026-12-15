@@ -33,9 +33,6 @@
   --turabi-space-4: 1rem;
   --turabi-space-6: 1.5rem;
   --turabi-space-8: 2rem;
-  --turabi-icon-sm: 1rem;
-  --turabi-icon-md: 1.25rem;
-  --turabi-icon-lg: 1.5rem;
   --text-primary: var(--turabi-ink);
   --text-heading: var(--turabi-navy);
   --text-body: #26364a;
@@ -105,14 +102,6 @@ body {
 .dashboard-layout :is(.table-pagination, nav[aria-label='Account pages']) { border-top: 1px solid var(--turabi-line); }
 .not-found-page { background: var(--turabi-page); color: var(--turabi-ink); }
 .not-found-card { border: 1px solid var(--turabi-line); box-shadow: var(--turabi-shadow); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .dashboard-layout :is(.shop-row, .notification-list article, .table-responsive tbody tr > *) {
-    transition: background-color var(--motion-ui) var(--motion-ease);
-  }
-  .dashboard-layout .btn-primary:hover:not(:disabled) { box-shadow: 0 4px 14px rgb(11 31 58 / 24%); }
-  .dashboard-layout dialog:not(.filter-drawer):modal { animation: turabi-menu var(--motion-page) var(--motion-ease) both; }
-}
 
 
 .admin-workspace app-dashboard-nav .nav-row.active { box-shadow: inset 0 0 12px rgb(11 31 58 / 16%); }

@@ -13,7 +13,7 @@ export class ImageApiService {
   private readonly api = inject(HttpClientService);
 
   publicUrl(path: string | null | undefined, fallback: 'product' | 'category' | 'user' | 'banner'): string {
-    const relative = path && /^\/uploads\/(products|categories|banners)\/[a-f0-9]{32}\.(?:jpe?g|jfif|png|webp)$/i.test(path)
+    const relative = path && /^\/uploads\/(products|categories|banners|users)\/[a-f0-9]{32}\.(?:jpe?g|jfif|png|webp)$/i.test(path)
       ? path : `/uploads/defaults/${fallback}.svg`;
     return new URL(relative, this.api.baseUrl).href;
   }
@@ -24,19 +24,11 @@ export class ImageApiService {
 
   upload(path: string, files: readonly File[], multiple: boolean) {
     const form = new FormData();
-    for (const file of files) {
-      // JFIF contains JPEG data. Use the JPEG extension accepted by the upload endpoint.
-      const filename = file.name.replace(/\.jfif$/i, '.jpg');
-      form.append(multiple ? 'files' : 'file', file, filename);
-    }
+    for (const file of files) form.append(multiple ? 'files' : 'file', file);
     return this.api.upload(path, form);
   }
 
   change(path: string, body: unknown = null) {
     return this.api.post(path, body);
-  }
-
-  privateProfile() {
-    return this.api.getBlob('account/profile/image');
   }
 }

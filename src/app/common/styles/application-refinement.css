@@ -192,19 +192,6 @@
   margin-bottom: .75rem;
 }
 
-#turabi-app .customer-workspace .catalog-grid > .motion-product {
-  border-color: #dce3eb;
-  border-radius: .85rem;
-  background: #fff;
-  box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
-}
-
-#turabi-app .customer-workspace .catalog-grid > .motion-product:hover {
-  border-color: #b7c8dc;
-  box-shadow: 0 6px 16px rgb(15 23 42 / 8%);
-  transform: translateY(-2px);
-}
-
 #turabi-app .customer-workspace .catalog-image {
   border-radius: .6rem;
   background: #f3f6f9;
@@ -287,11 +274,5 @@
     padding: 0;
     border-bottom: 0;
     background: transparent;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #turabi-app .customer-workspace .catalog-grid > .motion-product:hover {
-    transform: none;
   }
 }

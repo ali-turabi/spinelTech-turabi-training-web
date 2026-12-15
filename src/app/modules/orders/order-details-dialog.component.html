@@ -1,4 +1,4 @@
-<dialog #orderDialog appAnimatedBorder class="customer-order-dialog" aria-labelledby="order-details-title"
+<dialog #orderDialog class="customer-order-dialog" aria-labelledby="order-details-title"
   (close)="restoreOrderFocus(orderDialog)" (cancel)="$event.preventDefault(); dismiss.emit()" (click)="dismissBackdrop($event, orderDialog)">
   @let order = details();
   <header class="order-dialog-header">
@@ -15,12 +15,12 @@
       <dl class="order-facts">
         <div><dt>Order date</dt><dd>{{ order.orderDate | date:'mediumDate' }}</dd></div>
         <div><dt>Status</dt><dd><ng-container [ngTemplateOutlet]="statusPill" [ngTemplateOutletContext]="{ $implicit: order.status }" /></dd></div>
-        <div><dt>Order total</dt><dd class="history-amount" [appMotionChange]="order.totalAmount">{{ order.totalAmount | number:'1.2-2' }}</dd></div>
+        <div><dt>Order total</dt><dd class="history-amount">{{ order.totalAmount | number:'1.2-2' }}</dd></div>
       </dl>
       <h3>Products</h3>
       <ul class="order-products">
         @for (item of order.items; track item.productId) {
-          <li appMotion="row" [motionIndex]="$index">
+          <li>
             <app-image-thumbnail [path]="item.productImagePath" alt="" />
             <strong>{{ item.productName }}</strong>
             <span class="order-product-quantity"><span class="visually-hidden">Quantity </span>× {{ item.quantity }}</span>
@@ -28,7 +28,7 @@
           </li>
         }
       </ul>
-      <div class="order-grand-total"><strong>Total</strong><strong [appMotionChange]="order.totalAmount">{{ order.totalAmount | number:'1.2-2' }}</strong></div>
+      <div class="order-grand-total"><strong>Total</strong><strong>{{ order.totalAmount | number:'1.2-2' }}</strong></div>
     }
   </div>
   <footer class="order-dialog-footer">
@@ -38,7 +38,7 @@
 </dialog>
 
 <ng-template #statusPill let-status>
-  <span class="order-status" [attr.data-status]="status.toLowerCase()" [appMotionChange]="status">{{ status }}</span>
+  <span class="order-status" [attr.data-status]="status.toLowerCase()">{{ status }}</span>
 </ng-template>
 
 <ng-template #packageIcon>

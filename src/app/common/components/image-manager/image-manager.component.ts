@@ -1,11 +1,11 @@
-import { ToastService } from './toast/toast.service';
+import { ToastService } from '../toast/toast.service';
 import { HttpEventType } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, inject, input, output, signal, viewChild, type OnChanges, type SimpleChanges } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import { ImageApiService, type ProductImage } from '../services/image-api.service';
-import { getApiMessage } from '../utils/api-message';
-import { ImageThumbnailComponent } from './image-thumbnail.component';
+import { ImageApiService, type ProductImage } from '../../services/image-api.service';
+import { getApiMessage } from '../../utils/api-message';
+import { ImageThumbnailComponent } from '../image-thumbnail/image-thumbnail.component';
 
 @Component({
   selector: 'app-image-manager',

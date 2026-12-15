@@ -1,4 +1,4 @@
-<section appAnimatedBorder class="record-panel accounts-card accounts-center" aria-label="accounts" [attr.aria-busy]="loading()">
+<section class="record-panel accounts-card accounts-center" aria-label="accounts" [attr.aria-busy]="loading()">
   <header class="accounts-toolbar">
 
     <div class="accounts-overview" aria-live="polite"><span class="accounts-symbol"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2H3m13-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2h-3"/></svg></span>@if (results(); as page) { <strong>{{ page.totalCount }} {{ page.totalCount === 1 ? 'account' : 'accounts' }}</strong> }</div>
@@ -29,7 +29,7 @@
           </td></tr>
         } @else {
           @for (account of results()?.items ?? []; track account.id) {
-            <tr appMotion="row" [motionIndex]="$index" role="row" class="account-row">
+            <tr role="row" class="account-row">
               <th scope="row" class="admin-identity-cell" role="rowheader">
                 <div class="admin-entity"><span class="account-avatar" [attr.data-tone]="account.id % 3" aria-hidden="true">{{ initials(account.fullName) }}</span><span><bdi class="admin-entity-name">{{ account.fullName }}</bdi>
                 <small class="admin-entity-id">#{{ account.id }}</small></span></div>
@@ -38,7 +38,7 @@
               <td class="admin-numeric" role="cell"><span class="account-mobile-label" aria-hidden="true">Orders</span>{{ account.orderCount }}</td>
               <td class="admin-numeric" role="cell"><span class="account-mobile-label" aria-hidden="true">Delivered</span>{{ account.deliveredCount }}</td>
               <td class="admin-numeric admin-money" role="cell"><span class="account-mobile-label" aria-hidden="true">Delivered total</span>{{ account.deliveredTotal | number:'1.2-2' }}</td>
-              <td class="account-status-cell" role="cell"><span class="account-status" [class.active]="account.isActive" [appMotionChange]="account.isActive">
+              <td class="account-status-cell" role="cell"><span class="account-status" [class.active]="account.isActive">
                 {{ account.isActive ? 'Active' : 'Inactive' }}
               </span></td>
               <td class="account-actions" role="cell"><div><button type="button" class="btn btn-sm btn-outline-primary"
@@ -73,7 +73,7 @@
 </section>
 
 
-<dialog appAnimatedBorder #historyDialog class="accounts-dialog accounts-report p-0" aria-labelledby="history-title" (close)="closeHistory()">
+<dialog #historyDialog class="accounts-dialog accounts-report p-0" aria-labelledby="history-title" (close)="closeHistory()">
   <header class="accounts-dialog-header">
     <div>
       <h2 id="history-title">Customer report</h2>
@@ -128,7 +128,7 @@
 
 
 
-<dialog appAnimatedBorder #statusDialog class="accounts-dialog accounts-confirm" aria-labelledby="status-title" (cancel)="preventStatusCancel($event)">
+<dialog #statusDialog class="accounts-dialog accounts-confirm" aria-labelledby="status-title" (cancel)="preventStatusCancel($event)">
   <h2 id="status-title">{{ statusTarget()?.isActive ? 'Deactivate customer?' : 'Reactivate customer?' }}</h2>
   <p><bdi>{{ statusTarget()?.fullName }}</bdi> · #{{ statusTarget()?.id }}</p>
   <p>{{ statusTarget()?.isActive ? 'This customer will be signed out and unable to sign in.' : 'This customer will be able to sign in again.' }}</p>

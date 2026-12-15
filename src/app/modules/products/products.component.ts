@@ -1,8 +1,5 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
-import { MotionChangeDirective } from '../../common/motion/motion-change.directive';
-import { MotionDirective } from '../../common/motion/motion.directive';
 import { DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, type ElementRef, ViewChild, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,8 +10,8 @@ import { finalize, forkJoin, of, timer, type Subscription } from 'rxjs';
 import { getApiMessage } from '../../common/utils/api-message';
 import { ProductsService, type ProductFilters } from './services/products.service';
 
-import { ImageManagerComponent } from '../../common/components/image-manager.component';
-import { ImageThumbnailComponent } from '../../common/components/image-thumbnail.component';
+import { ImageManagerComponent } from '../../common/components/image-manager/image-manager.component';
+import { ImageThumbnailComponent } from '../../common/components/image-thumbnail/image-thumbnail.component';
 
 interface CategoryOption {
   id: number;
@@ -48,7 +45,7 @@ function defaultFilters(): ProductFilters {
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [AnimatedBorderDirective, MotionDirective, MotionChangeDirective, DecimalPipe, FormsModule, ImageManagerComponent, ImageThumbnailComponent],
+  imports: [DecimalPipe, FormsModule, ImageManagerComponent, ImageThumbnailComponent],
   templateUrl: './products.component.html',
   styleUrl: './products.component.css',
 })

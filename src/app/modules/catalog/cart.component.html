@@ -1,6 +1,6 @@
 @let value = cart();
 <div class="cart-layout">
-  <section appAnimatedBorder class="record-panel cart-panel stable-content stable-cart" aria-label="Cart items" [attr.aria-busy]="busy() || loading()">
+  <section class="record-panel cart-panel stable-content stable-cart" aria-label="Cart items" [attr.aria-busy]="busy() || loading()">
     @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }}</p> }
     @if (value) {
       @if (value.items.length) {
@@ -17,7 +17,7 @@
       }
       <div class="record-body cart-records" tabindex="0" role="region" aria-label="Cart products">
       @for (item of matchingItems(); track item.id) {
-        <article appMotion="row" [motionIndex]="$index" class="cart-row" [class.cart-row-exit]="leaving().has(item.id)">
+        <article class="cart-row" [class.cart-row-exit]="leaving().has(item.id)">
           <div class="cart-product">
             <app-image-thumbnail [path]="item.productImagePath" alt="" />
             <strong>{{ item.productName }}</strong>
@@ -26,11 +26,11 @@
           <div class="cart-stepper" role="group" [attr.aria-label]="'Quantity of ' + item.productName">
             <button type="button" [disabled]="busy() || loading() || item.quantity <= 1" (click)="update(item, item.quantity - 1)"
               [attr.aria-label]="'Decrease quantity of ' + item.productName">−</button>
-            <span [appMotionChange]="item.quantity">{{ item.quantity }}</span>
+            <span>{{ item.quantity }}</span>
             <button type="button" [disabled]="busy() || loading()" (click)="update(item, item.quantity + 1)"
               [attr.aria-label]="'Increase quantity of ' + item.productName">+</button>
           </div>
-          <strong class="cart-line-total" [appMotionChange]="item.totalPrice"><span class="visually-hidden">Item total </span>{{ item.totalPrice | number:'1.2-2' }}</strong>
+          <strong class="cart-line-total"><span class="visually-hidden">Item total </span>{{ item.totalPrice | number:'1.2-2' }}</strong>
           <button class="cart-button cart-remove" type="button" [disabled]="busy() || loading()" (click)="remove(item.id)"
             [attr.aria-label]="'Remove ' + item.productName"><ng-container [ngTemplateOutlet]="trashIcon" /> Remove</button>
         </article>
@@ -40,7 +40,7 @@
       </div>
       <footer class="cart-footer stable-footer">
         Cart total ({{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }}):
-        <strong [appMotionChange]="value.totalAmount">{{ value.totalAmount | number:'1.2-2' }}</strong>
+        <strong>{{ value.totalAmount | number:'1.2-2' }}</strong>
       </footer>
     } @else if (loading()) {
       <p class="cart-empty" role="status">Loading your cart…</p>
@@ -49,13 +49,13 @@
     }
   </section>
 
-  <aside appAnimatedBorder class="cart-panel cart-summary" aria-labelledby="cart-summary-title">
+  <aside class="cart-panel cart-summary" aria-labelledby="cart-summary-title">
     <h2 id="cart-summary-title">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
       Order Summary
     </h2>
     <div class="cart-subtotal"><span>Subtotal ({{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }})</span><strong>{{ (value?.totalAmount ?? 0) | number:'1.2-2' }}</strong></div>
-    <div class="cart-summary-total"><strong>Total</strong><strong [appMotionChange]="value?.totalAmount ?? null">{{ (value?.totalAmount ?? 0) | number:'1.2-2' }}</strong></div>
+    <div class="cart-summary-total"><strong>Total</strong><strong>{{ (value?.totalAmount ?? 0) | number:'1.2-2' }}</strong></div>
     <button type="button" class="cart-button cart-checkout" [disabled]="busy() || loading() || !value?.items?.length" (click)="checkout()">
       <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
       Proceed to Checkout

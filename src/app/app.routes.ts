@@ -106,13 +106,6 @@ export const routes: Routes = [
             .then(m => m.CatalogComponent),
       },
       {
-        path: 'admin/sessions',
-        title: 'Session Management',
-        canActivate: [roleGuard],
-        data: { role: 'Admin' },
-        loadComponent: () => import('./modules/account/sessions/sessions.component').then(m => m.SessionsComponent),
-      },
-      {
         path: 'admin/profile',
         title: 'My profile',
         canActivate: [roleGuard],
@@ -120,12 +113,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./modules/account/profile/profile.component')
             .then(m => m.ProfileComponent),
-      },
-      {
-        path: 'account/sessions',
-        title: 'Session Management',
-        canActivate: [authGuard],
-        loadComponent: () => import('./modules/account/sessions/sessions.component').then(m => m.SessionsComponent),
       },
       {
         path: 'account/profile',
@@ -149,7 +136,7 @@ export const routes: Routes = [
   {
     path: 'account',
     loadChildren: () =>
-      import('./modules/account/account-routing.module')
+      import('./modules/account/account.routes')
         .then(m => m.accountRoutes),
   },
   {

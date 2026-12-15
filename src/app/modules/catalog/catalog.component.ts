@@ -1,10 +1,7 @@
 import { skip, timeout as catalogTimeout } from 'rxjs';
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
 import { ActivatedRoute } from '@angular/router';
-import { ShowcaseRevealDirective } from '../../common/motion/showcase-reveal.directive';
-import { MotionDirective } from '../../common/motion/motion.directive';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
@@ -15,7 +12,7 @@ import { ShopService } from './services/shop.service';
 import type { ProductImage } from '../../common/services/image-api.service';
 import { getApiMessage } from '../../common/utils/api-message';
 import { finalize, timer, type Subscription } from 'rxjs';
-import { ImageThumbnailComponent } from '../../common/components/image-thumbnail.component';
+import { ImageThumbnailComponent } from '../../common/components/image-thumbnail/image-thumbnail.component';
 import { HttpClientService } from '../../common/services/http-client.service';
 
 interface CatalogProduct {
@@ -39,7 +36,7 @@ interface CatalogPage {
 
 @Component({
   selector: 'app-catalog',
-  imports: [AnimatedBorderDirective, NgTemplateOutlet, ShowcaseRevealDirective, MotionDirective, DecimalPipe, ImageThumbnailComponent, FormsModule],
+  imports: [NgTemplateOutlet, DecimalPipe, ImageThumbnailComponent, FormsModule],
   templateUrl: './catalog.component.html',
   styleUrls: ['./catalog.component.css', './catalog-cards.css', './catalog-results.css', './catalog-filters.css', './catalog-categories.css'],
 })

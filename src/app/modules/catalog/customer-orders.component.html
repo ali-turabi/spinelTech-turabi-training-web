@@ -1,4 +1,4 @@
-<section appAnimatedBorder class="record-panel history-panel" aria-label="Customer orders" [attr.aria-busy]="loading()">
+<section class="record-panel history-panel" aria-label="Customer orders" [attr.aria-busy]="loading()">
   @if (placed()) { <section class="order-confirmation" aria-label="Order confirmation">
     <svg class="confirmation-mark" aria-hidden="true" viewBox="0 0 48 48">
       <circle cx="24" cy="24" r="20" pathLength="100"/>
@@ -38,7 +38,7 @@
           </td></tr>
         } @else {
         @for (order of orders(); track order.id) {
-          <tr appMotion="row" [motionIndex]="$index" role="row">
+          <tr role="row">
             <th scope="row" role="rowheader"><span class="history-order-id"><ng-container [ngTemplateOutlet]="packageIcon" /> #{{ order.id }}</span></th>
             <td role="cell"><span class="mobile-label" aria-hidden="true">Date</span>{{ order.orderDate | date:'mediumDate' }}</td>
             <td role="cell"><span class="mobile-label" aria-hidden="true">Status</span><ng-container [ngTemplateOutlet]="statusPill" [ngTemplateOutletContext]="{ $implicit: order.status }" /></td>
@@ -91,7 +91,7 @@
 </app-order-details-dialog>
 
 <ng-template #statusPill let-status>
-  <span class="order-status" [attr.data-status]="status.toLowerCase()" [appMotionChange]="status">{{ status }}</span>
+  <span class="order-status" [attr.data-status]="status.toLowerCase()">{{ status }}</span>
 </ng-template>
 
 <ng-template #packageIcon>

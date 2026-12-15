@@ -16,7 +16,6 @@
   box-shadow: 0 8px 24px rgb(8 21 53 / 6%);
 }
 
-.categories-toolbar,
 .categories-pagination,
 .category-dialog-header,
 .category-dialog-footer {
@@ -28,7 +27,6 @@
   padding: 1rem clamp(1rem, 3vw, 1.5rem);
 }
 
-.categories-toolbar h2,
 .category-dialog-header h2 {
   margin: 0;
   font-size: 1.2rem;

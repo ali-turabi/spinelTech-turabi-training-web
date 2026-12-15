@@ -1,7 +1,5 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
-import { MotionDirective } from '../../common/motion/motion.directive';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -26,7 +24,7 @@ interface EditableLookup {
 @Component({
   selector: 'app-system-lookups',
   standalone: true,
-  imports: [AnimatedBorderDirective, MotionDirective, FormsModule],
+  imports: [FormsModule],
   templateUrl: './system-lookups.component.html',
   styleUrl: './system-lookups.component.css',
 })

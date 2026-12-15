@@ -1,14 +1,13 @@
-import { MotionChangeDirective } from '../../common/motion/motion-change.directive';
 import { Component, inject } from '@angular/core';
+import { ClickOutsideDirective } from '../../common/directives/click-outside.directive';
 import { RouterLink } from '@angular/router';
 import { notificationIcon, notificationLink, relativeNotificationTime } from './notification-display';
-import { ReadWhenVisibleDirective } from './read-when-visible.directive';
 import { NotificationStateService, type Notification } from './services/notification-state.service';
 
 @Component({
   selector: 'app-notification-bell',
   standalone: true,
-  imports: [MotionChangeDirective, RouterLink, ReadWhenVisibleDirective],
+  imports: [RouterLink, ClickOutsideDirective],
   templateUrl: './notification-bell.component.html',
   styleUrl: './notification-bell.component.css',
 })

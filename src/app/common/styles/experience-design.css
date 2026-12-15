@@ -136,17 +136,8 @@ body {
   --notification-button-border: var(--turabi-line);
 }
 
-#turabi-app .admin-workspace app-dashboard-header .page-heading-kicker {
-  color: #64748b;
-  letter-spacing: .12em;
-}
-
 #turabi-app .admin-workspace app-dashboard-header .page-heading h1 {
   color: var(--turabi-action);
-}
-
-#turabi-app .admin-workspace app-dashboard-header .page-description {
-  color: var(--turabi-muted);
 }
 
 #turabi-app .admin-workspace app-dashboard-header .account-menu summary,
@@ -418,7 +409,6 @@ body {
 }
 
 #turabi-app .customer-workspace .catalog-filters,
-#turabi-app .customer-workspace .catalog-grid > .motion-product,
 #turabi-app .customer-workspace .catalog-card-skeleton {
   border: 1px solid var(--turabi-line);
   border-radius: .95rem;
@@ -474,18 +464,9 @@ body {
   overflow: hidden;
 }
 
-#turabi-app .customer-workspace .profile-card .profile-art {
-  opacity: .23;
-  filter: grayscale(1);
-}
-
 #turabi-app .customer-workspace .profile-photo::before,
 #turabi-app .customer-workspace .profile-avatar::before {
   background: conic-gradient(transparent 25%, #7db6d5, #dbeafe 88%, transparent);
-}
-
-#turabi-app .customer-workspace .profile-card[data-animated-border]::before {
-  background: conic-gradient(from var(--turabi-border-angle), transparent 25%, var(--turabi-action), var(--turabi-accent) 88%, transparent);
 }
 
 #turabi-app .customer-workspace .notification-list article {
@@ -566,10 +547,6 @@ body {
     min-width: 0;
   }
 
-  #turabi-app .customer-workspace .profile-body {
-    gap: 1.5rem;
-  }
-
   #turabi-app .customer-workspace .record-panel,
   #turabi-app .customer-workspace .cart-panel,
   #turabi-app .customer-workspace .notification-list {
@@ -631,22 +608,8 @@ body {
     transform: translateY(-1px);
   }
 
-  #turabi-app .customer-workspace .catalog-grid > .motion-product {
-    transition: transform 220ms cubic-bezier(.2, .75, .25, 1), box-shadow 220ms ease, border-color 180ms ease;
-  }
-
-  #turabi-app .customer-workspace .catalog-grid > .motion-product:hover {
-    transform: translateY(-4px);
-    border-color: #cbd5e1;
-    box-shadow: 0 18px 36px rgb(16 25 35 / 10%);
-  }
-
   #turabi-app .customer-workspace .catalog-image img {
     transition: transform 360ms cubic-bezier(.2, .75, .25, 1);
-  }
-
-  #turabi-app .customer-workspace .catalog-grid > .motion-product:hover .catalog-image img {
-    transform: scale(1.035);
   }
 
   #turabi-app .admin-workspace app-dashboard-nav .nav-row {

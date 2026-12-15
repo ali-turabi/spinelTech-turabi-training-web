@@ -1,5 +1,5 @@
 import { Component, inject, input, signal, effect } from '@angular/core';
-import { ImageApiService } from '../services/image-api.service';
+import { ImageApiService } from '../../services/image-api.service';
 
 @Component({
   selector: 'app-image-thumbnail',

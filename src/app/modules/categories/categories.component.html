@@ -1,4 +1,4 @@
-<section appAnimatedBorder class="record-panel categories-card admin-record-card" aria-label="categories">
+<section class="record-panel categories-card admin-record-card" aria-label="categories">
   <header class="admin-record-toolbar">
 
     <div class="admin-record-heading admin-record-actions">
@@ -40,7 +40,7 @@
 
       <tbody>
         @if (isLoading) {
-          <tr><td colspan="3" class="categories-state"><span role="status" class="visually-hidden">Loading categories…</span><span class="motion-skeleton admin-record-skeleton" aria-hidden="true"></span></td></tr>
+          <tr><td colspan="3" class="categories-state"><span role="status" class="visually-hidden">Loading categories…</span><span class="admin-record-skeleton" aria-hidden="true"></span></td></tr>
         } @else if (listError) {
           <tr><td colspan="3" class="categories-state">
             <p class="text-danger mb-2" role="alert">{{ listError }}</p>
@@ -50,7 +50,7 @@
           </td></tr>
         } @else {
         @for (category of categories; track category.id) {
-          <tr appMotion="row" [motionIndex]="$index">
+          <tr>
             <th scope="row">
               <div class="admin-entity admin-category-entity">
                 <app-image-thumbnail kind="category" [path]="category.imagePath" [alt]="category.name" />
@@ -121,7 +121,7 @@
   </footer>
 </section>
 
-<dialog appAnimatedBorder
+<dialog
   #categoryDialog
   class="category-dialog"
   aria-labelledby="category-dialog-title"
@@ -196,7 +196,7 @@
   </form>
 </dialog>
 
-<dialog appAnimatedBorder #deleteDialog class="category-dialog category-delete-dialog"
+<dialog #deleteDialog class="category-dialog category-delete-dialog"
   aria-labelledby="delete-category-title" aria-describedby="delete-category-description"
   (close)="categoryToDelete = null" (cancel)="onDeleteCancel($event)">
   <header class="category-dialog-header">

@@ -1,4 +1,4 @@
-<section appAnimatedBorder class="record-panel lookups-card" aria-label="system lookups">
+<section class="record-panel lookups-card" aria-label="system lookups">
   <div class="lookups-toolbar admin-record-toolbar">
     <div class="lookups-heading" role="status">
 
@@ -56,7 +56,7 @@
           </td></tr>
         } @else {
         @for (item of items; track item.id) {
-          <tr appMotion="row" [motionIndex]="$index" [class.lookup-updated]="updatedId === item.id">
+          <tr [class.lookup-updated]="updatedId === item.id">
             <th scope="row"><span class="admin-entity"><span class="admin-record-symbol lookup-type-icon" [attr.data-type]="item.type">
               <svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24">
                 @switch (item.type) {
@@ -126,7 +126,7 @@
     }
   </footer>
 </section>
-<dialog appAnimatedBorder
+<dialog
   #lookupDialog
   class="lookup-dialog"
   aria-labelledby="lookup-dialog-title"

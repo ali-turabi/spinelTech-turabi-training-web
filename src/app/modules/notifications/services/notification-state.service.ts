@@ -1,10 +1,9 @@
 import { ToastService } from '../../../common/components/toast/toast.service';
-import { AuthSessionService } from '../../../common/services/auth-session.service';
 import { HttpParams } from '@angular/common/http';
-import { DestroyRef, Injectable, computed, inject, signal, type Signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, EMPTY, catchError, concatMap, finalize, forkJoin, tap, type Observable } from 'rxjs';
-import { AdminHubService } from '../../../common/services/admin-hub.service';
+import { Subject, finalize, forkJoin, type Observable } from 'rxjs';
+import { SystemHubService } from '../../../common/services/system-hub.service';
 import { HttpClientService } from '../../../common/services/http-client.service';
 
 export interface Notification {
@@ -41,28 +40,25 @@ export interface NotificationFilters {
   oldestFirst: boolean;
 }
 
-interface ReadState { id: number; unreadCount: number; }
-type SyncStatus = 'connecting' | 'connected' | 'offline';
+export interface NotificationReadState {
+  unreadCount: number;
+}
 
 @Injectable()
 export class NotificationStateService {
   private readonly toast = inject(ToastService);
-  private readonly session = inject(AuthSessionService);
   private readonly api = inject(HttpClientService);
-  private readonly hubs = inject(AdminHubService);
+  private readonly hubs = inject(SystemHubService);
   private readonly lifecycle = inject(DestroyRef);
-  private readonly changes = new Subject<'created' | 'updated' | 'read' | 'sync'>();
-  private readonly seenRequests = new Subject<number>();
-  private readonly pendingReads = new Set<number>();
+  private readonly changes = new Subject<'created' | 'read' | 'sync'>();
   private readonly records = signal(new Map<number, Notification>());
-  private readonly readIds = signal(new Set<number>());
   private readonly recentIds = signal<number[]>([]);
-  private readonly connection = signal<Signal<SyncStatus> | undefined>(undefined);
   private started = false;
   private eventRevision = 0;
   private snapshot = 0;
   private loaded = false;
-  private receiptSync?: ReturnType<typeof setTimeout>;
+  private readWhenLoaded = false;
+  private allReadsPending = false;
   private readonly seenEvents = new Set<number>();
 
   readonly changed = this.changes.asObservable();
@@ -73,30 +69,14 @@ export class NotificationStateService {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly readError = signal('');
-  readonly toastSequence = signal(0);
-  readonly connectionState = computed(() => this.connection()?.() ?? 'offline');
+  readonly connectionState = this.hubs.connectionState;
   readonly recent = computed(() => this.recentIds().flatMap(id => {
     const item = this.records().get(id);
     return item ? [item] : [];
   }));
 
   constructor() {
-    this.seenRequests.pipe(
-      concatMap(id => this.api.post(`notifications/${id}/read`, null).pipe(
-        tap(result => {
-          if (result?.data) this.applyRead(result.data);
-        }),
-        catchError(() => {
-          this.readError.set('Could not mark notifications as seen. Reopen the list to try again.');
-          return EMPTY;
-        }),
-        finalize(() => this.pendingReads.delete(id)),
-      )),
-      takeUntilDestroyed(this.lifecycle),
-    ).subscribe();
-
     this.lifecycle.onDestroy(() => {
-      clearTimeout(this.receiptSync);
       this.changes.complete();
       this.arrivals.complete();
     });
@@ -106,28 +86,11 @@ export class NotificationStateService {
     if (this.started) return;
     this.started = true;
     this.customer.set(customer);
-    this.connection.set(this.hubs.connect('/hubs/notifications', (hub, isCurrent) => {
-      hub.on('SessionRevoked', () => {
-        if (!isCurrent()) return;
-        this.session.endSession();
-        this.toast.warning('Session ended', 'This session was signed out.');
-      });
-      hub.on('AccountDeactivated', () => {
-        if (!customer || !isCurrent()) return;
-        this.session.endSession();
-      });
-      for (const event of ['NotificationCreated', 'NotificationUpdated', 'NotificationResolved']) {
-        hub.on(event, (item: Notification) => {
-          if (!isCurrent()) return;
-          this.receive(item, event === 'NotificationCreated');
-        });
-      }
-      hub.on('NotificationRead', (state: ReadState) => {
-        if (isCurrent()) this.applyRead(state);
-      });
-    }, reconnected => {
-      if (reconnected) this.refresh(true);
-    }));
+    this.hubs.on('NotificationCreated').pipe(takeUntilDestroyed(this.lifecycle))
+      .subscribe(item => this.receive(item));
+    this.hubs.on('NotificationRead').pipe(takeUntilDestroyed(this.lifecycle))
+      .subscribe(state => this.applyRead(state));
+    this.hubs.reconnected.pipe(takeUntilDestroyed(this.lifecycle)).subscribe(() => this.refresh(true));
     if (!this.loading()) this.refresh();
   }
 
@@ -136,11 +99,11 @@ export class NotificationStateService {
     for (const [key, value] of Object.entries(filters)) {
       if (value !== null && value !== '') params = params.set(key, String(value));
     }
-    return this.api.get('notifications', params);
+    return this.api.get<NotificationPage>('notifications', params);
   }
 
   isRead(item: Notification): boolean {
-    return item.isRead === true || this.readIds().has(item.id);
+    return item.isRead === true;
   }
 
   item(id: number): Notification | undefined {
@@ -153,8 +116,8 @@ export class NotificationStateService {
     this.loading.set(!this.loaded);
     this.error.set('');
     forkJoin({
-      recent: this.api.get('notifications/recent'),
-      unread: this.api.get('notifications/unread-count'),
+      recent: this.api.get<NotificationPage>('notifications/recent'),
+      unread: this.api.get<{ data: number }>('notifications/unread-count'),
     }).pipe(takeUntilDestroyed(this.lifecycle)).subscribe({
       next: ({ recent, unread }) => {
         if (request !== this.snapshot) return;
@@ -167,64 +130,81 @@ export class NotificationStateService {
         }
 
         this.merge(recent.items, true);
-        this.recentIds.set(recent.items.map((item: Notification) => item.id));
+        this.recentIds.set(recent.items.map(item => item.id));
         this.unreadCount.set(unread.data);
+        if (this.readWhenLoaded) {
+          this.readWhenLoaded = false;
+          this.markAllRead();
+        }
         if (reconnected) this.changes.next('sync');
       },
       error: () => {
         if (request !== this.snapshot) return;
         this.loading.set(false);
+        this.readWhenLoaded = false;
         this.error.set('Notifications could not be loaded.');
       },
     });
   }
 
-  markRead(item: Notification): void {
-    if (this.isRead(item) || this.pendingReads.has(item.id)) return;
+  onDropdownToggle(open: boolean): void {
+    this.readWhenLoaded = open && !this.loaded;
+    if (open && this.loaded) this.markAllRead();
+  }
+
+  private markAllRead(): void {
+    if (this.unreadCount() === 0 || this.allReadsPending) return;
 
     this.readError.set('');
-    this.pendingReads.add(item.id);
-    this.seenRequests.next(item.id);
-  }
-
-
-  private receive(item: Notification, created: boolean): void {
-    this.eventRevision++;
-    const known = this.recentIds().includes(item.id) || this.seenEvents.has(item.id);
-    this.merge([item]);
-    if (created) {
-      this.recentIds.update(ids => [...new Set([item.id, ...ids])].sort((a, b) => b - a).slice(0, 10));
-      if (!known && !this.isRead(item)) {
-        this.unreadCount.update(count => count + 1);
-        if (this.loaded && this.connectionState() === 'connected') this.showToast(item);
-      }
-      this.seenEvents.add(item.id);
-      if (this.seenEvents.size > 256) {
-        const oldest = this.seenEvents.values().next();
-        if (!oldest.done) this.seenEvents.delete(oldest.value);
-      }
-    }
-    if (created && !known) this.arrivals.next(item.id);
-    this.changes.next(created && !known ? 'created' : 'updated');
-  }
-
-  private applyRead(state: ReadState): void {
-    this.eventRevision++;
-    this.unreadCount.set(state.unreadCount);
-    this.readIds.update(ids => {
-      const updated = new Set(ids).add(state.id);
-      if (updated.size > 256) {
-        const oldest = updated.values().next();
-        if (!oldest.done) updated.delete(oldest.value);
-      }
-      return updated;
+    this.allReadsPending = true;
+    this.api.post<{ success: boolean; data: NotificationReadState | null }>('notifications/read-all', null).pipe(
+      takeUntilDestroyed(this.lifecycle),
+      finalize(() => { this.allReadsPending = false; }),
+    ).subscribe({
+      next: result => {
+        if (result?.success === true && result.data) this.applyRead(result.data);
+        else this.readError.set('Could not mark notifications as seen. Reopen the list to try again.');
+      },
+      error: () => {
+        this.readError.set('Could not mark notifications as seen. Reopen the list to try again.');
+      },
     });
+  }
+
+  private receive(item: Notification): void {
+    this.eventRevision++;
+    const alreadyDelivered = this.seenEvents.has(item.id);
+    const known = this.recentIds().includes(item.id) || alreadyDelivered;
+    this.merge([item]);
+    this.recentIds.update(ids => [...new Set([item.id, ...ids])].sort((a, b) => b - a).slice(0, 10));
+
+    if (!known && !this.isRead(item)) {
+      this.unreadCount.update(count => count + 1);
+      if (this.loaded && this.connectionState() === 'connected') this.toast.info(item.title, item.message);
+    }
+
+    this.seenEvents.add(item.id);
+    if (this.seenEvents.size > 256) {
+      const oldest = this.seenEvents.values().next();
+      if (!oldest.done) this.seenEvents.delete(oldest.value);
+    }
+
+    if (!known) {
+      this.arrivals.next(item.id);
+    }
+    const stockRestored = !alreadyDelivered && item.notificationType === 'StockRestored';
+    if (stockRestored) this.refresh();
+    if (!known || stockRestored) {
+      this.changes.next('created');
+    }
+  }
+
+  private applyRead(state: NotificationReadState): void {
+    this.eventRevision++;
     this.records.update(current => new Map([...current].map(([id, item]) =>
-      [id, id === state.id ? { ...item, isRead: true } : item])));
+      [id, { ...item, isRead: true }])));
+    this.unreadCount.set(state.unreadCount);
     this.changes.next('read');
-    // Fetch the authoritative count if a creation raced the receipt.
-    clearTimeout(this.receiptSync);
-    this.receiptSync = setTimeout(() => this.refresh(), 250);
   }
 
   private merge(items: Notification[], authoritative = false): void {
@@ -244,9 +224,5 @@ export class NotificationStateService {
     });
   }
 
-  private showToast(item: Notification): void {
-    this.toastSequence.update(sequence => sequence + 1);
-    this.toast.info(item.title, item.message);
-  }
 }
 

@@ -1,16 +1,19 @@
 import { ToastContainerComponent } from './common/components/toast/toast-container.component';
-import { PointerMotionDirective } from './common/motion/pointer-motion.directive';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { SystemHubService } from './common/services/system-hub.service';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, ToastContainerComponent],
-  hostDirectives: [PointerMotionDirective],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent {
   title = 'turabi-ecommerce-web';
+
+  constructor() {
+    inject(SystemHubService);
+  }
 }
 

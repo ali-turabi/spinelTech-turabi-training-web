@@ -1,18 +1,15 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
-import { AnimatedBorderDirective } from '../../common/motion/animated-border.directive';
-import { MotionDirective } from '../../common/motion/motion.directive';
 import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subject, auditTime, catchError, debounceTime, filter, of, switchMap, tap, timer } from 'rxjs';
 import { notificationIcon, notificationLink, relativeNotificationTime } from './notification-display';
-import { ReadWhenVisibleDirective } from './read-when-visible.directive';
 import { NotificationStateService, type Notification, type NotificationPage } from './services/notification-state.service';
 
 @Component({
   standalone: true,
-  imports: [AnimatedBorderDirective, MotionDirective, ReactiveFormsModule, RouterLink, ReadWhenVisibleDirective],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './notifications.component.html',
   styleUrl: './notifications.component.css',
 })
@@ -75,14 +72,22 @@ export class NotificationsComponent implements OnInit {
       .subscribe(() => this.load(1));
     this.state.changed.pipe(
       filter(change => {
-        const filters = this.filters.getRawValue();
-        return change === 'created' || change === 'sync' ||
-          (change === 'read' ? filters.isRead !== null : !!(filters.search || filters.type || filters.isResolved !== null));
+        if (change === 'read') this.applyRead();
+        return change === 'created' || change === 'sync';
       }),
       auditTime(400), takeUntilDestroyed(this.lifecycle),
     )
       .subscribe(() => this.load(this.page()?.pageNumber ?? 1));
 
+  }
+
+  private applyRead(): void {
+    const unreadOnly = this.filters.controls.isRead.value === false;
+    this.page.update(page => {
+      if (!page) return page;
+      if (unreadOnly) return { ...page, items: [], totalCount: 0, pageNumber: 1, totalPages: 1 };
+      return { ...page, items: page.items.map(item => ({ ...item, isRead: true })) };
+    });
   }
 
   load(page: number): void {

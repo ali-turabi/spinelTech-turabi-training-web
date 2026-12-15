@@ -9,7 +9,7 @@
     <button type="button" class="category-step" aria-label="Previous categories" (click)="slideCategories(categoryTrack, -1)">‹</button>
     <nav #categoryTrack id="shop-categories" class="catalog-categories" aria-label="Browse product categories">
       @for (category of categories(); track category.id) {
-        <button appAnimatedBorder class="category-tile" [style.--category-index]="$index" type="button" [attr.aria-pressed]="categoryId === category.id"
+        <button class="category-tile" [style.--category-index]="$index" type="button" [attr.aria-pressed]="categoryId === category.id"
           (click)="browseCategory(category.id, resultsStart)">
           <span class="category-art"><app-image-thumbnail kind="category" [path]="category.imagePath" alt="" /></span>
           <span class="category-caption"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path [attr.d]="categoryIcon(category.name)"/></svg><span>{{ category.name }}</span></span>
@@ -72,7 +72,7 @@
 </ng-template>
 
 <div class="catalog-layout">
-  <aside appAnimatedBorder class="catalog-filters" aria-label="Shop filters"><ng-container [ngTemplateOutlet]="filters" /></aside>
+  <aside class="catalog-filters" aria-label="Shop filters"><ng-container [ngTemplateOutlet]="filters" /></aside>
   <div class="catalog-results stable-content stable-catalog">
     <div #resultsStart id="catalog-results" tabindex="-1" class="results-toolbar">
       <span class="turabi-field-border"><input class="catalog-search" type="search" placeholder="Search products…" aria-label="Search catalog products"
@@ -98,7 +98,7 @@
       <button class="mobile-filters-toggle" type="button" aria-haspopup="dialog" aria-controls="catalog-filter-drawer"
         [attr.aria-expanded]="filterDrawer.open" (click)="filterDrawer.showModal()">Filters</button>
     </div>
-    <dialog #filterDrawer id="catalog-filter-drawer" appAnimatedBorder class="filter-drawer" aria-label="Shop filters">
+    <dialog #filterDrawer id="catalog-filter-drawer" class="filter-drawer" aria-label="Shop filters">
       <button type="button" class="drawer-done" (click)="filterDrawer.close()">Done</button>
       <ng-container [ngTemplateOutlet]="filters" />
     </dialog>
@@ -108,7 +108,7 @@
 @if (loading()) {
   <p class="visually-hidden" role="status">Loading products…</p>
   <div class="catalog-grid" [class.catalog-list]="listView()" aria-hidden="true">
-    @for (tile of [1, 2, 3, 4, 5, 6]; track tile) { <div class="catalog-card-skeleton motion-skeleton"><span></span><span></span><span></span></div> }
+    @for (tile of [1, 2, 3, 4, 5, 6]; track tile) { <div class="catalog-card-skeleton"><span></span><span></span><span></span></div> }
   </div>
 } @else if (error()) {
   <p role="alert">{{ error() }}</p>
@@ -116,7 +116,7 @@
 } @else {
   <div class="catalog-grid" [class.catalog-list]="listView()">
     @for (item of products(); track item.id) {
-      <article appMotion="card" [motionIndex]="$index" class="motion-product">
+      <article>
         <button type="button" class="catalog-image" (click)="openGallery(item, gallery)" [attr.aria-label]="'View images of ' + item.name">
           <app-image-thumbnail [path]="item.primaryImagePath" [alt]="item.name" />
         </button>
@@ -131,7 +131,7 @@
         </div>
       </article>
     } @empty {
-      <p appMotion="rise">{{ hasFilters ? 'No products match your filters.' : 'No products available.' }}</p>
+      <p>{{ hasFilters ? 'No products match your filters.' : 'No products available.' }}</p>
     }
   </div>
 }
@@ -166,7 +166,7 @@
     }
   </button>
 </ng-template>
-<dialog appAnimatedBorder #gallery class="catalog-gallery" aria-labelledby="catalog-gallery-title" (close)="closeGallery()" (click)="closeGalleryBackdrop($event, gallery)"
+<dialog #gallery class="catalog-gallery" aria-labelledby="catalog-gallery-title" (close)="closeGallery()" (click)="closeGalleryBackdrop($event, gallery)"
   (keydown.arrowleft)="$event.preventDefault(); moveGallery(-1)" (keydown.arrowright)="$event.preventDefault(); moveGallery(1)">
   @if (selected(); as product) {
     <header class="gallery-header">
@@ -180,7 +180,7 @@
       <button type="button" class="gallery-main" [class.is-zoomed]="galleryZoom()"
         [attr.aria-pressed]="galleryZoom()" aria-label="Zoom product photo" (click)="galleryZoom.set(!galleryZoom())">
         @for (path of [galleryPaths()[galleryIndex()]]; track path) {
-          <span class="gallery-reveal" appShowcaseReveal>
+          <span>
             <app-image-thumbnail data-showcase-image [path]="path" [alt]="product.name" />
           </span>
         }

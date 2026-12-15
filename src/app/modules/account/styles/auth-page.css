@@ -229,31 +229,6 @@
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .auth-page .auth-logo {
-    animation: auth-logo-arrive 420ms ease-out both;
-  }
-
-  .auth-page .auth-content {
-    animation: auth-form-arrive 480ms cubic-bezier(.2, .75, .25, 1) both;
-    animation-delay: 60ms;
-  }
-
-  .auth-page .auth-input-control {
-    transition: border-color 180ms ease, box-shadow 180ms ease;
-  }
-
-  .auth-page :is(.auth-primary-action, .auth-password-toggle, .auth-switch-link) {
-    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease,
-      box-shadow 180ms ease, transform 180ms ease;
-  }
-
-  .auth-page .auth-primary-action:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 7px 16px rgb(11 31 58 / 20%);
-  }
-}
-
 @media (max-width: 40rem) {
   .auth-content {
     min-height: 0;
@@ -290,10 +265,3 @@
   }
 }
 
-@keyframes auth-logo-arrive {
-  from { opacity: 0; transform: translateY(6px); }
-}
-
-@keyframes auth-form-arrive {
-  from { opacity: 0; transform: translateY(10px); }
-}

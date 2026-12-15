@@ -284,25 +284,6 @@
 .edit-order-facts dt { font-size: .8rem; color: var(--turabi-muted); }
 .edit-order-facts dd { margin: 0; color: var(--turabi-action); font-weight: 750; }
 .status-editor-actions { flex-wrap: wrap; }
-@media (prefers-reduced-motion: no-preference) {
-  .orders-card.orders-center[data-animated-border]::before {
-    background: conic-gradient(from var(--turabi-border-angle), transparent 62%, var(--turabi-action) 83%, var(--turabi-accent) 94%, #e9eef5 98%, transparent);
-  }
-  .orders-overview, .order-row {
-    animation: orders-overview-in .5s ease-out var(--row-delay, 0ms) both;
-  }
-  .order-results { transition: opacity .2s; }
-  .order-results.refreshing { opacity: .65; }
-  .orders-table tbody tr:hover .order-avatar::after { opacity: 1; animation: orders-avatar-orbit 1.5s linear infinite; }
-  .orders-table .order-id svg, .orders-table .edit-order { transition: transform .2s, box-shadow .2s; }
-  .orders-table tbody tr:hover .order-id svg { transform: translateY(-2px) rotate(-7deg); }
-  .orders-table .edit-order:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgb(11 31 58 / 20%); }
-  .orders-table .edit-order:active { transform: translateY(1px); }
-  .orders-table .order-live > * { animation: orders-live-highlight 2.35s ease-out; }
-}
-@keyframes orders-overview-in { from { opacity: 0; translate: 0 .7rem; } }
-@keyframes orders-avatar-orbit { to { rotate: 1turn; } }
-@keyframes orders-live-highlight { from { box-shadow: inset 0 3rem 2rem rgb(11 31 58 / 14%); } to { box-shadow: inset 0 0 0 transparent; } }
 
 
 

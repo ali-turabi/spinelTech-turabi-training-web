@@ -18,7 +18,7 @@ import { AccountService } from '../services/account.service';
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
-  styleUrls: ['../commonstyle/auth-page.css'],
+  styleUrls: ['../styles/auth-page.css'],
 })
 export class RegisterComponent {
   private readonly toast = inject(ToastService);
