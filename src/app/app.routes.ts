@@ -25,7 +25,7 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./modules/dashboard/dashboard.component')
+      import('./modules/dashboard/dashboard/dashboard.component')
         .then(m => m.DashboardComponent),
     children: [
       {
@@ -42,7 +42,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { role: 'Admin' },
         loadComponent: () =>
-          import('./modules/notifications/notifications.component').then(m => m.NotificationsComponent),
+          import('./modules/notifications/notifications/notifications.component').then(m => m.NotificationsComponent),
       },
 
       {
@@ -51,7 +51,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { role: 'Admin' },
         loadComponent: () =>
-          import('./modules/orders/orders.component')
+          import('./modules/orders/orders/orders.component')
             .then(m => m.OrdersComponent),
       },
       {
@@ -78,7 +78,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { role: 'Customer' },
         loadComponent: () =>
-          import('./modules/catalog/cart.component').then(m => m.CartComponent),
+          import('./modules/catalog/cart/cart.component').then(m => m.CartComponent),
       },
       {
         path: 'shop/orders',
@@ -86,7 +86,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { role: 'Customer' },
         loadComponent: () =>
-          import('./modules/catalog/customer-orders.component').then(m => m.CustomerOrdersComponent),
+          import('./modules/catalog/customer-orders/customer-orders.component').then(m => m.CustomerOrdersComponent),
       },
       {
         path: 'shop/notifications',
@@ -94,7 +94,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { role: 'Customer' },
         loadComponent: () =>
-          import('./modules/notifications/notifications.component').then(m => m.NotificationsComponent),
+          import('./modules/notifications/notifications/notifications.component').then(m => m.NotificationsComponent),
       },
       {
         path: 'shop/catalog',
@@ -102,7 +102,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { role: 'Customer' },
         loadComponent: () =>
-          import('./modules/catalog/catalog.component')
+          import('./modules/catalog/catalog/catalog.component')
             .then(m => m.CatalogComponent),
       },
       {

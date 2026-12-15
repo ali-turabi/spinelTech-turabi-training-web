@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ToastService } from '../../common/components/toast/toast.service';
+import { ToastService } from '../../../common/components/toast/toast.service';
 import { Component, computed, DestroyRef, effect, inject, type OnInit } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -12,16 +12,16 @@ import {
 } from '@angular/router';
 import { catchError, filter, finalize, map, startWith, switchMap, throwError } from 'rxjs';
 
-import { SessionRefreshService } from '../../common/services/session-refresh.service';
-import { AuthSessionService } from '../../common/services/auth-session.service';
-import { TurabiTitleStrategy } from '../../common/services/turabi-title.strategy';
-import { getApiMessage } from '../../common/utils/api-message';
-import { AccountService } from '../account/services/account.service';
-import { ProfileStore } from '../../common/services/profile-store.service';
-import { NotificationStateService } from '../notifications/services/notification-state.service';
-import { LiveOrdersService } from '../orders/services/live-orders.service';
-import { DashboardHeaderComponent } from './dashboard-header/dashboard-header.component';
-import { DashboardNavComponent } from './dashboard-nav/dashboard-nav.component';
+import { SessionRefreshService } from '../../../common/services/session-refresh.service';
+import { AuthSessionService } from '../../../common/services/auth-session.service';
+import { TurabiTitleStrategy } from '../../../common/services/turabi-title.strategy';
+import { getApiMessage } from '../../../common/utils/api-message';
+import { AccountService } from '../../account/services/account.service';
+import { ProfileStore } from '../../../common/services/profile-store.service';
+import { NotificationStateService } from '../../notifications/services/notification-state.service';
+import { LiveOrdersService } from '../../orders/services/live-orders.service';
+import { DashboardHeaderComponent } from '../dashboard-header/dashboard-header.component';
+import { DashboardNavComponent } from '../dashboard-nav/dashboard-nav.component';
 
 @Component({
   selector: 'app-dashboard',

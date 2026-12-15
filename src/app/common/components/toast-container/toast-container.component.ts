@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, effect, inject, viewChild } from '@angular/core';
-import { ToastComponent } from './toast.component';
-import { ToastService } from './toast.service';
+import { ToastComponent } from '../toast/toast.component';
+import { ToastService } from '../toast/toast.service';
 
 @Component({
   selector: 'app-toast-container',

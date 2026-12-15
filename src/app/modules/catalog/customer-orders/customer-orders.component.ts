@@ -1,15 +1,15 @@
-import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
-import { ToastService } from '../../common/components/toast/toast.service';
+import { adaptivePageSize } from '../../../common/utils/adaptive-page-size';
+import { ToastService } from '../../../common/components/toast/toast.service';
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, of, switchMap, type Subscription } from 'rxjs';
-import { OrderDetailsDialogComponent } from '../orders/order-details-dialog.component';
-import { getApiMessage } from '../../common/utils/api-message';
-import { ShopService, type CustomerOrder, type CustomerOrderDetails, type OrderStatus } from './services/shop.service';
-import { LiveOrdersService } from '../orders/services/live-orders.service';
+import { OrderDetailsDialogComponent } from '../../orders/order-details-dialog/order-details-dialog.component';
+import { getApiMessage } from '../../../common/utils/api-message';
+import { ShopService, type CustomerOrder, type CustomerOrderDetails, type OrderStatus } from '../services/shop.service';
+import { LiveOrdersService } from '../../orders/services/live-orders.service';
 
 @Component({
   standalone: true,

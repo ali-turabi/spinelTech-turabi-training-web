@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { ClickOutsideDirective } from '../../common/directives/click-outside.directive';
+import { ClickOutsideDirective } from '../../../common/directives/click-outside.directive';
 import { RouterLink } from '@angular/router';
-import { notificationIcon, notificationLink, relativeNotificationTime } from './notification-display';
-import { NotificationStateService, type Notification } from './services/notification-state.service';
+import { notificationIcon, notificationLink, relativeNotificationTime } from '../notification-display';
+import { NotificationStateService, type Notification } from '../services/notification-state.service';
 
 @Component({
   selector: 'app-notification-bell',

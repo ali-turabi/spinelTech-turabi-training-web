@@ -1,4 +1,4 @@
-import { ToastContainerComponent } from './common/components/toast/toast-container.component';
+import { ToastContainerComponent } from './common/components/toast-container/toast-container.component';
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SystemHubService } from './common/services/system-hub.service';

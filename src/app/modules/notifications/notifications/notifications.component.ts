@@ -1,11 +1,11 @@
-import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
+import { adaptivePageSize } from '../../../common/utils/adaptive-page-size';
 import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subject, auditTime, catchError, debounceTime, filter, of, switchMap, tap, timer } from 'rxjs';
-import { notificationIcon, notificationLink, relativeNotificationTime } from './notification-display';
-import { NotificationStateService, type Notification, type NotificationPage } from './services/notification-state.service';
+import { notificationIcon, notificationLink, relativeNotificationTime } from '../notification-display';
+import { NotificationStateService, type Notification, type NotificationPage } from '../services/notification-state.service';
 
 @Component({
   standalone: true,

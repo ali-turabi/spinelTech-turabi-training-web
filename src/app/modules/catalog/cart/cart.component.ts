@@ -1,12 +1,12 @@
-import { ToastService } from '../../common/components/toast/toast.service';
+import { ToastService } from '../../../common/components/toast/toast.service';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { concatMap, finalize, from, map, timer, toArray, type Observable } from 'rxjs';
-import { ImageThumbnailComponent } from '../../common/components/image-thumbnail/image-thumbnail.component';
-import { getApiMessage } from '../../common/utils/api-message';
-import { ShopService, type Cart, type CartItem } from './services/shop.service';
+import { ImageThumbnailComponent } from '../../../common/components/image-thumbnail/image-thumbnail.component';
+import { getApiMessage } from '../../../common/utils/api-message';
+import { ShopService, type Cart, type CartItem } from '../services/shop.service';
 
 @Component({
   standalone: true,

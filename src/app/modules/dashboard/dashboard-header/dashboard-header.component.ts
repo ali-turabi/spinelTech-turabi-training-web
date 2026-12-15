@@ -2,7 +2,7 @@ import { Component, computed, ElementRef, EventEmitter, inject, input, output, O
 import { RouterLink } from '@angular/router';
 import { accountRouteForRole } from '../../../common/utils/account-route';
 import { ClickOutsideDirective } from '../../../common/directives/click-outside.directive';
-import { NotificationBellComponent } from '../../notifications/notification-bell.component';
+import { NotificationBellComponent } from '../../notifications/notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-dashboard-header',

@@ -1,6 +1,6 @@
 import { skip, timeout as catalogTimeout } from 'rxjs';
-import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
-import { ToastService } from '../../common/components/toast/toast.service';
+import { adaptivePageSize } from '../../../common/utils/adaptive-page-size';
+import { ToastService } from '../../../common/components/toast/toast.service';
 import { ActivatedRoute } from '@angular/router';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
@@ -8,12 +8,12 @@ import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 
-import { ShopService } from './services/shop.service';
-import type { ProductImage } from '../../common/services/image-api.service';
-import { getApiMessage } from '../../common/utils/api-message';
+import { ShopService } from '../services/shop.service';
+import type { ProductImage } from '../../../common/services/image-api.service';
+import { getApiMessage } from '../../../common/utils/api-message';
 import { finalize, timer, type Subscription } from 'rxjs';
-import { ImageThumbnailComponent } from '../../common/components/image-thumbnail/image-thumbnail.component';
-import { HttpClientService } from '../../common/services/http-client.service';
+import { ImageThumbnailComponent } from '../../../common/components/image-thumbnail/image-thumbnail.component';
+import { HttpClientService } from '../../../common/services/http-client.service';
 
 interface CatalogProduct {
   categoryName?: string;
@@ -38,7 +38,7 @@ interface CatalogPage {
   selector: 'app-catalog',
   imports: [NgTemplateOutlet, DecimalPipe, ImageThumbnailComponent, FormsModule],
   templateUrl: './catalog.component.html',
-  styleUrls: ['./catalog.component.css', './catalog-cards.css', './catalog-results.css', './catalog-filters.css', './catalog-categories.css'],
+  styleUrls: ['./catalog.component.css', '../styles/catalog-cards.css', '../styles/catalog-results.css', '../styles/catalog-filters.css', '../styles/catalog-categories.css'],
 })
 export class CatalogComponent implements OnInit {
   private readonly toast = inject(ToastService);

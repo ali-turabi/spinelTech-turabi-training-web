@@ -1,6 +1,6 @@
-import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
+import { adaptivePageSize } from '../../../common/utils/adaptive-page-size';
 import { signal } from '@angular/core';
-import { ToastService } from '../../common/components/toast/toast.service';
+import { ToastService } from '../../../common/components/toast/toast.service';
 import { DatePipe, DecimalPipe, DOCUMENT } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, type ElementRef, inject, type OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,10 +8,10 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { catchError, finalize, fromEvent, of, switchMap, timeout, TimeoutError, type Subscription } from 'rxjs';
 
-import { getApiMessage } from '../../common/utils/api-message';
-import { LiveOrdersService } from './services/live-orders.service';
-import { OrderDetailsDialogComponent, type OrderDetails } from './order-details-dialog.component';
-import { OrdersService } from './services/orders.service';
+import { getApiMessage } from '../../../common/utils/api-message';
+import { LiveOrdersService } from '../services/live-orders.service';
+import { OrderDetailsDialogComponent, type OrderDetails } from '../order-details-dialog/order-details-dialog.component';
+import { OrdersService } from '../services/orders.service';
 
 interface AdminOrder {
   id: number;
