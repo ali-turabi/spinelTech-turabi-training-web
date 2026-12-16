@@ -4,7 +4,7 @@ import { ToastService } from '../../../common/components/toast/toast.service';
 import { ActivatedRoute } from '@angular/router';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 
@@ -35,12 +35,14 @@ interface CatalogPage {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-catalog',
   imports: [NgTemplateOutlet, DecimalPipe, ImageThumbnailComponent, FormsModule],
   templateUrl: './catalog.component.html',
   styleUrls: ['./catalog.component.css', '../styles/catalog-cards.css', '../styles/catalog-results.css', '../styles/catalog-filters.css', '../styles/catalog-categories.css'],
 })
 export class CatalogComponent implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly shop = inject(ShopService);
@@ -240,6 +242,7 @@ export class CatalogComponent implements OnInit {
   maxPrice: number | null = null;
   inStockOnly = false;
   readonly listView = signal(false);
+  readonly filterDrawerOpen = signal(false);
 
   pageSize = 0;
 
@@ -248,6 +251,7 @@ export class CatalogComponent implements OnInit {
       const pageSize = Math.max(12, Math.min(16, size));
       if (pageSize === this.pageSize) return;
       this.pageSize = pageSize;
+      this.changeDetector.markForCheck();
       this.load(1);
     });
   }
@@ -255,6 +259,7 @@ export class CatalogComponent implements OnInit {
     this.search = this.route.snapshot.queryParamMap.get('search') ?? '';
     this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed(this.lifetime)).subscribe(params => {
       this.search = params.get('search') ?? '';
+      this.changeDetector.markForCheck();
       this.load(1);
     });
     this.route.fragment.pipe(takeUntilDestroyed(this.lifetime)).subscribe(() => this.scrollToCategories());

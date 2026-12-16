@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 import { ImageThumbnailComponent } from '../../../common/components/image-thumbnail/image-thumbnail.component';
 
 export interface OrderDetails {
@@ -10,6 +10,7 @@ export interface OrderDetails {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-order-details-dialog',
   standalone: true,
   imports: [DatePipe, DecimalPipe, NgTemplateOutlet, ImageThumbnailComponent],

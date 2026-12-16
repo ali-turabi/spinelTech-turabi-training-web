@@ -1,6 +1,6 @@
 import { ToastService } from '../../../common/components/toast/toast.service';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { concatMap, finalize, from, map, timer, toArray, type Observable } from 'rxjs';
@@ -9,6 +9,7 @@ import { getApiMessage } from '../../../common/utils/api-message';
 import { ShopService, type Cart, type CartItem } from '../services/shop.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [DecimalPipe, RouterLink, ImageThumbnailComponent, NgTemplateOutlet],
   styleUrl: './cart.component.css',

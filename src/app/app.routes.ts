@@ -10,18 +10,11 @@ export const routes: Routes = [
     pathMatch: 'full',
     redirectTo: 'account/login',
   },
-  {
-    path: 'dashboard',
-    pathMatch: 'full',
-    canActivate: [dashboardRedirectGuard],
-    children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        redirectTo: '/shop/catalog',
-      },
-    ],
-  },
+ {
+  path: 'dashboard',
+  canActivate: [dashboardRedirectGuard],
+  children: [],
+},
   {
     path: '',
     loadComponent: () =>

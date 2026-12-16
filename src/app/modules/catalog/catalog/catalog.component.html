@@ -96,9 +96,9 @@
       </button>
     </div>
       <button class="mobile-filters-toggle" type="button" aria-haspopup="dialog" aria-controls="catalog-filter-drawer"
-        [attr.aria-expanded]="filterDrawer.open" (click)="filterDrawer.showModal()">Filters</button>
+        [attr.aria-expanded]="filterDrawerOpen()" (click)="filterDrawer.showModal(); filterDrawerOpen.set(true)">Filters</button>
     </div>
-    <dialog #filterDrawer id="catalog-filter-drawer" class="filter-drawer" aria-label="Shop filters">
+    <dialog #filterDrawer id="catalog-filter-drawer" class="filter-drawer" aria-label="Shop filters" (close)="filterDrawerOpen.set(false)">
       <button type="button" class="drawer-done" (click)="filterDrawer.close()">Done</button>
       <ng-container [ngTemplateOutlet]="filters" />
     </dialog>

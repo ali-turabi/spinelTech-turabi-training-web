@@ -1,6 +1,6 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
-import { Component, DestroyRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { finalize, timer, type Subscription } from 'rxjs';
@@ -12,6 +12,7 @@ import { ImageManagerComponent } from '../../common/components/image-manager/ima
 import { ImageThumbnailComponent } from '../../common/components/image-thumbnail/image-thumbnail.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-categories',
   standalone: true,
   imports: [FormsModule, ImageManagerComponent, ImageThumbnailComponent],
@@ -19,6 +20,7 @@ import { ImageThumbnailComponent } from '../../common/components/image-thumbnail
   styleUrl: './categories.component.css',
 })
 export class CategoriesComponent {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
   @ViewChild(ImageManagerComponent) private imageManager?: ImageManagerComponent;
 
@@ -86,12 +88,14 @@ export class CategoriesComponent {
     this.pageNumber = page;
     this.isLoading = true;
     this.listError = '';
+    this.changeDetector.markForCheck();
 
     this.listRequest = this.service.getList(page, this.pageSize, this.search)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isLoading = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({
@@ -163,6 +167,7 @@ export class CategoriesComponent {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.saving = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({
@@ -228,6 +233,7 @@ export class CategoriesComponent {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.deletingId = null;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({

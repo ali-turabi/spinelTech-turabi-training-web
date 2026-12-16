@@ -4,7 +4,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { OrdersService } from '../orders/services/orders.service';
 import { HttpParams } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, map, of, Subject, switchMap, timer } from 'rxjs';
 import { HttpClientService } from '../../common/services/http-client.service';
@@ -28,6 +28,7 @@ interface AccountPage {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-accounts',
   standalone: true,
   imports: [DatePipe, DecimalPipe, RouterLink],
@@ -35,6 +36,7 @@ interface AccountPage {
   styleUrl: './admin-accounts.component.css',
 })
 export class AdminAccountsComponent {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   initials(name: string): string {
     return name.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
   }
@@ -64,7 +66,7 @@ export class AdminAccountsComponent {
   accountPageSize = 0;
 
   constructor() {
-    adaptivePageSize({ row: 54, mobileRow: 230 }, size => { this.accountPageSize = size; this.load(1); });
+    adaptivePageSize({ row: 54, mobileRow: 230 }, size => { this.accountPageSize = size; this.changeDetector.markForCheck(); this.load(1); });
     this.historyRequests.pipe(
       switchMap(request => request ? this.orders.getAdminOrders(request.page, 10, null, null, request.id).pipe(
         map(result => {

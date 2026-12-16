@@ -1,6 +1,6 @@
 import { ToastService } from '../../../common/components/toast/toast.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, type OnInit } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -18,6 +18,7 @@ import { roleDashboardRoute } from '../../../common/utils/role-dashboard-route';
 import { AccountService } from '../services/account.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-login',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
@@ -47,13 +48,13 @@ export class LoginComponent implements OnInit {
   });
 
   showPassword = false;
-  isSubmitting = false;
-  isRedirecting = false;
+  readonly isSubmitting = signal(false);
+  readonly isRedirecting = signal(false);
 
   ngOnInit(): void {
     if (!this.authSession.getAccessToken()) return;
 
-    this.isRedirecting = true;
+    this.isRedirecting.set(true);
     this.profiles.load()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -61,17 +62,17 @@ export class LoginComponent implements OnInit {
           void this.router.navigateByUrl(roleDashboardRoute(profile.role), { replaceUrl: true })
             .then(navigated => {
               if (!navigated) {
-                this.isRedirecting = false;
+                this.isRedirecting.set(false);
                 this.toast.error('Sign in', 'Unable to open your dashboard. Please try again.');
               }
             })
             .catch((error: unknown) => {
-              this.isRedirecting = false;
+              this.isRedirecting.set(false);
               this.toast.error('Sign in', getApiMessage(error, 'Unable to open your dashboard.'));
             });
         },
         error: (error: unknown) => {
-          this.isRedirecting = false;
+          this.isRedirecting.set(false);
           if (this.authSession.getAccessToken()) {
             this.toast.warning(
               'Session check',
@@ -93,7 +94,7 @@ export class LoginComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.isSubmitting || this.isRedirecting) {
+    if (this.isSubmitting() || this.isRedirecting()) {
       return;
     }
 
@@ -105,7 +106,7 @@ export class LoginComponent implements OnInit {
     }
 
     const request = this.loginForm.getRawValue();
-    this.isSubmitting = true;
+    this.isSubmitting.set(true);
 
     this.accountService.login(request)
       .pipe(
@@ -139,7 +140,7 @@ export class LoginComponent implements OnInit {
         }),
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
-          this.isSubmitting = false;
+          this.isSubmitting.set(false);
         }),
       )
       .subscribe({

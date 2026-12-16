@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 
@@ -8,6 +8,7 @@ import { ProfileStore } from '../../../common/services/profile-store.service';
 import { ImageManagerComponent } from '../../../common/components/image-manager/image-manager.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-profile',
   standalone: true,
   imports: [ImageManagerComponent],
@@ -15,6 +16,7 @@ import { ImageManagerComponent } from '../../../common/components/image-manager/
   styleUrl: './profile.component.css',
 })
 export class ProfileComponent implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly profiles = inject(ProfileStore);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -64,6 +66,7 @@ export class ProfileComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isLoading = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({

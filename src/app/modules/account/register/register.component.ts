@@ -1,5 +1,5 @@
 import { ToastService } from '../../../common/components/toast/toast.service';
-import { Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -14,6 +14,7 @@ import { getApiMessage } from '../../../common/utils/api-message';
 import { AccountService } from '../services/account.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-register',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
@@ -21,6 +22,7 @@ import { AccountService } from '../services/account.service';
   styleUrls: ['../styles/auth-page.css'],
 })
 export class RegisterComponent {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
   private readonly accountService = inject(AccountService);
   private readonly router = inject(Router);
@@ -82,6 +84,7 @@ export class RegisterComponent {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isSubmitting = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({

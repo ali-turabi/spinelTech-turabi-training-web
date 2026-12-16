@@ -1,6 +1,6 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
-import { Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { finalize, timer, type Subscription } from 'rxjs';
@@ -22,6 +22,7 @@ interface EditableLookup {
   sortOrder: number | null;
 }
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-system-lookups',
   standalone: true,
   imports: [FormsModule],
@@ -29,6 +30,7 @@ interface EditableLookup {
   styleUrl: './system-lookups.component.css',
 })
 export class SystemLookupsComponent {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
   private readonly service = inject(SystemLookupsService);
   private readonly destroyRef = inject(DestroyRef);
@@ -104,12 +106,14 @@ export class SystemLookupsComponent {
     this.pageNumber = page;
     this.isLoading = true;
     this.errorMessage = '';
+    this.changeDetector.markForCheck();
 
     this.listRequest = this.service.getList(page, this.appliedFilters)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isLoading = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({
@@ -219,6 +223,7 @@ saveLookup(dialog: HTMLDialogElement): void {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => {
         this.isSaving = false;
+        this.changeDetector.markForCheck();
       }),
     )
     .subscribe({
@@ -230,7 +235,10 @@ saveLookup(dialog: HTMLDialogElement): void {
 
         this.highlightTimer?.unsubscribe();
         this.updatedId = id;
-        this.highlightTimer = timer(2400).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.updatedId = null);
+        this.highlightTimer = timer(2400).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+          this.updatedId = null;
+          this.changeDetector.markForCheck();
+        });
         this.toast.success('Lookup', getApiMessage(response, 'Lookup updated.'));
         dialog.close();
         this.loadLookups(1);

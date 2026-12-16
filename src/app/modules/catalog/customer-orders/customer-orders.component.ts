@@ -1,7 +1,7 @@
 import { adaptivePageSize } from '../../../common/utils/adaptive-page-size';
 import { ToastService } from '../../../common/components/toast/toast.service';
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, inject, signal, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -12,12 +12,14 @@ import { ShopService, type CustomerOrder, type CustomerOrderDetails, type OrderS
 import { LiveOrdersService } from '../../orders/services/live-orders.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [DatePipe, DecimalPipe, NgTemplateOutlet, RouterLink, OrderDetailsDialogComponent, FormsModule],
   templateUrl: './customer-orders.component.html',
   styleUrl: './customer-orders.component.css',
 })
 export class CustomerOrdersComponent implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
   private readonly shop = inject(ShopService);
   private readonly liveOrders = inject(LiveOrdersService);
@@ -62,7 +64,7 @@ export class CustomerOrdersComponent implements OnInit {
   pageSize = 0;
 
   constructor() {
-    adaptivePageSize({ row: 54, mobileRow: 175 }, size => { this.pageSize = size; this.load(1); });
+    adaptivePageSize({ row: 54, mobileRow: 175 }, size => { this.pageSize = size; this.changeDetector.markForCheck(); this.load(1); });
   }
   ngOnInit(): void {
     this.liveOrders.orderChanges.pipe(takeUntilDestroyed(this.lifetime)).subscribe(change => {

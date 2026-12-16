@@ -1,7 +1,8 @@
-import { Component, inject, input, signal, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal, effect } from '@angular/core';
 import { ImageApiService } from '../../services/image-api.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-image-thumbnail',
   standalone: true,
   template: `

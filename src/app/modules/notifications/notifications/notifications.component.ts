@@ -1,5 +1,5 @@
 import { adaptivePageSize } from '../../../common/utils/adaptive-page-size';
-import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,12 +8,14 @@ import { notificationIcon, notificationLink, relativeNotificationTime } from '..
 import { NotificationStateService, type Notification, type NotificationPage } from '../services/notification-state.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './notifications.component.html',
   styleUrl: './notifications.component.css',
 })
 export class NotificationsComponent implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   readonly state = inject(NotificationStateService);
   private readonly lifecycle = inject(DestroyRef);
   private readonly requested = new Subject<number>();
@@ -47,7 +49,7 @@ export class NotificationsComponent implements OnInit {
   pageSize = 0;
 
   constructor() {
-    adaptivePageSize({ row: 86, mobileRow: 165 }, size => { this.pageSize = size; this.load(1); });
+    adaptivePageSize({ row: 86, mobileRow: 165 }, size => { this.pageSize = size; this.changeDetector.markForCheck(); this.load(1); });
   }
   ngOnInit(): void {
     if (!this.state.customer()) {

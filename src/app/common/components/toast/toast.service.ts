@@ -1,8 +1,6 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { timer, type Subscription } from 'rxjs';
-
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
-
 export interface Toast {
   id: number;
   type: ToastType;

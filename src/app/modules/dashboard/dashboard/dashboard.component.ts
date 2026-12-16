@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '../../../common/components/toast/toast.service';
-import { Component, computed, DestroyRef, effect, inject, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, DestroyRef, effect, inject, type OnInit } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ActivatedRoute,
@@ -24,6 +24,7 @@ import { DashboardHeaderComponent } from '../dashboard-header/dashboard-header.c
 import { DashboardNavComponent } from '../dashboard-nav/dashboard-nav.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-dashboard',
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, DashboardNavComponent, DashboardHeaderComponent],
@@ -32,6 +33,7 @@ import { DashboardNavComponent } from '../dashboard-nav/dashboard-nav.component'
   styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
   private readonly accountService = inject(AccountService);
   private readonly profiles = inject(ProfileStore);
@@ -98,6 +100,7 @@ export class DashboardComponent implements OnInit {
         },
         error: (error: unknown) => {
           this.errorMessage = getApiMessage(error, 'Unable to load your account.');
+          this.changeDetector.markForCheck();
         },
       });
   }
@@ -139,6 +142,7 @@ export class DashboardComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isSigningOut = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({

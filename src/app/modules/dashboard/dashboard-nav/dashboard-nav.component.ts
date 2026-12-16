@@ -1,4 +1,4 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ClickOutsideDirective } from '../../../common/directives/click-outside.directive';
 import { accountRouteForRole } from '../../../common/utils/account-route';
@@ -10,6 +10,7 @@ interface NavItem {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-dashboard-nav',
   standalone: true,
   imports: [RouterLink, RouterLinkActive, ClickOutsideDirective],

@@ -1,6 +1,6 @@
 <main class="auth-page auth-login">
   <div class="auth-shell">
-    <section class="auth-panel" aria-labelledby="login-title" [attr.aria-busy]="isSubmitting || isRedirecting">
+    <section class="auth-panel" aria-labelledby="login-title" [attr.aria-busy]="isSubmitting() || isRedirecting()">
       <div class="auth-content">
         <img class="auth-logo" src="assets/login-wordmark-navy.png" width="1026" height="177" alt="Turabi Ecommerce">
 
@@ -62,11 +62,11 @@
           <button
             type="submit"
             class="btn btn-primary auth-primary-action auth-submit"
-            [disabled]="isSubmitting || isRedirecting"
+            [disabled]="isSubmitting() || isRedirecting()"
           >
-            @if (isSubmitting || isRedirecting) {
+            @if (isSubmitting() || isRedirecting()) {
               <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-              {{ isRedirecting ? 'Opening your dashboard…' : 'Signing in…' }}
+              {{ isRedirecting() ? 'Opening your dashboard…' : 'Signing in…' }}
             } @else {
               Sign in
             }

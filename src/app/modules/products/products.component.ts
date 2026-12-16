@@ -1,7 +1,7 @@
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
 import { DecimalPipe } from '@angular/common';
-import { Component, DestroyRef, type ElementRef, ViewChild, inject, signal, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, type ElementRef, ViewChild, inject, signal, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -43,6 +43,7 @@ function defaultFilters(): ProductFilters {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-products',
   standalone: true,
   imports: [DecimalPipe, FormsModule, ImageManagerComponent, ImageThumbnailComponent],
@@ -50,6 +51,7 @@ function defaultFilters(): ProductFilters {
   styleUrl: './products.component.css',
 })
 export class ProductsComponent implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -154,6 +156,7 @@ export class ProductsComponent implements OnInit {
 
   private applyFilters(): void {
     const { categoryId, minPrice, maxPrice } = this.filters;
+    this.changeDetector.markForCheck();
 
     if (categoryId !== null && (!Number.isInteger(categoryId) || categoryId < 1)) {
       this.filterError = 'Enter a valid category ID.';
@@ -193,12 +196,14 @@ export class ProductsComponent implements OnInit {
     this.pageNumber = page;
     this.isLoading = true;
     this.listError = '';
+    this.changeDetector.markForCheck();
 
     this.listRequest = this.service.getProducts(page, this.appliedFilters)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isLoading = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({
@@ -236,6 +241,7 @@ export class ProductsComponent implements OnInit {
 
     this.editorId = id;
     this.loadingEditor = true;
+    this.changeDetector.markForCheck();
     dialog.showModal();
 
     this.editorRequest = forkJoin({
@@ -246,6 +252,7 @@ export class ProductsComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.loadingEditor = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({
@@ -352,6 +359,7 @@ export class ProductsComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.saving = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({
@@ -396,7 +404,10 @@ export class ProductsComponent implements OnInit {
 
     this.service.delete(product.id).pipe(
       takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.deleting = false),
+      finalize(() => {
+        this.deleting = false;
+        this.changeDetector.markForCheck();
+      }),
     ).subscribe({
       next: response => {
         if (response?.success !== true) {

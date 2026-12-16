@@ -1,5 +1,5 @@
 import { adaptivePageSize } from '../../../common/utils/adaptive-page-size';
-import { signal } from '@angular/core';
+import { ChangeDetectionStrategy, signal } from '@angular/core';
 import { ToastService } from '../../../common/components/toast/toast.service';
 import { DatePipe, DecimalPipe, DOCUMENT } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, type ElementRef, inject, type OnInit, ViewChild } from '@angular/core';
@@ -36,6 +36,7 @@ const NEXT_STATUS_CODE = new Map<string, string>([
 ]);
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-orders',
   standalone: true,
   imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, OrderDetailsDialogComponent],
@@ -119,6 +120,7 @@ export class OrdersComponent implements OnInit {
         this.detail = null;
         this.detailError = '';
         this.detailLoading = this.detailId !== null;
+        this.changeDetector.markForCheck();
         return this.detailId === null ? of(null) :
           this.ordersService.getDetails(this.detailId).pipe(catchError(() => {
             this.detailError = 'This order is unavailable.';
@@ -129,6 +131,7 @@ export class OrdersComponent implements OnInit {
     ).subscribe(order => {
       this.detail = order;
       this.detailLoading = false;
+      this.changeDetector.markForCheck();
     });
     fromEvent(this.document, 'visibilitychange')
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -176,6 +179,7 @@ export class OrdersComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isLoadingStatuses = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({
@@ -244,6 +248,7 @@ export class OrdersComponent implements OnInit {
     this.pageNumber = page;
     this.isLoading.set(!background || this.isLoading());
     this.listError.set('');
+    this.changeDetector.markForCheck();
 
     this.listRequest = this.ordersService.getAdminOrders(page, this.pageSize, this.statusFilter, this.orderIdFilter)
       .pipe(timeout(12000), takeUntilDestroyed(this.destroyRef))
@@ -304,6 +309,7 @@ export class OrdersComponent implements OnInit {
     for (const order of this.orders()) {
       if (order.isRead === false) {
         this.highlightedOrderIds.add(order.id);
+        this.changeDetector.markForCheck();
         this.markRead(order);
       }
     }
@@ -328,6 +334,7 @@ export class OrdersComponent implements OnInit {
         },
         error: (error: unknown) => {
           this.readError = getApiMessage(error, 'Unable to mark the order as read.');
+          this.changeDetector.markForCheck();
         },
       });
   }
@@ -401,6 +408,7 @@ export class OrdersComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isSaving = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({
