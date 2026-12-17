@@ -102,6 +102,3 @@ body {
 .dashboard-layout :is(.table-pagination, nav[aria-label='Account pages']) { border-top: 1px solid var(--turabi-line); }
 .not-found-page { background: var(--turabi-page); color: var(--turabi-ink); }
 .not-found-card { border: 1px solid var(--turabi-line); box-shadow: var(--turabi-shadow); }
-
-
-.admin-workspace app-dashboard-nav .nav-row.active { box-shadow: inset 0 0 12px rgb(11 31 58 / 16%); }

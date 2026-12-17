@@ -1,14 +1,13 @@
-<header class="topbar" [class.compact]="compact()" [class.admin-topbar]="role().trim().toUpperCase() === 'ADMIN'">
-  @if (!compact()) {
-    <div class="page-heading">
-      <h1>{{ pageTitle() }}</h1>
-    </div>
-  }
+<header class="topbar">
+  <button type="button" class="menu-toggle btn btn-outline-secondary btn-sm"
+    data-sidebar-toggle aria-controls="application-navigation" [attr.aria-expanded]="menuOpen()"
+    (click)="menuToggle.emit()">Menu</button>
+  <div class="page-heading"><h1>{{ pageTitle() }}</h1></div>
 
   <div class="header-actions">
     @if (role() === 'Admin' || role() === 'Customer') { <app-notification-bell /> }
   <details class="account-menu" #accountMenu (appClickOutside)="accountMenu.open = false">
-    <summary>
+    <summary aria-label="Account menu">
       <span class="avatar" aria-hidden="true">
         @if (profileImageUrl(); as url) { <img [src]="url" alt="" (error)="profileImageFailed.emit(url)"> }
         @else { {{ initials() || 'T' }} }

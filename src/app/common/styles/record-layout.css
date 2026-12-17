@@ -6,7 +6,7 @@
 }
 .dashboard-layout:has(.content > * .record-panel) > .workspace {
   min-block-size: 0;
-  block-size: max(100dvh, 38rem);
+  block-size: auto;
 }
 .dashboard-layout.dashboard-layout > .workspace > .content:has(> * .record-panel) {
   display: flex;
@@ -14,9 +14,6 @@
   flex: 1 1 auto;
   min-block-size: 0;
   min-inline-size: 0;
-  width: 100%;
-  max-width: none;
-  padding: var(--record-gutter);
   overflow: visible;
 }
 .content > :is(.shop-page-title, .alert) { flex-shrink: 0; }

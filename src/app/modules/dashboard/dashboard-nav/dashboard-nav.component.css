@@ -94,16 +94,6 @@ a.nav-row:is(:hover, :focus-visible) {
   background: #16274f;
 }
 
-.sidebar.admin-sidebar {
-  background: #10233d;
-}
-
-.admin-sidebar a.nav-row:is(:hover, :focus-visible):not(.active) {
-  background: #1b385b;
-  border-color: #355a83;
-  box-shadow: none;
-}
-
 a.nav-row.active {
   border-color: var(--nav-selected-border, var(--turabi-accent));
   background: var(--nav-selected-bg, linear-gradient(110deg, #153075, #11275c));
@@ -177,31 +167,6 @@ a.nav-row.active::before {
   color: inherit;
 }
 
-.sidebar-wheel {
-  display: none;
-}
-
-@media (min-width: 768px) and (min-height: 620px) {
-  .sidebar-wheel {
-    display: block;
-    flex: 1 1 0;
-    min-height: 0;
-    width: 100%;
-    margin: .15rem auto 0;
-  }
-
-  .sidebar-wheel img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 68% center;
-    mask-image: linear-gradient(transparent, #000 15%, #000 80%, transparent),
-      linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
-    mask-composite: intersect;
-  }
-}
-
 .account-nav {
   margin-top: auto;
   padding-top: 0.85rem;
@@ -213,29 +178,9 @@ a:focus-visible {
   outline: 2px solid var(--nav-focus, #79d4ff);
   outline-offset: 2px;
 }
-
-.mobile-menu-toggle { display: none; }
 @media (max-width: 767px) {
   .sidebar { position: relative; }
   .sidebar .brand { margin: 0; padding-right: 6rem; }
-  .mobile-menu-toggle {
-    position: absolute;
-    top: .85rem;
-    right: .85rem;
-    display: flex;
-    gap: .5rem;
-    align-items: center;
-    min-height: 2.5rem;
-    padding: .3rem .55rem;
-    border: 1px solid #ffffff4d;
-    border-radius: .55rem;
-    background: #132641;
-    color: #fff;
-  }
-  .mobile-menu-icon { display: grid; gap: 4px; width: 1rem; }
-  .mobile-menu-icon i { display: block; height: 2px; background: currentColor; transition: transform .22s ease; }
-  [aria-expanded='true'] .mobile-menu-icon i:first-child { transform: translateY(3px) rotate(45deg); }
-  [aria-expanded='true'] .mobile-menu-icon i:last-child { transform: translateY(-3px) rotate(-45deg); }
   .sidebar .navigation:not(.mobile-open) { display: none; }
   .sidebar .navigation.mobile-open { margin-top: .65rem; animation: mobile-nav-reveal .28s ease-out; }
 }

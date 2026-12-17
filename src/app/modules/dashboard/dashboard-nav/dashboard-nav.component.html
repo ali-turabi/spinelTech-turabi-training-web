@@ -1,24 +1,19 @@
-<aside class="sidebar" (appClickOutside)="menuOpen.set(false)" [class.admin-sidebar]="role().trim().toUpperCase() === 'ADMIN'">
+<aside class="sidebar" (appClickOutside)="closeOutside($event)">
   <a class="brand" [routerLink]="role().trim().toUpperCase() === 'ADMIN' ? '/admin/orders' : '/dashboard'">
     <img class="admin-wordmark" src="/assets/login-wordmark-navy.png" width="1026" height="177" alt="Turabi Ecommerce" />
   </a>
 
-  <button #menuToggle class="mobile-menu-toggle" type="button" [attr.aria-expanded]="menuOpen()"
-    aria-controls="dashboard-navigation" (click)="menuOpen.set(!menuOpen())">
-    <span class="mobile-menu-icon" aria-hidden="true"><i></i><i></i></span>
-    {{ menuOpen() ? 'Close menu' : 'Menu' }}
-  </button>
-  <nav id="dashboard-navigation" class="navigation" aria-label="Dashboard navigation"
-    [class.mobile-open]="menuOpen()" (keydown.escape)="menuOpen.set(false); menuToggle.focus()">
+  <nav id="application-navigation" class="navigation" aria-label="Application navigation"
+    [class.mobile-open]="menuOpen()" (keydown.escape)="escapeMenu.emit()">
     <ul class="nav-list">
-      <li class="nav-section-label">{{ role().trim().toUpperCase() === 'ADMIN' ? 'OPERATIONS' : 'SHOP' }}</li>
+      <li class="nav-section-label">NAVIGATION</li>
       @for (item of items; track item.label) {
         <li>
           @if (item.path; as path) {
             <a
               class="nav-row"
               [routerLink]="path"
-              (click)="menuOpen.set(false)"
+              (click)="dismiss.emit()"
               routerLinkActive="active"
               ariaCurrentWhenActive="page"
             >
@@ -54,18 +49,13 @@
       }
     </ul>
 
-    @if (role().trim().toUpperCase() === 'CUSTOMER') {
-      <picture class="sidebar-wheel" aria-hidden="true">
-        <img src="assets/sidebar-wheel.gif" width="309" height="309" alt="" />
-      </picture>
-    }
 
     <div class="account-nav">
       <p class="nav-section-label">ACCOUNT</p>
       <a
         class="nav-row"
         [routerLink]="profileRoute()"
-        (click)="menuOpen.set(false)"
+        (click)="dismiss.emit()"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
       >

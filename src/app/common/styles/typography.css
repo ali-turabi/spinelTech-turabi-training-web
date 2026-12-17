@@ -58,19 +58,3 @@ body { font-size: var(--font-size-ui); line-height: var(--line-height-ui); }
 .dashboard-layout .table-responsive :is(thead, tbody) th { font-weight: var(--font-weight-semibold); }
 .dashboard-layout :is(.table-pagination, .catalog-pagination, nav[aria-label='Account pages']) { font-size: var(--font-size-secondary); }
 .dashboard-layout :is(.table-pagination, .catalog-pagination) :is(.form-select, .order-page-button) { font-size: var(--font-size-secondary); }
-
-:is(.topbar, .shop-navigation, app-dashboard-nav) {
-  --text-primary: var(--text-on-dark);
-  --text-heading: var(--text-on-dark);
-  --text-body: var(--text-on-dark);
-  --text-secondary: var(--text-secondary-on-dark);
-  --text-muted: var(--text-muted-on-dark);
-}
-:is(.topbar, .shop-navigation, app-dashboard-nav) :is(h1, h2) { color: var(--text-heading); }
-:is(.topbar, .shop-navigation, app-dashboard-nav) :is(.actions, .notification-menu, .notification-toasts) {
-  --text-primary: #0f172a;
-  --text-heading: #142b49;
-  --text-body: #1e293b;
-  --text-secondary: #334155;
-  --text-muted: #475569;
-}

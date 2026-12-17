@@ -253,22 +253,6 @@
 }
 
 @media (max-width: 767px) {
-  #turabi-app .dashboard-layout.customer-workspace .shop-links {
-    order: 2;
-    min-width: 100%;
-    flex: 0 0 100%;
-    overflow: visible;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace .shop-links .shop-brand {
-    padding: .3rem .6rem .3rem 0;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace app-dashboard-header {
-    order: 1;
-    width: 100%;
-    margin-inline-start: 0;
-  }
 
   #turabi-app .customer-workspace .history-table tbody :is(th, td) {
     padding: 0;

@@ -84,81 +84,6 @@ body {
   background: var(--turabi-page);
 }
 
-#turabi-app .admin-workspace app-dashboard-nav .sidebar,
-#turabi-app .admin-workspace app-dashboard-nav .sidebar.admin-sidebar {
-  background: #0b1f3a;
-}
-
-#turabi-app .admin-workspace app-dashboard-nav .nav-section-label {
-  color: #91a0ad;
-}
-
-#turabi-app .admin-workspace app-dashboard-nav .nav-row {
-  min-height: 2.85rem;
-  border-radius: .65rem;
-  color: #dbeafe;
-}
-
-#turabi-app .admin-workspace app-dashboard-nav .nav-icon {
-  border-color: var(--turabi-line);
-  color: #cbd5e1;
-}
-
-#turabi-app .admin-workspace app-dashboard-nav a.nav-row:is(:hover, :focus-visible):not(.active) {
-  border-color: var(--turabi-line);
-  background: #102b4d;
-  box-shadow: none;
-}
-
-#turabi-app .admin-workspace app-dashboard-nav a.nav-row.active {
-  border-color: #334e75;
-  background: #123b68;
-  color: #fff;
-}
-
-#turabi-app .admin-workspace app-dashboard-nav a.nav-row.active .nav-icon {
-  border-color: var(--turabi-accent);
-  color: #fff;
-}
-
-#turabi-app .admin-workspace app-dashboard-nav .account-nav {
-  border-top-color: #334155;
-}
-
-#turabi-app .admin-workspace app-dashboard-header .topbar {
-  min-height: 5.25rem;
-  padding: .9rem clamp(1.25rem, 3vw, 2.5rem);
-  border-bottom: 1px solid var(--turabi-line);
-  background: #fff;
-  color: var(--turabi-ink);
-  --notification-button-background: #f2f5f7;
-  --notification-button-color: var(--turabi-action);
-  --notification-button-border: var(--turabi-line);
-}
-
-#turabi-app .admin-workspace app-dashboard-header .page-heading h1 {
-  color: var(--turabi-action);
-}
-
-#turabi-app .admin-workspace app-dashboard-header .account-menu summary,
-#turabi-app .admin-workspace app-dashboard-header .account-menu summary:hover,
-#turabi-app .admin-workspace app-dashboard-header app-notification-bell {
-  color: var(--turabi-action);
-}
-
-#turabi-app .admin-workspace app-dashboard-header .account-menu summary:hover,
-#turabi-app .admin-workspace app-dashboard-header .account-menu[open] summary {
-  background: #f1f4f6;
-}
-
-#turabi-app .admin-workspace app-dashboard-header .account-menu .identity small {
-  color: var(--turabi-muted);
-}
-
-#turabi-app .admin-workspace .content {
-  padding-block: clamp(1.25rem, 2.5vw, 2.25rem);
-}
-
 #turabi-app .admin-workspace :is(.orders-card, .products-card, .categories-card, .lookups-card, .accounts-card, .notification-list) {
   border: 1px solid var(--turabi-line);
   border-radius: 1rem;
@@ -250,81 +175,6 @@ body {
 #turabi-app .customer-workspace {
   min-height: 100dvh;
   background: var(--turabi-page);
-}
-
-#turabi-app .dashboard-layout.customer-workspace .content {
-  width: 100%;
-  max-width: 90rem;
-  margin-inline: auto;
-  padding: clamp(1.2rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2rem) 4rem;
-  background: var(--turabi-page);
-}
-
-#turabi-app .dashboard-layout.customer-workspace .shop-masthead {
-  --shop-header-bg: #0b1f3a;
-  padding: 0;
-  background: #0b1f3a;
-}
-
-#turabi-app .dashboard-layout.customer-workspace .shop-navigation {
-  min-height: 4.7rem;
-  gap: .75rem 1.5rem;
-  padding: .65rem max(1rem, calc((100% - 86rem) / 2));
-  border-bottom: 1px solid #233b5b;
-  background: #0b1f3a;
-}
-
-#turabi-app .dashboard-layout.customer-workspace .shop-links {
-  gap: .3rem;
-}
-
-#turabi-app .dashboard-layout.customer-workspace .shop-links a {
-  padding: .58rem .82rem;
-  border-radius: .55rem;
-  color: #d2dbe3;
-  font-size: .88rem;
-  font-weight: 620;
-}
-
-#turabi-app .dashboard-layout.customer-workspace .shop-links a:is(:hover, .shop-active) {
-  background: #1a2e4a;
-  color: #fff;
-}
-
-#turabi-app .dashboard-layout.customer-workspace .shop-links a::after {
-  inset-inline: .82rem;
-  bottom: .28rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--turabi-accent);
-}
-
-#turabi-app .dashboard-layout.customer-workspace .shop-links a.shop-brand,
-#turabi-app .dashboard-layout.customer-workspace .shop-links a.shop-brand:is(:hover, :focus-visible, .shop-active) {
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-#turabi-app .dashboard-layout.customer-workspace .shop-links a.shop-brand::after {
-  display: none;
-}
-
-#turabi-app .dashboard-layout.customer-workspace .shop-brand img {
-  filter: brightness(0) invert(1);
-}
-
-#turabi-app .dashboard-layout.customer-workspace app-dashboard-header .topbar.compact {
-  color: #f8fafc;
-}
-
-#turabi-app .dashboard-layout.customer-workspace app-dashboard-header .account-menu summary {
-  background: transparent;
-}
-
-#turabi-app .dashboard-layout.customer-workspace app-dashboard-header .account-menu summary:hover,
-#turabi-app .dashboard-layout.customer-workspace app-dashboard-header .account-menu[open] summary {
-  background: #1a2e4a;
 }
 
 #turabi-app .customer-workspace .shop-page-title,
@@ -487,53 +337,6 @@ body {
 }
 
 @media (max-width: 767px) {
-  #turabi-app .admin-workspace app-dashboard-nav .sidebar {
-    padding: .8rem 1rem;
-  }
-
-  #turabi-app .admin-workspace app-dashboard-nav .sidebar .brand {
-    margin: 0;
-  }
-
-  #turabi-app .admin-workspace app-dashboard-nav .mobile-menu-toggle {
-    border-color: #334155;
-    border-radius: .6rem;
-    background: #102b4d;
-  }
-
-  #turabi-app .admin-workspace .content {
-    padding: 1rem;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace .shop-navigation {
-    gap: .4rem;
-    padding: .55rem .75rem;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace .shop-links {
-    order: 0;
-    min-width: 0;
-    flex: 1 1 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace .shop-links::-webkit-scrollbar {
-    display: none;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace .shop-links a {
-    flex: none;
-    padding-inline: .65rem;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace app-dashboard-header {
-    margin-inline-start: auto;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace .content {
-    padding: 1.15rem .8rem 2.5rem;
-  }
 
   #turabi-app .customer-workspace .cart-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -559,21 +362,9 @@ body {
     font-size: .9rem;
   }
 
-  #turabi-app .admin-workspace .content {
-    padding: .7rem;
-  }
-
   #turabi-app .admin-workspace :is(.record-panel, .orders-card, .products-card, .categories-card, .lookups-card, .accounts-card) {
     padding: .8rem;
     border-radius: .8rem;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace .content {
-    padding-inline: .65rem;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace app-dashboard-header .identity {
-    max-width: 7rem;
   }
 
   #turabi-app .customer-workspace .cart-row {
@@ -611,19 +402,11 @@ body {
   #turabi-app .customer-workspace .catalog-image img {
     transition: transform 360ms cubic-bezier(.2, .75, .25, 1);
   }
-
-  #turabi-app .admin-workspace app-dashboard-nav .nav-row {
-    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   #turabi-app .workspace > .content > * {
     animation: turabi-page-arrive 320ms cubic-bezier(.2, .75, .25, 1) both;
-  }
-
-  #turabi-app .dashboard-layout.customer-workspace .shop-links a::after {
-    transition: scale 200ms cubic-bezier(.2, .75, .25, 1);
   }
 
   #turabi-app .dashboard-layout :is(dialog, .filter-drawer)[open] {

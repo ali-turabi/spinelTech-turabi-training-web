@@ -1,0 +1,26 @@
+:host { display: block; }
+.dashboard-layout {
+  --header-height: 4.5rem;
+  --footer-height: 2.75rem;
+  --sidebar-width: 15.5rem;
+  min-height: 100dvh;
+  padding-block: var(--header-height) var(--footer-height);
+  padding-inline-start: var(--sidebar-width);
+  background: var(--turabi-page);
+}
+app-header { position: fixed; inset: 0 0 auto; z-index: 30; }
+app-sidebar {
+  position: fixed;
+  inset: var(--header-height) auto var(--footer-height) 0;
+  width: var(--sidebar-width);
+  overflow: auto;
+  z-index: 20;
+}
+app-footer { position: fixed; inset: auto 0 0; height: var(--footer-height); z-index: 20; }
+.workspace { min-width: 0; }
+.content { width: 100%; max-width: 94rem; margin-inline: auto; padding: clamp(.75rem, 2.5vw, 2rem); }
+@media (max-width: 767px) {
+  .dashboard-layout { padding-inline-start: 0; }
+  app-sidebar { width: min(18rem, 100%); inset-inline-end: auto; }
+  app-sidebar:not(:has(.mobile-open)) { display: none; }
+}

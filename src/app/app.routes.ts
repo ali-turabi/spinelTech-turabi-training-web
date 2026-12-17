@@ -17,9 +17,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    loadComponent: () =>
-      import('./modules/dashboard/dashboard/dashboard.component')
-        .then(m => m.DashboardComponent),
+    data: { authenticatedLayout: true },
     children: [
       {
         path: 'admin/accounts',

@@ -29,7 +29,6 @@
 .stable-notifications { --stable-row-size: 5.2rem; }
 .accounts-footer { display: flex; flex-wrap: wrap; align-items: start; gap: .6rem 1rem; padding-top: .6rem; }
 .accounts-footer .accounts-pagination { flex: 1 1 20rem; padding-top: 0; border-top: 0; }
-.dashboard-layout.admin-workspace .content:has(.stable-table-region) { padding-inline: clamp(.75rem, 1.65vw, 1.8rem); }
 
 @media (max-width: 42rem) {
   .stable-order-history { --stable-row-size: 11rem; }

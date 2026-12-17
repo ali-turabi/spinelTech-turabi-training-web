@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ClickOutsideDirective } from '../../../common/directives/click-outside.directive';
 import { profileRouteForRole } from '../../../common/utils/account-route';
@@ -11,14 +11,22 @@ interface NavItem {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  selector: 'app-dashboard-nav',
+  selector: 'app-sidebar',
   standalone: true,
   imports: [RouterLink, RouterLinkActive, ClickOutsideDirective],
   templateUrl: './dashboard-nav.component.html',
   styleUrl: './dashboard-nav.component.css',
 })
-export class DashboardNavComponent {
-  readonly menuOpen = signal(false);
+export class SidebarComponent {
+  readonly menuOpen = input(false);
+  readonly dismiss = output<void>();
+  readonly escapeMenu = output<void>();
+
+  closeOutside(event: MouseEvent): void {
+    if (!(event.target instanceof Element) || !event.target.closest('[data-sidebar-toggle]')) {
+      this.dismiss.emit();
+    }
+  }
   readonly role = input('');
   readonly unreadOrders = input(0);
   readonly profileRoute = computed(() => profileRouteForRole(this.role()));

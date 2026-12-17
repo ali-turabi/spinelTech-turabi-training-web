@@ -6,7 +6,7 @@ import { NotificationBellComponent } from '../../notifications/notification-bell
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  selector: 'app-dashboard-header',
+  selector: 'app-header',
   standalone: true,
   imports: [RouterLink, NotificationBellComponent, ClickOutsideDirective],
   host: {
@@ -15,7 +15,7 @@ import { NotificationBellComponent } from '../../notifications/notification-bell
   templateUrl: './dashboard-header.component.html',
   styleUrl: './dashboard-header.component.css',
 })
-export class DashboardHeaderComponent {
+export class HeaderComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   dismissOpenMenu(event: Event): void {
@@ -31,7 +31,12 @@ export class DashboardHeaderComponent {
     return this.host.querySelectorAll<HTMLDetailsElement>('.account-menu[open], .notification-bell[open]');
   }
 
-  readonly compact = input(false);
+  readonly menuOpen = input(false);
+  readonly menuToggle = output<void>();
+
+  focusMenu(): void {
+    this.host.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
+  }
   readonly pageTitle = input('');
   readonly fullName = input('');
   readonly role = input('');

@@ -24,17 +24,6 @@
   background: var(--turabi-page);
 }
 
-.admin-workspace app-dashboard-nav .sidebar {
-  background: var(--turabi-navy);
-}
-
-
-.admin-workspace app-dashboard-header h1 {
-  color: var(--turabi-ink);
-  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
-  letter-spacing: -0.035em;
-}
-
 .admin-workspace :is(.orders-card, .products-card, .categories-card, .lookups-card, .accounts-card) {
   color: var(--admin-ink);
   background: var(--admin-surface);
@@ -123,9 +112,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .admin-workspace app-dashboard-nav .nav-row.active::before {
-    animation: admin-nav-select 220ms ease-out;
-  }
 
   @keyframes admin-nav-select {
     from {

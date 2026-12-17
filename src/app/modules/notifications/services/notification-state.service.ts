@@ -2,7 +2,7 @@ import { ToastService } from '../../../common/components/toast/toast.service';
 import { HttpParams } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, finalize, forkJoin, type Observable, type Subscription } from 'rxjs';
+import { Subject, takeUntil, finalize, forkJoin, type Observable, type Subscription } from 'rxjs';
 import { SystemHubService } from '../../../common/services/system-hub.service';
 import { HttpClientService } from '../../../common/services/http-client.service';
 
@@ -54,6 +54,7 @@ export class NotificationStateService {
   private readonly records = signal(new Map<number, Notification>());
   private readonly recentIds = signal<number[]>([]);
   private started = false;
+  private readonly sessionEnded = new Subject<void>();
   private eventRevision = 0;
   private refreshRequest?: Subscription;
   private loaded = false;
@@ -82,15 +83,29 @@ export class NotificationStateService {
     });
   }
 
+  reset(): void {
+    this.sessionEnded.next();
+    this.started = false;
+    this.records.set(new Map());
+    this.recentIds.set([]);
+    this.seenEvents.clear();
+    this.loaded = false;
+    this.readWhenLoaded = false;
+    this.loading.set(false);
+    this.error.set('');
+    this.readError.set('');
+    this.unreadCount.set(0);
+  }
+
   start(customer = false): void {
     if (this.started) return;
     this.started = true;
     this.customer.set(customer);
-    this.hubs.notificationCreated.pipe(takeUntilDestroyed(this.lifecycle))
+    this.hubs.notificationCreated.pipe(takeUntil(this.sessionEnded), takeUntilDestroyed(this.lifecycle))
       .subscribe(item => this.receive(item));
-    this.hubs.notificationRead.pipe(takeUntilDestroyed(this.lifecycle))
+    this.hubs.notificationRead.pipe(takeUntil(this.sessionEnded), takeUntilDestroyed(this.lifecycle))
       .subscribe(state => this.applyRead(state));
-    this.hubs.reconnected.pipe(takeUntilDestroyed(this.lifecycle)).subscribe(() => this.refresh(true));
+    this.hubs.reconnected.pipe(takeUntil(this.sessionEnded), takeUntilDestroyed(this.lifecycle)).subscribe(() => this.refresh(true));
     if (!this.loading()) this.refresh();
   }
 
@@ -118,7 +133,7 @@ export class NotificationStateService {
     this.refreshRequest = forkJoin({
       recent: this.api.get<NotificationPage>('notifications/recent'),
       unread: this.api.get<{ data: number }>('notifications/unread-count'),
-    }).pipe(takeUntilDestroyed(this.lifecycle)).subscribe({
+    }).pipe(takeUntil(this.sessionEnded), takeUntilDestroyed(this.lifecycle)).subscribe({
       next: ({ recent, unread }) => {
         this.loading.set(false);
         this.loaded = true;
@@ -156,6 +171,7 @@ export class NotificationStateService {
     this.readError.set('');
     this.allReadsPending = true;
     this.api.post<{ success: boolean; data: NotificationReadState | null }>('notifications/read-all', null).pipe(
+      takeUntil(this.sessionEnded),
       takeUntilDestroyed(this.lifecycle),
       finalize(() => { this.allReadsPending = false; }),
     ).subscribe({
