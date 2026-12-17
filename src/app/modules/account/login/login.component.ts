@@ -12,7 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, finalize, switchMap, throwError, timeout, TimeoutError } from 'rxjs';
 import { AuthSessionService } from '../../../common/services/auth-session.service';
-import { ProfileStore, type UserProfile } from '../../../common/services/profile-store.service';
+import { ProfileStore } from '../../../common/services/profile-store.service';
 import { roleDashboardRoute } from '../../../common/utils/role-dashboard-route';
 import { AccountService } from '../services/account.service';
 
@@ -139,7 +139,7 @@ export class LoginComponent implements OnInit {
       });
   }
 
-  private async openDashboard(profile: UserProfile, signedIn = false): Promise<void> {
+  private async openDashboard(profile: any, signedIn = false): Promise<void> {
     this.isRedirecting.set(true);
     try {
       const navigated = await this.router.navigateByUrl(roleDashboardRoute(profile.role), { replaceUrl: true });

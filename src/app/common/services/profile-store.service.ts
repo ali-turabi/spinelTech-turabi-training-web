@@ -1,95 +1,95 @@
+
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { defer, finalize, map, of, shareReplay, takeUntil, tap, timeout, type Observable } from 'rxjs';
+import { defer, map, of, takeUntil, tap, timeout, type Observable } from 'rxjs';
 import { AuthSessionService } from './auth-session.service';
 import { HttpClientService } from './http-client.service';
 import { imageUrl } from '../utils/image-url';
-
-export interface UserProfile {
-  readonly id: number;
-  readonly fullName: string;
-  readonly email: string;
-  readonly role: 'Admin' | 'Customer';
-  readonly profileImagePath: string | null;
-}
-
-interface ProfileResponse {
-  success: boolean;
-  data?: UserProfile;
-}
 
 @Injectable({ providedIn: 'root' })
 export class ProfileStore {
   private readonly session = inject(AuthSessionService);
   private readonly api = inject(HttpClientService);
-  private readonly state = signal<{ version: number; profile: UserProfile } | null>(null);
-  private readonly failedImageUrl = signal<string | null>(null);
-  private pending?: { version: number; request: Observable<UserProfile> };
+
+  private readonly state = signal<any>(null);
 
   readonly profile = computed(() => {
     const entry = this.state();
-    return entry?.version === this.session.sessionVersion ? entry.profile : null;
+
+    return entry?.version === this.session.sessionVersion
+      ? entry.profile
+      : null;
   });
 
   readonly profileImageUrl = computed(() => {
     const path = this.profile()?.profileImagePath;
-    const url = path ? imageUrl(this.api.baseUrl, path, 'user') : null;
-    return url === this.failedImageUrl() ? null : url;
+
+    return path ? imageUrl(this.api.baseUrl, path, 'user') : null;
   });
 
   constructor() {
-    this.session.sessionChanges.pipe(takeUntilDestroyed()).subscribe(() => this.clear());
+    this.session.sessionChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.clear());
   }
 
-  load(): Observable<UserProfile> {
+  load(): Observable<any> {
     return defer(() => {
       const profile = this.profile();
+
       if (profile) return of(profile);
 
       const version = this.session.sessionVersion;
-      if (this.pending?.version === version) return this.pending.request;
 
-      const request = this.fetch().pipe(
+      return this.fetch().pipe(
         takeUntil(this.session.sessionChanges),
-        tap(profile => this.update(profile, version)),
-        finalize(() => {
-          if (this.pending?.request === request) this.pending = undefined;
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
+        tap(profile => this.update(profile, version))
       );
-      this.pending = { version, request };
-      return request;
     });
   }
 
-  fetch(accessToken?: string): Observable<UserProfile> {
-    const headers = accessToken ? { Authorization: 'Bearer ' + accessToken } : undefined;
-    return this.api.get<ProfileResponse>('account/profile', undefined, headers).pipe(
+  fetch(accessToken?: string): Observable<any> {
+    const headers = accessToken
+      ? { Authorization: 'Bearer ' + accessToken }
+      : undefined;
+
+    return this.api.get<any>(
+      'account/profile',
+      undefined,
+      headers
+    ).pipe(
       timeout(10000),
+
       map(response => {
         const profile = response?.data;
-        if (response?.success !== true || !profile ||
-            (profile.role !== 'Admin' && profile.role !== 'Customer')) {
+
+        if (
+          response?.success !== true ||
+          !profile ||
+          (profile.role !== 'Admin' &&
+           profile.role !== 'Customer')
+        ) {
           throw new Error('The server did not return a valid profile.');
         }
+
         return profile;
       }),
     );
   }
 
-  update(profile: UserProfile, version = this.session.sessionVersion): void {
-    if (version === this.session.sessionVersion && this.session.getAccessToken()) {
+  update(
+    profile: any,
+    version = this.session.sessionVersion
+  ): void {
+    if (
+      version === this.session.sessionVersion &&
+      this.session.getAccessToken()
+    ) {
       this.state.set({ version, profile });
     }
   }
 
-  profileImageFailed(url: string): void {
-    if (this.profileImageUrl() === url) this.failedImageUrl.set(url);
-  }
-
   private clear(): void {
-    this.failedImageUrl.set(null);
     this.state.set(null);
-    this.pending = undefined;
   }
 }
