@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '../../../common/components/toast/toast.service';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -19,10 +19,9 @@ import { AccountService } from '../services/account.service';
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
-  styleUrls: ['../styles/auth-page.css'],
+  styleUrl: './register.component.css',
 })
 export class RegisterComponent {
-  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
   private readonly accountService = inject(AccountService);
   private readonly router = inject(Router);
@@ -44,9 +43,7 @@ export class RegisterComponent {
   });
 
   showPassword = false;
-  isSubmitting = false;
-
-
+  readonly isSubmitting = signal(false);
 
   get fullName() {
     return this.registerForm.controls.fullName;
@@ -61,11 +58,9 @@ export class RegisterComponent {
   }
 
   onSubmit(): void {
-    if (this.isSubmitting) {
+    if (this.isSubmitting()) {
       return;
     }
-
-
 
     this.fullName.setValue(this.fullName.value.trim());
     this.email.setValue(this.email.value.trim());
@@ -76,21 +71,18 @@ export class RegisterComponent {
     }
 
     const request = this.registerForm.getRawValue();
-    this.isSubmitting = true;
+    this.isSubmitting.set(true);
 
     this.accountService.register(request)
       .pipe(
         timeout(15000),
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => {
-          this.isSubmitting = false;
-          this.changeDetector.markForCheck();
-        }),
+        finalize(() => this.isSubmitting.set(false)),
       )
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('UI_REGISTER_FAILED');
+            this.toast.fromTemplate('error', 'UI_REGISTER_FAILED');
             return;
           }
           this.registerForm.reset();
@@ -98,20 +90,20 @@ export class RegisterComponent {
           void this.router.navigateByUrl('/account/login', { replaceUrl: true })
             .then(navigated => {
               if (navigated) {
-                this.toast.success('UI_REGISTERED');
+                this.toast.fromTemplate('success', 'UI_REGISTERED');
               } else {
-                this.toast.warning('UI_REGISTER_SIGN_IN');
+                this.toast.fromTemplate('warning', 'UI_REGISTER_SIGN_IN');
               }
             })
             .catch(() => {
-              this.toast.warning('UI_REGISTER_SIGN_IN');
+              this.toast.fromTemplate('warning', 'UI_REGISTER_SIGN_IN');
             });
         },
         error: (error: unknown) => {
           const code = error instanceof HttpErrorResponse && error.status === 400
             ? error.error?.notificationCode : undefined;
           const allowed = ['UI_REGISTER_REQUIRED', 'UI_EMAIL_TAKEN'];
-          this.toast.error(allowed.includes(code) ? code : 'UI_REGISTER_FAILED');
+          this.toast.fromTemplate('error', allowed.includes(code) ? code : 'UI_REGISTER_FAILED');
         },
       });
   }

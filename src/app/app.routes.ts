@@ -10,11 +10,11 @@ export const routes: Routes = [
     pathMatch: 'full',
     redirectTo: 'account/login',
   },
- {
-  path: 'dashboard',
-  canActivate: [dashboardRedirectGuard],
-  children: [],
-},
+  {
+    path: 'dashboard',
+    canActivate: [dashboardRedirectGuard],
+    children: [],
+  },
   {
     path: '',
     loadComponent: () =>
@@ -116,21 +116,23 @@ export const routes: Routes = [
             .then(m => m.ProfileComponent),
       },
       {
-  path: 'admin/system-lookups',
-  title: 'System lookups',
-  canActivate: [roleGuard],
-  data: { role: 'Admin' },
-  loadComponent: () =>
-    import('./modules/system-lookups/system-lookups.component')
-      .then(m => m.SystemLookupsComponent),
-},
+        path: 'admin/system-lookups',
+        title: 'System lookups',
+        canActivate: [roleGuard],
+        data: { role: 'Admin' },
+        loadComponent: () =>
+          import('./modules/system-lookups/system-lookups.component')
+            .then(m => m.SystemLookupsComponent),
+      },
     ],
   },
   {
-    path: 'account',
-    loadChildren: () =>
-      import('./modules/account/account.routes')
-        .then(m => m.accountRoutes),
+    path: 'account/login',
+    loadComponent: () => import('./modules/account/login/login.component').then(m => m.LoginComponent),
+  },
+  {
+    path: 'account/register',
+    loadComponent: () => import('./modules/account/register/register.component').then(m => m.RegisterComponent),
   },
   {
     path: '**',

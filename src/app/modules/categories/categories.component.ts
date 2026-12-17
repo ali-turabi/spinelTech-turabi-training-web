@@ -173,11 +173,11 @@ export class CategoriesComponent {
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('UI_CATEGORY_SAVE_FAILED');
+            this.toast.fromTemplate('error', 'UI_CATEGORY_SAVE_FAILED');
             return;
           }
 
-          this.toast.success('UI_CATEGORY_SAVED');
+          this.toast.fromTemplate('success', 'UI_CATEGORY_SAVED');
           if (id === null && this.imageManager?.previews().length && Number.isInteger(response.entityId)) {
             this.closeAfterImageUpload = true;
             this.editingId = response.entityId;
@@ -191,8 +191,8 @@ export class CategoriesComponent {
 
           this.loadCategories(page);
         },
-        error: (error: unknown) => {
-          this.toast.error('UI_CATEGORY_SAVE_FAILED');
+        error: () => {
+          this.toast.fromTemplate('error', 'UI_CATEGORY_SAVE_FAILED');
         },
       });
   }
@@ -239,12 +239,12 @@ export class CategoriesComponent {
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('UI_CATEGORY_DELETE_FAILED');
+            this.toast.fromTemplate('error', 'UI_CATEGORY_DELETE_FAILED');
             return;
           }
 
           dialog.close();
-          this.toast.success('UI_CATEGORY_DELETED');
+          this.toast.fromTemplate('success', 'UI_CATEGORY_DELETED');
 
           const page = this.categories.length === 1 && this.pageNumber > 1
             ? this.pageNumber - 1
@@ -252,8 +252,8 @@ export class CategoriesComponent {
 
           this.loadCategories(page);
         },
-        error: (error: unknown) => {
-          this.toast.error('UI_CATEGORY_DELETE_FAILED');
+        error: () => {
+          this.toast.fromTemplate('error', 'UI_CATEGORY_DELETE_FAILED');
         },
       });
   }

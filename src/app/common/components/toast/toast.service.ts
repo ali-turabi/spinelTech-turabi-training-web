@@ -1,7 +1,9 @@
-import { ToastTemplates, type Values } from './toast-templates.service';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { timer, type Subscription } from 'rxjs';
+import { Injectable, inject, signal, type OnDestroy } from '@angular/core';
+import { firstValueFrom, timeout } from 'rxjs';
+import { HttpClientService } from '../../services/http-client.service';
+
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
+
 export interface Toast {
   id: number;
   type: ToastType;
@@ -10,72 +12,105 @@ export interface Toast {
   duration: number;
 }
 
-@Injectable({ providedIn: 'root' })
-export class ToastService {
-  private readonly active = signal<Toast[]>([]);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly timers = new Map<number, Subscription>();
-  readonly toasts = this.active.asReadonly();
-  private nextId = 0;
+interface ToastTemplate {
+  code: string;
+  title: string;
+  message: string;
+}
 
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      for (const timeout of this.timers.values()) timeout.unsubscribe();
-      this.timers.clear();
-    });
+const fallbackMessages = {
+  success: 'Action completed.',
+  error: 'Unable to complete the action. Please try again.',
+  warning: 'Please check before continuing.',
+  info: 'There is an update.',
+};
+
+@Injectable({ providedIn: 'root' })
+export class ToastService implements OnDestroy {
+  private readonly api = inject(HttpClientService);
+  private readonly active = signal<Toast[]>([]);
+  private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
+  private nextId = 0;
+  private destroyed = false;
+  private templateRequest?: Promise<ToastTemplate[]>;
+  private templatesExpireAt = 0;
+  readonly toasts = this.active.asReadonly();
+
+  success(message: string, title = 'Success'): void { this.show('success', message, title); }
+  error(message: string, title = 'Error'): void { this.show('error', message, title); }
+  warning(message: string, title = 'Warning'): void { this.show('warning', message, title); }
+  info(message: string, title = 'Info'): void { this.show('info', message, title); }
+
+  async fromTemplate(type: ToastType, code: string, values: Record<string, string | number> = {}): Promise<void> {
+    const templates = await this.loadTemplates();
+    const template = templates.find(row => row.code === code);
+    if (template) {
+      const title = this.fillPlaceholders(template.title, values);
+      const message = this.fillPlaceholders(template.message, values);
+      if (title && message) {
+        this.show(type, message, title);
+        return;
+      }
+    }
+
+    if (code === 'UI_SESSION_EXPIRED') {
+      this.warning('Sign in again to continue.', 'Session expired');
+    } else {
+      this.show(type, fallbackMessages[type], type[0].toUpperCase() + type.slice(1));
+    }
   }
 
-  private readonly templates = inject(ToastTemplates);
-
-  success(code: string, values: Values = {}): void { this.notify('success', code, values); }
-  error(code: string, values: Values = {}): void { this.notify('error', code, values); }
-  warning(code: string, values: Values = {}): void { this.notify('warning', code, values); }
-
-  // The command already substituted values from the same snapshot as the saved notifications.
-  resolvedSuccess(title: string, message: string): void { this.show('success', title, message); }
-
-  // SignalR carries an already resolved, persisted snapshot.
-  info(title: string, message: string): void { this.show('info', title, message); }
-
-  private notify(type: Exclude<ToastType, 'info'>, code: string, values: Values): void {
-    this.templates.resolve(code, values).subscribe(text => {
-      if (text) return this.show(type, text.title, text.message);
-      // Last resort when offline or during a rolling deployment.
-      if (code === 'UI_SESSION_EXPIRED') return this.show(type, 'Session expired', 'Sign in again to continue.');
-      if (type === 'success') return this.show(type, 'Success', 'Action completed.');
-      if (type === 'warning') return this.show(type, 'Warning', 'Please check before continuing.');
-      this.show(type, 'Error', 'Unable to complete the action. Please try again.');
-    });
+  refreshTemplates(): void {
+    this.templateRequest = undefined;
   }
 
   dismiss(id: number): void {
-    this.clearTimer(id);
+    clearTimeout(this.timers.get(id));
+    this.timers.delete(id);
     this.active.update(items => items.filter(item => item.id !== id));
   }
 
-  private show(type: ToastType, title: string, message: string): void {
-    let toast: Toast | undefined;
-    let evicted: Toast | undefined;
-
-    this.active.update(items => {
-      if (items.some(item => item.type === type && item.title === title && item.message === message)) return items;
-      const duration = type === 'error' ? 5000 : type === 'warning' ? 4000 : 3000;
-      toast = { id: ++this.nextId, type, title, message, duration };
-      const next = [...items, toast];
-      if (next.length > 5) evicted = next.shift();
-      return next;
-    });
-
-    if (!toast) return;
-    const activeToast = toast;
-    if (evicted) this.clearTimer(evicted.id);
-
-    const timeout = timer(activeToast.duration).subscribe(() => this.dismiss(activeToast.id));
-    this.timers.set(activeToast.id, timeout);
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    for (const timer of this.timers.values()) clearTimeout(timer);
+    this.timers.clear();
   }
 
-  private clearTimer(id: number): void {
-    this.timers.get(id)?.unsubscribe();
-    this.timers.delete(id);
+  private loadTemplates(): Promise<ToastTemplate[]> {
+    if (this.templateRequest && Date.now() < this.templatesExpireAt) return this.templateRequest;
+
+    this.templatesExpireAt = Date.now() + 120_000;
+    const request = firstValueFrom(this.api.get<ToastTemplate[]>('system-lookups/toast-templates').pipe(timeout(3000)))
+      .then(rows => Array.isArray(rows) ? rows : [])
+      .catch(() => {
+        // Wait briefly before retrying an unavailable endpoint.
+        if (this.templateRequest === request) this.templatesExpireAt = Date.now() + 15_000;
+        return [];
+      });
+    this.templateRequest = request;
+    return request;
+  }
+
+  private fillPlaceholders(text: string, values: Record<string, string | number>): string {
+    if (typeof text !== 'string') return '';
+    let missingValue = false;
+    const result = text.replace(/\{([A-Za-z]+)\}|[{}<>]/g, (_, name) => {
+      if (name && Object.prototype.hasOwnProperty.call(values, name)) return String(values[name]);
+      missingValue = true;
+      return '';
+    });
+    return missingValue ? '' : result.trim();
+  }
+
+  private show(type: ToastType, message: string, title: string): void {
+    if (this.destroyed) return;
+    const items = this.active();
+    if (items.some(item => item.type === type && item.title === title && item.message === message)) return;
+
+    if (items.length === 5) this.dismiss(items[0].id);
+    const duration = type === 'error' ? 5000 : type === 'warning' ? 4000 : 3000;
+    const id = ++this.nextId;
+    this.active.update(items => [...items, { id, type, title, message, duration }]);
+    this.timers.set(id, setTimeout(() => this.dismiss(id), duration));
   }
 }

@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, defer, finalize, map, of, shareReplay, switchMap, takeUntil, throwError, timeout, type Observable } from 'rxjs';
 import { ToastService } from '../components/toast/toast.service';
 import { AccountService } from '../../modules/account/services/account.service';
-import { AuthSessionService } from './auth-session.service';
+import { AuthSessionService, readSessionClaims } from './auth-session.service';
 import { ProfileStore } from './profile-store.service';
 
 @Injectable({ providedIn: 'root' })
@@ -31,7 +31,9 @@ export class SessionRefreshService {
       if (!currentToken || !refreshToken) return throwError(() => new Error('Session has ended.'));
       if (currentToken !== rejectedToken) return of(currentToken);
 
-      const oldRole = this.profiles.profile()?.role ?? this.tokenRole(currentToken);
+      const claims = readSessionClaims(currentToken);
+      const oldRole = this.profiles.profile()?.role ?? claims?.role ??
+        claims?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
       const rotate = this.rotated ? of(this.rotated) : this.account.refreshToken(refreshToken).pipe(
         timeout(10000),
         map(result => {
@@ -59,7 +61,7 @@ export class SessionRefreshService {
         takeUntil(this.session.sessionChanges),
         catchError(error => {
           if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403)) {
-            this.toast.warning('UI_SESSION_EXPIRED');
+            this.toast.fromTemplate('warning', 'UI_SESSION_EXPIRED');
             this.session.endSession();
           }
           return throwError(() => error);
@@ -70,14 +72,5 @@ export class SessionRefreshService {
       this.pending = request;
       return request;
     });
-  }
-
-  private tokenRole(token: string): string | undefined {
-    try {
-      const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      return claims.role ?? claims['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
-    } catch {
-      return undefined;
-    }
   }
 }

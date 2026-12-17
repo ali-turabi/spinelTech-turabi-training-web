@@ -20,13 +20,10 @@ export const dashboardRedirectGuard: CanActivateFn = () => {
   }
 
   return profiles.load().pipe(
-    map(profile =>
-      router.parseUrl(roleDashboardRoute(profile.role))
-    ),
+    map(profile => router.parseUrl(roleDashboardRoute(profile.role))),
     defaultIfEmpty(loginRoute),
-    catchError((error: unknown) => {
-      toast.warning('UI_SESSION_CHECK_FAILED');
-
+    catchError(() => {
+      toast.fromTemplate('warning', 'UI_SESSION_CHECK_FAILED');
       return of(loginRoute);
     })
   );

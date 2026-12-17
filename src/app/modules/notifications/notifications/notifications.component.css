@@ -4,8 +4,7 @@ header, nav { padding: 1rem; }
 .notification-heading, .notification-filters, nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 h2 { font-size: 1.2rem; margin: 0; }
 .notification-heading span { color: #52647c; font-size: 0.875rem; }
-.notification-heading button, nav span { margin-inline-end: auto; }
-.notification-heading button { margin-inline-start: auto; margin-inline-end: 0; }
+nav span { margin-inline-end: auto; }
 .notification-filters { margin-top: 0.85rem; }
 .notification-filters input { flex: 1 1 12rem; width: auto; }
 .notification-filters select { width: auto; max-width: 100%; }

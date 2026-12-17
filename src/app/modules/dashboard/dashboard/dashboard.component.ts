@@ -156,18 +156,18 @@ export class DashboardComponent implements OnInit {
             return;
           }
 
-          this.toast.error('UI_SIGN_OUT_FAILED');
+          this.toast.fromTemplate('error', 'UI_SIGN_OUT_FAILED');
         },
-        error: (error: unknown) => {
+        error: () => {
           if (this.session.sessionVersion === sessionVersion) {
-            this.toast.error('UI_SIGN_OUT_FAILED');
+            this.toast.fromTemplate('error', 'UI_SIGN_OUT_FAILED');
           }
         },
       });
   }
 
   private finishSignOut(): void {
-    this.toast.success('UI_SIGNED_OUT');
+    this.toast.fromTemplate('success', 'UI_SIGNED_OUT');
     this.session.endSession();
   }
 }

@@ -12,18 +12,18 @@
         <div class="image-row">
           <app-image-thumbnail [path]="image.imagePath" [alt]="'Product image ' + (index + 1)" />
           @if (image.isPrimary) { <span class="badge text-bg-primary">Primary</span> }
-          @else { <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="busy()" (click)="action(image.id + '/primary')">Set primary</button> }
+          @else { <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="busy()" (click)="setPrimary(image.id)">Set primary</button> }
           <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy() || first" (click)="move(index, -1)">Move up</button>
           <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy() || last" (click)="move(index, 1)">Move down</button>
           <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy() || loading()" (click)="openReplacement(image.id)">Replace</button>
-          <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy()" (click)="action(image.id + '/delete')">Remove</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy()" (click)="removeImage(image.id)">Remove</button>
         </div>
       }
     } @else if (kind() === 'category') {
       <div class="image-row">
-        <app-image-thumbnail kind="category" [path]="path()" alt="Current image" />
-        @if (path()) {
-          <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy()" (click)="action('delete')">Remove image</button>
+        <app-image-thumbnail kind="category" [path]="initialPath()" alt="Current image" />
+        @if (initialPath()) {
+          <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy()" (click)="removeImage()">Remove image</button>
         }
       </div>
     }
@@ -31,13 +31,13 @@
 
     @if (replacement() !== null) {
       <p class="mb-1">Select a replacement image.
-        <button type="button" class="btn btn-sm btn-link" [disabled]="busy()" (click)="selectReplacement(null)">Cancel replacement</button>
+        <button type="button" class="btn btn-sm btn-link" [disabled]="busy()" (click)="cancelSelection()">Cancel replacement</button>
       </p>
     }
     <label class="image-drop" [class.d-none]="kind() === 'user'" (dragover)="$event.preventDefault()" (drop)="drop($event)">
-      <span>Choose {{ kind() === 'product' && replacement() === null ? 'images' : 'an image' }} or drop files here</span>
+      <span>Choose {{ multiple ? 'images' : 'an image' }} or drop files here</span>
       <input type="file" class="form-control form-control-sm" accept=".jpg,.jpeg,.jfif,.png,.webp"
-        [multiple]="kind() === 'product' && replacement() === null" [disabled]="busy() || loading()"
+        [multiple]="multiple" [disabled]="busy() || loading()"
         #picker (change)="choose(picker.files); picker.value = ''">
     </label>
 
@@ -50,9 +50,9 @@
           </div>
         }
       </div>
-      @if (canUpload && (!autoUpload() || error())) {
+      @if (canUpload && error()) {
         <button type="button" class="btn btn-sm btn-primary" [disabled]="busy()" (click)="upload()">
-          {{ autoUpload() ? 'Retry upload' : 'Upload' }}
+          Retry upload
         </button>
       }
     }
@@ -68,7 +68,7 @@
 </section>
 
 <dialog #cropDialog class="avatar-dialog" aria-labelledby="avatar-dialog-title"
-  (cancel)="busy() && $event.preventDefault()" (close)="dismissCrop()">
+  (cancel)="busy() && $event.preventDefault()" (close)="cancelSelection()">
   <header class="d-flex align-items-center justify-content-between gap-3">
     <h3 id="avatar-dialog-title" class="m-0">Update profile photo</h3>
     <button type="button" class="btn-close" aria-label="Close" [disabled]="busy()" (click)="cropDialog.close()"></button>

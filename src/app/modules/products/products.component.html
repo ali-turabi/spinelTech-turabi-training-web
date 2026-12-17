@@ -247,7 +247,7 @@
               [(ngModel)]="product.categoryId"
             >
               <option [ngValue]="null" disabled>Choose a category</option>
-              @for (category of categories; track category.id) {
+              @for (category of categoryOptions(); track category.id) {
                 <option [ngValue]="category.id">{{ category.name }}</option>
               }
             </select></span>
@@ -294,7 +294,7 @@
             }
           </label>
         </div>
-        <app-image-manager class="d-block mt-3" kind="product" [autoUpload]="true" [ownerId]="editorId"
+        <app-image-manager class="d-block mt-3" kind="product" [ownerId]="editorId"
           (changed)="editorId && updateProductThumbnail(editorId, $event)" />
       </fieldset>
 

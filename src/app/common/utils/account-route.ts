@@ -1,6 +1,3 @@
-export type AccountPage = 'profile';
-
-export function accountRouteForRole(role: string, page: AccountPage): string {
-  const root = role.trim().toUpperCase() === 'ADMIN' ? '/admin' : '/account';
-  return `${root}/${page}`;
+export function profileRouteForRole(role: string): string {
+  return role.trim().toUpperCase() === 'ADMIN' ? '/admin/profile' : '/account/profile';
 }

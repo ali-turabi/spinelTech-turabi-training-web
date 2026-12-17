@@ -1,0 +1,34 @@
+<header class="topbar" [class.compact]="compact()" [class.admin-topbar]="role().trim().toUpperCase() === 'ADMIN'">
+  @if (!compact()) {
+    <div class="page-heading">
+      <h1>{{ pageTitle() }}</h1>
+    </div>
+  }
+
+  <div class="header-actions">
+    @if (role() === 'Admin' || role() === 'Customer') { <app-notification-bell /> }
+  <details class="account-menu" #accountMenu (appClickOutside)="accountMenu.open = false">
+    <summary>
+      <span class="avatar" aria-hidden="true">
+        @if (profileImageUrl(); as url) { <img [src]="url" alt="" (error)="profileImageFailed.emit(url)"> }
+        @else { {{ initials() || 'T' }} }
+      </span>
+      <span class="identity">
+        <strong>{{ fullName() || 'Account' }}</strong>
+        @if (role()) {
+          <small>{{ role() }}</small>
+        }
+      </span>
+    </summary>
+
+    <div class="actions">
+      <a [routerLink]="profileRoute()" (click)="accountMenu.open = false">
+        My profile
+      </a>
+      <button type="button" [disabled]="isSigningOut()" (click)="accountMenu.open = false; signOut.emit()">
+        {{ isSigningOut() ? 'Signing out…' : 'Sign out' }}
+      </button>
+    </div>
+  </details>
+  </div>
+</header>

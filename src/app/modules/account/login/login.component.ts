@@ -10,9 +10,9 @@ import {
 
 import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, catchError, finalize, map, switchMap, throwError, timeout, TimeoutError } from 'rxjs';
+import { EMPTY, catchError, finalize, switchMap, throwError, timeout, TimeoutError } from 'rxjs';
 import { AuthSessionService } from '../../../common/services/auth-session.service';
-import { ProfileStore } from '../../../common/services/profile-store.service';
+import { ProfileStore, type UserProfile } from '../../../common/services/profile-store.service';
 import { roleDashboardRoute } from '../../../common/utils/role-dashboard-route';
 import { AccountService } from '../services/account.service';
 
@@ -22,7 +22,7 @@ import { AccountService } from '../services/account.service';
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
-  styleUrls: ['../styles/auth-page.css'],
+  styleUrl: './login.component.css',
 })
 export class LoginComponent implements OnInit {
   private readonly toast = inject(ToastService);
@@ -57,23 +57,11 @@ export class LoginComponent implements OnInit {
     this.profiles.load()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: profile => {
-          void this.router.navigateByUrl(roleDashboardRoute(profile.role), { replaceUrl: true })
-            .then(navigated => {
-              if (!navigated) {
-                this.isRedirecting.set(false);
-                this.toast.error('UI_DASHBOARD_FAILED');
-              }
-            })
-            .catch((error: unknown) => {
-              this.isRedirecting.set(false);
-              this.toast.error('UI_DASHBOARD_FAILED');
-            });
-        },
-        error: (error: unknown) => {
+        next: profile => void this.openDashboard(profile),
+        error: () => {
           this.isRedirecting.set(false);
           if (this.authSession.getAccessToken()) {
-            this.toast.warning('UI_SESSION_CHECK_FAILED');
+            this.toast.fromTemplate('warning', 'UI_SESSION_CHECK_FAILED');
           }
         },
       });
@@ -118,13 +106,12 @@ export class LoginComponent implements OnInit {
             typeof refreshToken !== 'string' ||
             !refreshToken.trim()
           ) {
-            this.toast.error('UI_SESSION_START_FAILED');
+            this.toast.fromTemplate('error', 'UI_SESSION_START_FAILED');
             return EMPTY;
           }
 
           this.authSession.setTokens(accessToken, refreshToken);
-          return this.profiles.reload().pipe(
-            map(profile => ({ profile, response })),
+          return this.profiles.load().pipe(
             catchError((error: unknown) => {
               this.authSession.clearTokens();
               return throwError(() => error);
@@ -137,32 +124,34 @@ export class LoginComponent implements OnInit {
         }),
       )
       .subscribe({
-        next: ({ profile, response }) => {
-          void this.router.navigateByUrl(roleDashboardRoute(profile.role), { replaceUrl: true })
-            .then(navigated => {
-              if (navigated) {
-                this.toast.success('UI_SIGNED_IN');
-              } else {
-                this.toast.error('UI_DASHBOARD_FAILED');
-              }
-            })
-            .catch((error: unknown) => {
-              this.toast.error('UI_DASHBOARD_FAILED');
-            });
-        },
+        next: profile => void this.openDashboard(profile, true),
         error: (error: unknown) => {
           if (error instanceof TimeoutError || (error instanceof HttpErrorResponse && error.status === 0)) {
-            this.toast.error('UI_SIGN_IN_UNAVAILABLE');
+            this.toast.fromTemplate('error', 'UI_SIGN_IN_UNAVAILABLE');
             return;
           }
 
           const code = error instanceof HttpErrorResponse && error.status === 400
             ? error.error?.notificationCode : undefined;
           const allowed = ['UI_LOGIN_REQUIRED', 'UI_LOGIN_INVALID', 'UI_ACCOUNT_INACTIVE', 'UI_ACCOUNT_CHANGED'];
-          this.toast.error(allowed.includes(code) ? code : 'UI_SIGN_IN_FAILED');
+          this.toast.fromTemplate('error', allowed.includes(code) ? code : 'UI_SIGN_IN_FAILED');
         },
       });
   }
+
+  private async openDashboard(profile: UserProfile, signedIn = false): Promise<void> {
+    this.isRedirecting.set(true);
+    try {
+      const navigated = await this.router.navigateByUrl(roleDashboardRoute(profile.role), { replaceUrl: true });
+      if (navigated) {
+        if (signedIn) this.toast.fromTemplate('success', 'UI_SIGNED_IN');
+        return;
+      }
+    } catch {
+      // Navigation can reject if a route fails to load.
+    } finally {
+      this.isRedirecting.set(false);
+    }
+    this.toast.fromTemplate('error', 'UI_DASHBOARD_FAILED');
+  }
 }
-
-

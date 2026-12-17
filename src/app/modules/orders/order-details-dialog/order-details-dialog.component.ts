@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Input, ViewChild, input, output, type AfterViewInit, type OnChanges } from '@angular/core';
 import { ImageThumbnailComponent } from '../../../common/components/image-thumbnail/image-thumbnail.component';
 
 export interface OrderDetails {
@@ -17,28 +17,29 @@ export interface OrderDetails {
   templateUrl: './order-details-dialog.component.html',
   styleUrl: './order-details-dialog.component.css',
 })
-export class OrderDetailsDialogComponent {
-  readonly detailId = input.required<number | null>();
+export class OrderDetailsDialogComponent implements OnChanges, AfterViewInit {
+  @Input({ required: true }) detailId: number | null = null;
   readonly details = input.required<OrderDetails | null>();
   readonly detailLoading = input.required<boolean>();
   readonly detailError = input.required<string>();
   readonly dismiss = output<void>();
 
-  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('orderDialog');
+  @ViewChild('orderDialog') private dialog?: ElementRef<HTMLDialogElement>;
   private openedOrderId: number | null = null;
 
-  constructor() {
-    effect(() => {
-      const dialog = this.dialog()?.nativeElement;
-      if (!dialog) return;
-      const id = this.detailId();
-      if (id !== null) {
-        this.openedOrderId = id;
-        if (!dialog.open) dialog.showModal();
-      } else if (dialog.open) {
-        dialog.close();
-      }
-    });
+  ngOnChanges(): void { this.updateDialog(); }
+  ngAfterViewInit(): void { this.updateDialog(); }
+
+  private updateDialog(): void {
+    const dialog = this.dialog?.nativeElement;
+    if (!dialog) return;
+
+    if (this.detailId === null) {
+      if (dialog.open) dialog.close();
+    } else {
+      this.openedOrderId = this.detailId;
+      if (!dialog.open) dialog.showModal();
+    }
   }
 
   restoreOrderFocus(dialog: HTMLDialogElement): void {

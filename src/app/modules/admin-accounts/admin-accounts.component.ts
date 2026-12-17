@@ -6,7 +6,7 @@ import { OrdersService } from '../orders/services/orders.service';
 import { HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, finalize, map, of, Subject, switchMap, timer } from 'rxjs';
+import { finalize, type Subscription } from 'rxjs';
 import { HttpClientService } from '../../common/services/http-client.service';
 import { getApiMessage } from '../../common/utils/api-message';
 
@@ -42,19 +42,19 @@ export class AdminAccountsComponent {
   }
   private readonly toast = inject(ToastService);
   private readonly api = inject(HttpClientService);
-  private readonly requests = new Subject<{ page: number; delay: number }>();
+  private listRequest?: Subscription;
+  private searchTimer?: ReturnType<typeof setTimeout>;
   readonly term = signal('');
   readonly status = signal('');
   readonly statusTarget = signal<Account | null>(null);
   readonly savingStatus = signal(false);
-  readonly statusError = signal('');
   private readonly lifetime = inject(DestroyRef);
   readonly results = signal<AccountPage | null>(null);
   readonly loading = signal(true);
   readonly error = signal('');
 
   private readonly orders = inject(OrdersService);
-  private readonly historyRequests = new Subject<{ id: number; page: number } | null>();
+  private historyRequest?: Subscription;
   readonly customer = signal<Account | null>(null);
   readonly history = signal<{
     items: { id: number; userId: number; orderDate: string; status: string; totalAmount: number }[];
@@ -67,40 +67,7 @@ export class AdminAccountsComponent {
 
   constructor() {
     adaptivePageSize({ row: 54, mobileRow: 230 }, size => { this.accountPageSize = size; this.changeDetector.markForCheck(); this.load(1); });
-    this.historyRequests.pipe(
-      switchMap(request => request ? this.orders.getAdminOrders(request.page, 10, null, null, request.id).pipe(
-        map(result => {
-          if (typeof result.deliveredOrderTotal !== 'number' ||
-              !result.items.every((order: { userId: number }) => order.userId === request.id)) {
-            throw new Error('The server did not return customer-scoped history.');
-          }
-          return { result, error: '' };
-        }),
-        catchError(error => of({ result: null, error: getApiMessage(error, 'Unable to load customer history.') })),
-      ) : of({ result: null, error: '' })),
-      takeUntilDestroyed(inject(DestroyRef)),
-    ).subscribe(({ result, error }) => {
-      this.history.set(result);
-      this.historyError.set(error);
-      this.historyLoading.set(false);
-    });
-    this.requests.pipe(
-      switchMap(({ page, delay }) => {
-        let params = new HttpParams().set('searchTerm', this.term().trim()).set('pageNumber', page).set('pageSize', this.accountPageSize);
-        if (this.status()) params = params.set('isActive', this.status());
-        return timer(delay).pipe(
-          switchMap(() => this.api.get('account/admin/accounts', params)),
-          map((result: AccountPage) => ({ result, error: '' })),
-          catchError(error => of({ result: null, error: getApiMessage(error, 'Unable to load accounts.') })),
-        );
-      }),
-      takeUntilDestroyed(inject(DestroyRef)),
-    ).subscribe(({ result, error }) => {
-      this.results.set(result);
-      this.error.set(error);
-      this.loading.set(false);
-    });
-
+    this.lifetime.onDestroy(() => clearTimeout(this.searchTimer));
   }
 
   openHistory(account: Account, dialog: HTMLDialogElement): void {
@@ -112,24 +79,42 @@ export class AdminAccountsComponent {
 
   closeHistory(): void {
     this.customer.set(null);
-    this.historyRequests.next(null);
+    this.historyRequest?.unsubscribe();
+    this.history.set(null);
   }
 
   loadHistory(page: number): void {
     const customer = this.customer();
     if (!customer) return;
+    this.historyRequest?.unsubscribe();
     this.historyLoading.set(true);
     this.historyError.set('');
-    this.historyRequests.next({ id: customer.id, page });
+    this.historyRequest = this.orders.getAdminOrders(page, 10, null, null, customer.id).pipe(
+      takeUntilDestroyed(this.lifetime),
+      finalize(() => this.historyLoading.set(false)),
+    ).subscribe({
+      next: result => {
+        if (!Array.isArray(result.items) || typeof result.deliveredOrderTotal !== 'number' ||
+            !result.items.every((order: { userId: number }) => order.userId === customer.id)) {
+          this.history.set(null);
+          this.historyError.set('Unable to load customer history.');
+          return;
+        }
+        this.history.set(result);
+      },
+      error: error => {
+        this.history.set(null);
+        this.historyError.set(getApiMessage(error, 'Unable to load customer history.'));
+      },
+    });
   }
 
   filterStatus(status: string): void {
     this.status.set(status);
-
+    this.load(1);
   }
 
   openStatus(account: Account, dialog: HTMLDialogElement): void {
-    this.statusError.set('');
     this.statusTarget.set(account);
     dialog.showModal();
   }
@@ -142,17 +127,16 @@ export class AdminAccountsComponent {
     const account = this.statusTarget();
     if (!account || this.savingStatus()) return;
     this.savingStatus.set(true);
-    this.statusError.set('');
     this.api.post('account/admin/accounts/status', { customerId: account.id, isActive: !account.isActive }).pipe(
       takeUntilDestroyed(this.lifetime),
       finalize(() => this.savingStatus.set(false)),
     ).subscribe({
       next: () => {
-        this.toast.success(account.isActive ? 'UI_CUSTOMER_DEACTIVATED' : 'UI_CUSTOMER_REACTIVATED');
+        this.toast.fromTemplate('success', account.isActive ? 'UI_CUSTOMER_DEACTIVATED' : 'UI_CUSTOMER_REACTIVATED');
         dialog.close();
         this.load(1);
       },
-      error: error => this.toast.error('UI_CUSTOMER_STATUS_FAILED'),
+      error: () => this.toast.fromTemplate('error', 'UI_CUSTOMER_STATUS_FAILED'),
     });
   }
 
@@ -163,8 +147,30 @@ export class AdminAccountsComponent {
 
   load(page: number, delay = 0): void {
     if (!this.accountPageSize) return;
+    clearTimeout(this.searchTimer);
+    this.listRequest?.unsubscribe();
     this.error.set('');
     this.loading.set(true);
-    this.requests.next({ page, delay });
+    if (delay) this.searchTimer = setTimeout(() => this.fetchAccounts(page), delay);
+    else this.fetchAccounts(page);
+  }
+
+  private fetchAccounts(page: number): void {
+    let params = new HttpParams()
+      .set('searchTerm', this.term().trim())
+      .set('pageNumber', page)
+      .set('pageSize', this.accountPageSize);
+    if (this.status()) params = params.set('isActive', this.status());
+
+    this.listRequest = this.api.get<AccountPage>('account/admin/accounts', params).pipe(
+      takeUntilDestroyed(this.lifetime),
+      finalize(() => this.loading.set(false)),
+    ).subscribe({
+      next: result => this.results.set(result),
+      error: error => {
+        this.results.set(null);
+        this.error.set(getApiMessage(error, 'Unable to load accounts.'));
+      },
+    });
   }
 }

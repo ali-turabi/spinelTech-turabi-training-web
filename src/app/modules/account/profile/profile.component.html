@@ -36,7 +36,7 @@
               <span aria-hidden="true">✎</span> {{ profileImageUrl() ? 'Change photo' : 'Add photo' }}
             </button>
             @if (profileImageUrl()) {
-              <button type="button" class="btn btn-outline-danger" (click)="photoOptions.close(); photoEditor.action('delete')">
+              <button type="button" class="btn btn-outline-danger" (click)="photoOptions.close(); photoEditor.removeImage()">
                 <span aria-hidden="true">×</span> Remove photo
               </button>
             }

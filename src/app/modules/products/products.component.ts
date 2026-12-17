@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, type
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { finalize, forkJoin, of, timer, type Subscription } from 'rxjs';
+import { finalize, firstValueFrom, forkJoin, from, of, timer, type Subscription } from 'rxjs';
 
 import { getApiMessage } from '../../common/utils/api-message';
 import { ProductsService, type ProductFilters } from './services/products.service';
@@ -84,7 +84,7 @@ export class ProductsComponent implements OnInit {
 
   readonly categoryOptions = signal<CategoryOption[]>([]);
   readonly categoryError = signal(false);
-  categories: CategoryOption[] = [];
+  private categoryRequest?: Promise<CategoryOption[]>;
   editorId: number | null = null;
   editing: ProductEdit | null = null;
   loadingEditor = false;
@@ -107,16 +107,7 @@ export class ProductsComponent implements OnInit {
       }
     });
 
-    this.service.getCategories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: response => {
-        if (Array.isArray(response?.items)) {
-          this.categoryOptions.set(this.readCategories(response.items));
-        } else {
-          this.categoryError.set(true);
-        }
-      },
-      error: () => this.categoryError.set(true),
-    });
+    void this.loadCategoryOptions().catch(() => { /* The filters display the error. */ });
   }
 
   clearDetailLink(): void {
@@ -246,7 +237,7 @@ export class ProductsComponent implements OnInit {
 
     this.editorRequest = forkJoin({
       product: id === null ? of(null) : this.service.getById(id),
-      categoryResponse: this.service.getCategories(),
+      categories: from(this.loadCategoryOptions()),
     })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -256,29 +247,18 @@ export class ProductsComponent implements OnInit {
         }),
       )
       .subscribe({
-        next: ({ product, categoryResponse }) => {
+        next: ({ product, categories }) => {
           if (id !== null && (product?.id !== id || typeof product.name !== 'string')) {
             this.editError = 'The product details could not be read.';
             return;
           }
 
-          const items: unknown = categoryResponse?.items;
-
-          if (!Array.isArray(items)) {
-            this.editError = 'The categories could not be read.';
-            return;
-          }
-
-          this.categories = this.readCategories(items);
-          this.categoryOptions.set(this.categories);
-          this.categoryError.set(false);
-
-          if (this.categories.length === 0) {
+          if (categories.length === 0) {
             this.editError = 'No categories are available. Add a category before saving a product.';
             return;
           }
 
-          const currentCategory = this.categories.find(
+          const currentCategory = categories.find(
             category => category.id === product?.categoryId,
           );
 
@@ -327,7 +307,7 @@ export class ProductsComponent implements OnInit {
     const name = product.name.trim();
     const description = product.description.trim();
 
-    if (categoryId === null || !this.categories.some(category => category.id === categoryId)) {
+    if (categoryId === null || !this.categoryOptions().some(category => category.id === categoryId)) {
       this.editError = 'Choose a category.';
       return;
     }
@@ -365,11 +345,11 @@ export class ProductsComponent implements OnInit {
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('UI_PRODUCT_SAVE_FAILED');
+            this.toast.fromTemplate('error', 'UI_PRODUCT_SAVE_FAILED');
             return;
           }
 
-          this.toast.success(id === 0 ? 'UI_PRODUCT_CREATED' : 'UI_PRODUCT_UPDATED');
+          this.toast.fromTemplate('success', id === 0 ? 'UI_PRODUCT_CREATED' : 'UI_PRODUCT_UPDATED');
           if (id === 0 && Number.isInteger(response.entityId)) {
             product.id = response.entityId;
             this.editorId = response.entityId;
@@ -379,8 +359,8 @@ export class ProductsComponent implements OnInit {
           }
           this.loadProducts(this.pageNumber);
         },
-        error: (error: unknown) => {
-          this.toast.error('UI_PRODUCT_SAVE_FAILED');
+        error: () => {
+          this.toast.fromTemplate('error', 'UI_PRODUCT_SAVE_FAILED');
         },
       });
   }
@@ -411,21 +391,40 @@ export class ProductsComponent implements OnInit {
     ).subscribe({
       next: response => {
         if (response?.success !== true) {
-          this.toast.error('UI_PRODUCT_DELETE_FAILED');
+          this.toast.fromTemplate('error', 'UI_PRODUCT_DELETE_FAILED');
           return;
         }
         dialog.close();
-        this.toast.success('UI_PRODUCT_DELETED');
+        this.toast.fromTemplate('success', 'UI_PRODUCT_DELETED');
         this.loadProducts(this.pageNumber);
       },
-      error: (error: unknown) => {
-        this.toast.error('UI_PRODUCT_DELETE_FAILED');
+      error: () => {
+        this.toast.fromTemplate('error', 'UI_PRODUCT_DELETE_FAILED');
       },
     });
   }
 
   updateProductThumbnail(id: number, path: string | null): void {
     this.products = this.products.map(product => product.id === id ? { ...product, primaryImagePath: path } : product);
+  }
+
+  private loadCategoryOptions(): Promise<CategoryOption[]> {
+    if (this.categoryRequest) return this.categoryRequest;
+
+    this.categoryRequest = firstValueFrom(this.service.getCategories().pipe(takeUntilDestroyed(this.destroyRef)))
+      .then(response => {
+        if (!Array.isArray(response?.items)) throw new Error('The categories could not be read.');
+        const categories = this.readCategories(response.items);
+        this.categoryOptions.set(categories);
+        this.categoryError.set(false);
+        return categories;
+      })
+      .catch(error => {
+        this.categoryError.set(true);
+        throw error;
+      })
+      .finally(() => { this.categoryRequest = undefined; });
+    return this.categoryRequest;
   }
 
   private readCategories(items: unknown[]): CategoryOption[] {
@@ -441,7 +440,6 @@ export class ProductsComponent implements OnInit {
     this.editorRequest?.unsubscribe();
     this.editorRequest = undefined;
     this.loadingEditor = false;
-    this.categories = [];
     this.editing = null;
     this.editError = '';
   }

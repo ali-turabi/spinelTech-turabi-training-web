@@ -1,0 +1,14 @@
+.stack {
+  position: fixed;
+  inset: .85rem .85rem auto auto;
+  z-index: 3000;
+  width: min(23rem, calc(100vw - 1.7rem));
+  max-height: calc(100dvh - 1.7rem);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  pointer-events: none;
+}
+.stack:popover-open { display: grid; gap: .6rem; }

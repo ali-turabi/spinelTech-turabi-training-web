@@ -132,7 +132,6 @@
   <h2 id="status-title">{{ statusTarget()?.isActive ? 'Deactivate customer?' : 'Reactivate customer?' }}</h2>
   <p><bdi>{{ statusTarget()?.fullName }}</bdi> · #{{ statusTarget()?.id }}</p>
   <p>{{ statusTarget()?.isActive ? 'This customer will be signed out and unable to sign in.' : 'This customer will be able to sign in again.' }}</p>
-  @if (statusError()) { <p class="alert alert-danger" role="alert">{{ statusError() }}</p> }
   <div class="d-flex flex-wrap justify-content-end gap-2">
     <button type="button" autofocus class="btn btn-outline-secondary" [disabled]="savingStatus()" (click)="statusDialog.close()">Cancel</button>
     <button type="button" class="btn" [class.btn-danger]="statusTarget()?.isActive" [class.btn-primary]="!statusTarget()?.isActive"

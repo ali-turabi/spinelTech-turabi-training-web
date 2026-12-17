@@ -12,7 +12,7 @@
         <form
           [formGroup]="registerForm"
           (ngSubmit)="onSubmit()"
-          [attr.aria-busy]="isSubmitting"
+          [attr.aria-busy]="isSubmitting()"
           novalidate
         >
           <div class="auth-fields">
@@ -85,8 +85,8 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary auth-primary-action auth-submit" [disabled]="isSubmitting">
-            @if (isSubmitting) {
+          <button type="submit" class="btn btn-primary auth-primary-action auth-submit" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
               <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
               Creating account…
             } @else {

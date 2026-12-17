@@ -1,0 +1,2 @@
+:host { display: inline-block; inline-size: var(--thumbnail-size, 2.65rem); aspect-ratio: 1; flex: none; }
+img { scale: var(--thumbnail-zoom, 1); display: block; width: 100%; height: 100%; object-fit: var(--thumbnail-fit, cover); border-radius: 0.55rem; background: #edf2f8; }

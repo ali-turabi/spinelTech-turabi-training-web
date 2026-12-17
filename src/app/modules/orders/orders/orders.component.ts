@@ -6,7 +6,7 @@ import { ChangeDetectorRef, Component, DestroyRef, type ElementRef, inject, type
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { catchError, finalize, fromEvent, of, switchMap, timeout, TimeoutError, type Subscription } from 'rxjs';
+import { catchError, distinctUntilChanged, finalize, fromEvent, map, of, switchMap, timeout, TimeoutError, type Subscription } from 'rxjs';
 
 import { getApiMessage } from '../../../common/utils/api-message';
 import { LiveOrdersService } from '../services/live-orders.service';
@@ -112,10 +112,10 @@ export class OrdersComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.destroyRef.onDestroy(() => { this.pendingLivePage = undefined; });
     this.route.queryParamMap.pipe(
-      switchMap(params => {
-        const id = Number(params.get('detail'));
+      map(params => Number(params.get('detail'))),
+      distinctUntilChanged(),
+      switchMap(id => {
         this.detailId = Number.isSafeInteger(id) && id > 0 ? id : null;
         this.detail = null;
         this.detailError = '';
@@ -285,7 +285,7 @@ export class OrdersComponent implements OnInit {
   private reportListError(message: string, background: boolean): void {
     this.isLoading.set(false);
     if (!background || this.orders().length === 0) this.listError.set(message);
-    this.toast.error('UI_ORDERS_FAILED');
+    this.toast.fromTemplate('error', 'UI_ORDERS_FAILED');
   }
 
   private flushLiveRefresh(): void {
@@ -414,7 +414,7 @@ export class OrdersComponent implements OnInit {
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('UI_STATUS_FAILED');
+            this.toast.fromTemplate('error', 'UI_STATUS_FAILED');
             return;
           }
 
@@ -422,15 +422,15 @@ export class OrdersComponent implements OnInit {
           this.closeEditor();
           const toast = response.toast;
           if (toast?.code === 'UI_STATUS_UPDATED' && toast.title?.trim() && toast.message?.trim()) {
-            this.toast.resolvedSuccess(toast.title, toast.message);
+            this.toast.success(toast.message, toast.title);
           } else {
             // Older API versions do not include the resolved toast.
-            this.toast.success('UI_STATUS_UPDATED', { OrderStatus: nextStatus.label });
+            this.toast.fromTemplate('success', 'UI_STATUS_UPDATED', { OrderStatus: nextStatus.label });
           }
           this.loadOrders();
         },
-        error: (error: unknown) => {
-          this.toast.error('UI_STATUS_FAILED');
+        error: () => {
+          this.toast.fromTemplate('error', 'UI_STATUS_FAILED');
         },
       });
   }

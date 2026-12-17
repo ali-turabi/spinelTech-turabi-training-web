@@ -3,7 +3,7 @@
   @let order = details();
   <header class="order-dialog-header">
     <span class="order-dialog-icon"><ng-container [ngTemplateOutlet]="packageIcon" /></span>
-    <h2 id="order-details-title">Order Details @if (detailId(); as id) { <span>#{{ id }}</span> }</h2>
+    <h2 id="order-details-title">Order Details @if (detailId; as id) { <span>#{{ id }}</span> }</h2>
     <button class="history-button order-close-icon" type="button" aria-label="Close order details" autofocus (click)="dismiss.emit()">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
     </button>

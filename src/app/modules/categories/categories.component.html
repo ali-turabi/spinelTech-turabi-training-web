@@ -171,7 +171,7 @@
         ></textarea></span>
       </label>
       @if (categoryDialog.open) {
-        <app-image-manager class="d-block mt-3" kind="category" [autoUpload]="true" [ownerId]="editingId"
+        <app-image-manager class="d-block mt-3" kind="category" [ownerId]="editingId"
           [initialPath]="editingImagePath" (changed)="updateCategoryThumbnail($event, categoryDialog)" />
       }
     </fieldset>

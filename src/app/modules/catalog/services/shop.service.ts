@@ -1,7 +1,7 @@
 import { HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { HttpClientService } from '../../../common/services/http-client.service';
-import type { ProductImage } from '../../../common/services/image-api.service';
+import type { ProductImage } from '../../../common/utils/image-url';
 import type { OrderDetails } from '../../orders/order-details-dialog/order-details-dialog.component';
 
 export interface CartItem {

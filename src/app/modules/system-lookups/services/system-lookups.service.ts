@@ -20,8 +20,6 @@ export class SystemLookupsService {
       .set('pageSize', filters.pageSize);
 
     const search = filters.search.trim();
-
-
     if (filters.type) params = params.set('type', filters.type);
     if (search) {
       params = params.set('search', search);
@@ -34,6 +32,6 @@ export class SystemLookupsService {
     return this.api.get('system-lookups', params);
   }
   update(id: number, lookup: object) {
-  return this.api.post(`system-lookups/add/${id}`, lookup);
-}
+    return this.api.post(`system-lookups/add/${id}`, lookup);
+  }
 }

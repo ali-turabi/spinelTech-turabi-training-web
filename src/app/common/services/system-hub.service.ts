@@ -1,27 +1,31 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, type OnDestroy } from '@angular/core';
 import type { HubConnection } from '@microsoft/signalr';
-import { Subject, filter, firstValueFrom, map } from 'rxjs';
+import { Subject, firstValueFrom } from 'rxjs';
 import type { Notification, NotificationReadState } from '../../modules/notifications/services/notification-state.service';
-import { AuthSessionService } from './auth-session.service';
+import { AuthSessionService, readSessionClaims } from './auth-session.service';
 import { HttpClientService } from './http-client.service';
 import { SessionRefreshService } from './session-refresh.service';
 
-interface HubEvents {
-  OrderCreated: { id: number; statusId: number; isRead: boolean };
-  OrderUpdated: { id: number; statusId: number; status: string; isRead: boolean };
-  NotificationCreated: Notification;
-  NotificationRead: NotificationReadState;
+interface CreatedOrder {
+  id: number;
+  statusId: number;
+  isRead: boolean;
 }
 
-type HubEvent = { [Name in keyof HubEvents]: { name: Name; payload: HubEvents[Name] } }[keyof HubEvents];
+interface UpdatedOrder extends CreatedOrder {
+  status: string;
+}
 
 @Injectable({ providedIn: 'root' })
-export class SystemHubService {
+export class SystemHubService implements OnDestroy {
   private readonly session = inject(AuthSessionService);
   private readonly api = inject(HttpClientService);
   private readonly refresh = inject(SessionRefreshService);
   private readonly status = signal<'connecting' | 'connected' | 'offline'>('offline');
-  private readonly events = new Subject<HubEvent>();
+  private readonly createdOrders = new Subject<CreatedOrder>();
+  private readonly updatedOrders = new Subject<UpdatedOrder>();
+  private readonly createdNotifications = new Subject<Notification>();
+  private readonly readNotifications = new Subject<NotificationReadState>();
   private readonly reconnects = new Subject<void>();
   private connection?: HubConnection;
   private transition = Promise.resolve();
@@ -31,23 +35,25 @@ export class SystemHubService {
   readonly connectionState = this.status.asReadonly();
   readonly reconnected = this.reconnects.asObservable();
 
+  readonly orderCreated = this.createdOrders.asObservable();
+  readonly orderUpdated = this.updatedOrders.asObservable();
+  readonly notificationCreated = this.createdNotifications.asObservable();
+  readonly notificationRead = this.readNotifications.asObservable();
+  private readonly authChanges = this.session.sessionChanges.subscribe(() => this.syncConnection());
+
   constructor() {
-    const authChanges = this.session.sessionChanges.subscribe(() => this.syncConnection());
-    inject(DestroyRef).onDestroy(() => {
-      authChanges.unsubscribe();
-      this.destroyed = true;
-      this.syncConnection();
-      this.events.complete();
-      this.reconnects.complete();
-    });
     this.syncConnection();
   }
 
-  on<Name extends keyof HubEvents>(name: Name) {
-    return this.events.pipe(
-      filter(event => event.name === name),
-      map(event => event.payload as HubEvents[Name]),
-    );
+  ngOnDestroy(): void {
+    this.authChanges.unsubscribe();
+    this.destroyed = true;
+    this.syncConnection();
+    this.createdOrders.complete();
+    this.updatedOrders.complete();
+    this.createdNotifications.complete();
+    this.readNotifications.complete();
+    this.reconnects.complete();
   }
 
   private syncConnection(): void {
@@ -74,7 +80,8 @@ export class SystemHubService {
       .withUrl(new URL('/hubs/system', this.api.baseUrl).href, {
         accessTokenFactory: async () => {
           const token = this.session.getAccessToken();
-          if (isCurrent() && token && this.isExpired(token)) {
+          const expires = token ? readSessionClaims(token)?.exp : undefined;
+          if (isCurrent() && token && typeof expires === 'number' && expires * 1000 <= Date.now()) {
             await firstValueFrom(this.refresh.refresh(token));
           }
 
@@ -88,15 +95,18 @@ export class SystemHubService {
       .build();
     this.connection = hub;
 
-    const eventNames = [
-      'OrderCreated', 'OrderUpdated', 'NotificationCreated',
-      'NotificationRead',
-    ] as const satisfies readonly (keyof HubEvents)[];
-    for (const name of eventNames) {
-      hub.on(name, (payload: HubEvents[typeof name]) => {
-        if (isCurrent()) this.events.next({ name, payload } as HubEvent);
-      });
-    }
+    hub.on('OrderCreated', (order: CreatedOrder) => {
+      if (isCurrent()) this.createdOrders.next(order);
+    });
+    hub.on('OrderUpdated', (order: UpdatedOrder) => {
+      if (isCurrent()) this.updatedOrders.next(order);
+    });
+    hub.on('NotificationCreated', (notification: Notification) => {
+      if (isCurrent()) this.createdNotifications.next(notification);
+    });
+    hub.on('NotificationRead', (state: NotificationReadState) => {
+      if (isCurrent()) this.readNotifications.next(state);
+    });
     hub.on('AccountDeactivated', () => {
       if (isCurrent()) this.session.endSession();
     });
@@ -125,15 +135,5 @@ export class SystemHubService {
     hub.onclose(retryStart);
 
     start();
-  }
-
-  private isExpired(token: string): boolean {
-    try {
-      const encoded = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const { exp } = JSON.parse(atob(encoded));
-      return typeof exp === 'number' && exp * 1000 <= Date.now();
-    } catch {
-      return false;
-    }
   }
 }

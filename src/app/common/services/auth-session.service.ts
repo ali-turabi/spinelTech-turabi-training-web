@@ -83,3 +83,20 @@ export class AuthSessionService {
     return null;
   }
 }
+
+interface SessionClaims {
+  exp?: number;
+  role?: string;
+  'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'?: string;
+}
+
+// These claims are client-side hints. The API validates the access token.
+export function readSessionClaims(token: string): SessionClaims | null {
+  const payload = token.split('.')[1];
+  if (!payload) return null;
+  try {
+    return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+  } catch {
+    return null;
+  }
+}

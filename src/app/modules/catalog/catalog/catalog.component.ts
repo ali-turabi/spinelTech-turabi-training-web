@@ -1,4 +1,3 @@
-import { skip, timeout as catalogTimeout } from 'rxjs';
 import { adaptivePageSize } from '../../../common/utils/adaptive-page-size';
 import { ToastService } from '../../../common/components/toast/toast.service';
 import { ActivatedRoute } from '@angular/router';
@@ -9,9 +8,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 
 import { ShopService } from '../services/shop.service';
-import type { ProductImage } from '../../../common/services/image-api.service';
+import type { ProductImage } from '../../../common/utils/image-url';
 import { getApiMessage } from '../../../common/utils/api-message';
-import { finalize, timer, type Subscription } from 'rxjs';
+import { distinctUntilChanged, finalize, map, skip, timeout, timer, type Subscription } from 'rxjs';
 import { ImageThumbnailComponent } from '../../../common/components/image-thumbnail/image-thumbnail.component';
 import { HttpClientService } from '../../../common/services/http-client.service';
 
@@ -39,7 +38,7 @@ interface CatalogPage {
   selector: 'app-catalog',
   imports: [NgTemplateOutlet, DecimalPipe, ImageThumbnailComponent, FormsModule],
   templateUrl: './catalog.component.html',
-  styleUrls: ['./catalog.component.css', '../styles/catalog-cards.css', '../styles/catalog-results.css', '../styles/catalog-filters.css', '../styles/catalog-categories.css'],
+  styleUrl: './catalog.component.css',
 })
 export class CatalogComponent implements OnInit {
   private readonly changeDetector = inject(ChangeDetectorRef);
@@ -125,14 +124,14 @@ export class CatalogComponent implements OnInit {
   }
 
   private cartFailure(message: string): void {
-    if (/stock/i.test(message)) this.toast.warning('UI_INSUFFICIENT_STOCK');
-    else this.toast.error('UI_CART_ADD_FAILED');
+    if (/stock/i.test(message)) this.toast.fromTemplate('warning', 'UI_INSUFFICIENT_STOCK');
+    else this.toast.fromTemplate('error', 'UI_CART_ADD_FAILED');
   }
 
   add(product: CatalogProduct, source: HTMLElement): void {
     if (this.addingId() !== null) return;
     if (product.stockQuantity <= 0) {
-      this.toast.warning('UI_OUT_OF_STOCK');
+      this.toast.fromTemplate('warning', 'UI_OUT_OF_STOCK');
       return;
     }
     this.addFeedback?.unsubscribe();
@@ -142,7 +141,7 @@ export class CatalogComponent implements OnInit {
       .subscribe({
         next: result => {
           if (result.success) {
-            this.toast.success('UI_CART_ADDED', { ProductName: product.name });
+            this.toast.fromTemplate('success', 'UI_CART_ADDED', { ProductName: product.name });
             this.addedId.set(product.id);
             this.addFeedback = timer(1500).pipe(takeUntilDestroyed(this.lifetime))
               .subscribe(() => this.addedId.set(null));
@@ -257,8 +256,13 @@ export class CatalogComponent implements OnInit {
   }
   ngOnInit(): void {
     this.search = this.route.snapshot.queryParamMap.get('search') ?? '';
-    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed(this.lifetime)).subscribe(params => {
-      this.search = params.get('search') ?? '';
+    this.route.queryParamMap.pipe(
+      map(params => params.get('search') ?? ''),
+      distinctUntilChanged(),
+      skip(1),
+      takeUntilDestroyed(this.lifetime),
+    ).subscribe(search => {
+      this.search = search;
       this.changeDetector.markForCheck();
       this.load(1);
     });
@@ -322,8 +326,8 @@ export class CatalogComponent implements OnInit {
     if (this.minPrice > 0) params = params.set('minPrice', this.minPrice);
     if (this.maxPrice !== null) params = params.set('maxPrice', this.maxPrice);
     if (this.inStockOnly) params = params.set('inStockOnly', true);
-    this.listRequest = this.api.get('catalog', params)
-      .pipe(catalogTimeout(12000), takeUntilDestroyed(this.lifetime), finalize(() => this.loading.set(false)))
+    this.listRequest = this.api.get<CatalogPage>('catalog', params)
+      .pipe(timeout(12000), takeUntilDestroyed(this.lifetime), finalize(() => this.loading.set(false)))
       .subscribe({
         next: (result: CatalogPage) => {
           if (

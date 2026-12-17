@@ -1,37 +1,26 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal, effect } from '@angular/core';
-import { ImageApiService } from '../../services/image-api.service';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
+import { HttpClientService } from '../../services/http-client.service';
+import { imageUrl, type ImageKind } from '../../utils/image-url';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-image-thumbnail',
   standalone: true,
-  template: `
-    <img [src]="source()" [alt]="alt()" loading="lazy" decoding="async"
-      [class.image-loaded]="loadedSource() === source()" (load)="onLoad($event)"
-      (error)="source.set(api.publicUrl(null, kind()))">
-  `,
-  styles: `
-    :host { display: inline-block; inline-size: var(--thumbnail-size, 2.65rem); aspect-ratio: 1; flex: none; }
-    img { scale: var(--thumbnail-zoom, 1); display: block; width: 100%; height: 100%; object-fit: var(--thumbnail-fit, cover); border-radius: 0.55rem; background: #edf2f8; }
-  `,
+  imports: [ImageFallbackDirective],
+  templateUrl: './image-thumbnail.component.html',
+  styleUrl: './image-thumbnail.component.css',
 })
 export class ImageThumbnailComponent {
-  readonly api = inject(ImageApiService);
+  private readonly api = inject(HttpClientService);
   readonly path = input<string | null | undefined>();
-  readonly kind = input<'product' | 'category' | 'user' | 'banner'>('product');
+  readonly kind = input<ImageKind>('product');
   readonly alt = input('');
-  readonly source = signal('');
-  readonly loadedSource = signal<string | null>(null);
-
-  onLoad(event: Event): void {
-    if ((event.target as HTMLImageElement).getAttribute('src') === this.source()) {
-      this.loadedSource.set(this.source());
-    }
+  get source(): string {
+    return imageUrl(this.api.baseUrl, this.path(), this.kind());
   }
 
-  constructor() {
-    effect(() => this.source.set(this.api.publicUrl(this.path(), this.kind())));
+  get fallback(): string {
+    return imageUrl(this.api.baseUrl, null, this.kind());
   }
 }
-
-

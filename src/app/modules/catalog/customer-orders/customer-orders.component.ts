@@ -129,13 +129,13 @@ export class CustomerOrdersComponent implements OnInit {
       .subscribe({
         next: result => {
           if (result.success) {
-            this.toast.success('UI_ORDER_CANCELLED');
+            this.toast.fromTemplate('success', 'UI_ORDER_CANCELLED');
             this.confirmingCancel.set(false);
             if (this.details()?.id === order.id) this.details.set({ ...order, statusId: 4, status: this.statuses().find(option => option.id === 4)?.label ?? 'Cancelled' });
             this.load(this.page());
-          } else this.toast.error('UI_CANCEL_FAILED');
+          } else this.toast.fromTemplate('error', 'UI_CANCEL_FAILED');
         },
-        error: error => this.toast.error('UI_CANCEL_FAILED'),
+        error: () => this.toast.fromTemplate('error', 'UI_CANCEL_FAILED'),
       });
   }
 }

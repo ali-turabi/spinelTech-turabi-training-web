@@ -34,7 +34,7 @@ export class LiveOrdersService {
     }
     this.started = true;
 
-    this.hubs.on('OrderCreated').pipe(takeUntilDestroyed(this.destroyRef)).subscribe(order => {
+    this.hubs.orderCreated.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(order => {
       if (!Number.isInteger(order?.id) || !Number.isInteger(order.statusId)) return;
 
       if (!this.recentOrderIds.has(order.id)) {
@@ -50,7 +50,7 @@ export class LiveOrdersService {
       }
       this.changes.next({ kind: 'created', id: order.id, statusId: order.statusId });
     });
-    this.hubs.on('OrderUpdated').pipe(takeUntilDestroyed(this.destroyRef)).subscribe(order => {
+    this.hubs.orderUpdated.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(order => {
       if (order?.isRead === true) this.acknowledgeOrder(order.id);
       this.changes.next({ kind: 'updated', order });
     });

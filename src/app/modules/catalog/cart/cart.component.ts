@@ -1,9 +1,9 @@
 import { ToastService } from '../../../common/components/toast/toast.service';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, type OnDestroy, type OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { concatMap, finalize, from, map, timer, toArray, type Observable } from 'rxjs';
+import { finalize, firstValueFrom, timer, type Observable } from 'rxjs';
 import { ImageThumbnailComponent } from '../../../common/components/image-thumbnail/image-thumbnail.component';
 import { getApiMessage } from '../../../common/utils/api-message';
 import { ShopService, type Cart, type CartItem } from '../services/shop.service';
@@ -15,11 +15,12 @@ import { ShopService, type Cart, type CartItem } from '../services/shop.service'
   styleUrl: './cart.component.css',
   templateUrl: './cart.component.html',
 })
-export class CartComponent implements OnInit {
+export class CartComponent implements OnInit, OnDestroy {
   private readonly toast = inject(ToastService);
   private readonly shop = inject(ShopService);
   private readonly lifetime = inject(DestroyRef);
   private readonly router = inject(Router);
+  private destroyed = false;
   readonly cart = signal<Cart | null>(null);
   readonly leaving = signal<ReadonlySet<number>>(new Set());
   readonly itemCount = computed(() => (this.cart()?.items ?? []).reduce((count, item) => count + item.quantity, 0));
@@ -31,6 +32,7 @@ export class CartComponent implements OnInit {
   readonly error = signal('');
 
   ngOnInit(): void { this.load(); }
+  ngOnDestroy(): void { this.destroyed = true; }
 
   load(): void {
     this.loading.set(true);
@@ -44,7 +46,7 @@ export class CartComponent implements OnInit {
 
   update(item: CartItem, quantity: number): void {
     if (!Number.isInteger(quantity) || quantity < 1) {
-      this.toast.warning('UI_INVALID_QUANTITY');
+      this.toast.fromTemplate('warning', 'UI_INVALID_QUANTITY');
       return;
     }
     this.run(this.shop.update(item.id, item.productId, quantity), 'UI_QUANTITY_UPDATED', () => this.load());
@@ -54,30 +56,30 @@ export class CartComponent implements OnInit {
     this.run(this.shop.remove(id), 'UI_ITEM_REMOVED', () => this.refreshAfterRemoval([id]));
   }
 
-  clearCart(): void {
+  async clearCart(): Promise<void> {
     const ids = this.cart()?.items.map(item => item.id) ?? [];
     if (!ids.length || this.busy() || this.loading()) return;
 
-    // Reuse the existing item removal endpoint and reload even if only part of the cart was cleared.
+    // The API removes one item at a time.
     this.busy.set(true);
-    from(ids).pipe(
-      concatMap(id => this.shop.remove(id).pipe(map(result => {
-        if (!result.success) throw result;
-        return id;
-      }))),
-      toArray(),
-      takeUntilDestroyed(this.lifetime),
-      finalize(() => this.busy.set(false)),
-    ).subscribe({
-      next: removed => {
-        this.toast.success('UI_CART_CLEARED');
-        this.refreshAfterRemoval(removed);
-      },
-      error: error => {
-        this.toast.error('UI_CART_CLEAR_FAILED');
-        this.load();
-      },
-    });
+    try {
+      for (const id of ids) {
+        const result = await firstValueFrom(
+          this.shop.remove(id).pipe(takeUntilDestroyed(this.lifetime)),
+          { defaultValue: null },
+        );
+        if (!result || this.destroyed) return; // The page or session ended during the request.
+        if (!result.success) throw new Error('Cart removal failed.');
+      }
+      void this.toast.fromTemplate('success', 'UI_CART_CLEARED');
+      this.refreshAfterRemoval(ids);
+    } catch {
+      if (this.destroyed) return;
+      void this.toast.fromTemplate('error', 'UI_CART_CLEAR_FAILED');
+      this.load();
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   private refreshAfterRemoval(ids: number[]): void {
@@ -90,16 +92,19 @@ export class CartComponent implements OnInit {
   }
 
   checkout(): void {
-    if (!this.cart()?.items.length) { this.toast.warning('UI_CART_EMPTY'); return; }
+    if (!this.cart()?.items.length) {
+      this.toast.fromTemplate('warning', 'UI_CART_EMPTY');
+      return;
+    }
     this.run(this.shop.checkout(), 'UI_ORDER_PLACED', id => {
       void this.router.navigate(['/shop/orders'], { queryParams: { detail: id }, state: { confirmedCheckout: true } });
     });
   }
 
   private cartFailure(message: string): void {
-    if (/out of stock|currently unavailable/i.test(message)) this.toast.warning('UI_OUT_OF_STOCK');
-    else if (/stock/i.test(message)) this.toast.warning('UI_INSUFFICIENT_STOCK');
-    else this.toast.error('UI_CART_FAILED');
+    if (/out of stock|currently unavailable/i.test(message)) this.toast.fromTemplate('warning', 'UI_OUT_OF_STOCK');
+    else if (/stock/i.test(message)) this.toast.fromTemplate('warning', 'UI_INSUFFICIENT_STOCK');
+    else this.toast.fromTemplate('error', 'UI_CART_FAILED');
   }
 
   private run(request: Observable<{ success: boolean; entityId: number | null }>, code: string, success: (id?: number) => void): void {
@@ -110,7 +115,7 @@ export class CartComponent implements OnInit {
       .subscribe({
         next: result => {
           if (result.success) {
-            this.toast.success(code);
+            this.toast.fromTemplate('success', code);
             success(result.entityId ?? undefined);
           }
           else this.cartFailure(getApiMessage(result, ''));

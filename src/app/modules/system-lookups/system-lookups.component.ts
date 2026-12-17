@@ -1,4 +1,3 @@
-import { ToastTemplates } from '../../common/components/toast/toast-templates.service';
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
@@ -32,7 +31,6 @@ interface EditableLookup {
 })
 export class SystemLookupsComponent {
   private readonly changeDetector = inject(ChangeDetectorRef);
-  private readonly templates = inject(ToastTemplates);
   private readonly toast = inject(ToastService);
   private readonly service = inject(SystemLookupsService);
   private readonly destroyRef = inject(DestroyRef);
@@ -244,7 +242,7 @@ saveLookup(dialog: HTMLDialogElement): void {
     .subscribe({
       next: (response) => {
         if (response?.success !== true) {
-          this.toast.error('UI_LOOKUP_SAVE_FAILED');
+          this.toast.fromTemplate('error', 'UI_LOOKUP_SAVE_FAILED');
           return;
         }
 
@@ -254,14 +252,14 @@ saveLookup(dialog: HTMLDialogElement): void {
           this.updatedId = null;
           this.changeDetector.markForCheck();
         });
-        if (type === 'NOTIFICATION_TEMPLATE') this.templates.invalidate();
-        this.toast.success('UI_LOOKUP_SAVED');
+        if (type === 'NOTIFICATION_TEMPLATE') this.toast.refreshTemplates();
+        this.toast.fromTemplate('success', 'UI_LOOKUP_SAVED');
         dialog.close();
         this.loadLookups(1);
       },
-      error: (error: unknown) => {
+      error: () => {
         this.editError = 'Check the lookup fields and try again.';
-        this.toast.error('UI_LOOKUP_SAVE_FAILED');
+        this.toast.fromTemplate('error', 'UI_LOOKUP_SAVE_FAILED');
       },
     });
 }

@@ -1,0 +1,5 @@
+<div #stack class="stack" popover="manual" aria-label="Action notifications">
+  @for (toast of service.toasts(); track toast.id) {
+    <app-toast [toast]="toast" (dismissed)="service.dismiss($event)" />
+  }
+</div>

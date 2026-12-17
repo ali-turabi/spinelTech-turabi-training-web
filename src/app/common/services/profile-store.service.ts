@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { defer, finalize, map, of, shareReplay, takeUntil, tap, timeout, type Observable } from 'rxjs';
 import { AuthSessionService } from './auth-session.service';
 import { HttpClientService } from './http-client.service';
-import { ImageApiService } from './image-api.service';
+import { imageUrl } from '../utils/image-url';
 
 export interface UserProfile {
   readonly id: number;
@@ -22,7 +22,6 @@ interface ProfileResponse {
 export class ProfileStore {
   private readonly session = inject(AuthSessionService);
   private readonly api = inject(HttpClientService);
-  private readonly images = inject(ImageApiService);
   private readonly state = signal<{ version: number; profile: UserProfile } | null>(null);
   private readonly failedImageUrl = signal<string | null>(null);
   private pending?: { version: number; request: Observable<UserProfile> };
@@ -34,7 +33,7 @@ export class ProfileStore {
 
   readonly profileImageUrl = computed(() => {
     const path = this.profile()?.profileImagePath;
-    const url = path ? this.images.publicUrl(path, 'user') : null;
+    const url = path ? imageUrl(this.api.baseUrl, path, 'user') : null;
     return url === this.failedImageUrl() ? null : url;
   });
 
@@ -45,12 +44,8 @@ export class ProfileStore {
   load(): Observable<UserProfile> {
     return defer(() => {
       const profile = this.profile();
-      return profile ? of(profile) : this.reload();
-    });
-  }
+      if (profile) return of(profile);
 
-  reload(): Observable<UserProfile> {
-    return defer(() => {
       const version = this.session.sessionVersion;
       if (this.pending?.version === version) return this.pending.request;
 
@@ -58,7 +53,7 @@ export class ProfileStore {
         takeUntil(this.session.sessionChanges),
         tap(profile => this.update(profile, version)),
         finalize(() => {
-          if (this.pending?.version === version) this.pending = undefined;
+          if (this.pending?.request === request) this.pending = undefined;
         }),
         shareReplay({ bufferSize: 1, refCount: false }),
       );

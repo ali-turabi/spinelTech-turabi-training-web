@@ -11,8 +11,8 @@ export class HttpClientService {
     return this.http.get<T>(`${this.baseUrl}/${path}`, { params, headers });
   }
 
-  upload(path: string, form: FormData) {
-    return this.http.post<any>(`${this.baseUrl}/${path}`, form, { observe: 'events', reportProgress: true });
+  upload<T>(path: string, form: FormData) {
+    return this.http.post<T>(`${this.baseUrl}/${path}`, form, { observe: 'events', reportProgress: true });
   }
 
   post<T = any>(path: string, body: unknown, headers?: Record<string, string>): Observable<T> {

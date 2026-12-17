@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, comp
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Subject, auditTime, catchError, debounceTime, filter, of, switchMap, tap, timer } from 'rxjs';
+import { auditTime, debounceTime, filter, finalize, timer, type Subscription } from 'rxjs';
 import { notificationIcon, notificationLink, relativeNotificationTime } from '../notification-display';
 import { NotificationStateService, type Notification, type NotificationPage } from '../services/notification-state.service';
 
@@ -18,7 +18,7 @@ export class NotificationsComponent implements OnInit {
   private readonly changeDetector = inject(ChangeDetectorRef);
   readonly state = inject(NotificationStateService);
   private readonly lifecycle = inject(DestroyRef);
-  private readonly requested = new Subject<number>();
+  private listRequest?: Subscription;
   readonly page = signal<NotificationPage | null>(null);
   readonly loading = signal(true);
   readonly arrivedIds = signal<ReadonlySet<number>>(new Set());
@@ -60,16 +60,6 @@ export class NotificationsComponent implements OnInit {
         });
       });
     }
-    this.requested.pipe(
-      tap(() => { this.loading.set(true); this.error.set(''); }),
-      switchMap(page => this.state.list(page, this.filters.getRawValue(), this.pageSize).pipe(catchError(() => of(null)))),
-      takeUntilDestroyed(this.lifecycle),
-    ).subscribe(page => {
-      if (page) this.page.set(page);
-      else this.error.set('The notification list could not be loaded.');
-      this.loading.set(false);
-    });
-
     this.filters.valueChanges.pipe(debounceTime(300), takeUntilDestroyed(this.lifecycle))
       .subscribe(() => this.load(1));
     this.state.changed.pipe(
@@ -94,6 +84,15 @@ export class NotificationsComponent implements OnInit {
 
   load(page: number): void {
     if (!this.pageSize) return;
-    this.requested.next(page);
+    this.listRequest?.unsubscribe();
+    this.error.set('');
+    this.loading.set(true);
+    this.listRequest = this.state.list(page, this.filters.getRawValue(), this.pageSize).pipe(
+      takeUntilDestroyed(this.lifecycle),
+      finalize(() => this.loading.set(false)),
+    ).subscribe({
+      next: result => this.page.set(result),
+      error: () => this.error.set('The notification list could not be loaded.'),
+    });
   }
 }
