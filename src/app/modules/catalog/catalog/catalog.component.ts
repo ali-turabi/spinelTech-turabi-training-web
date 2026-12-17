@@ -242,8 +242,7 @@ export class CatalogComponent implements OnInit {
   readonly listView = signal(false);
   readonly filterDrawerOpen = signal(false);
 
-  private readonly pageSize = 12;
-
+private readonly pageSize = 16;
   ngOnInit(): void {
     this.search = this.route.snapshot.queryParamMap.get('search') ?? '';
     this.load(1);
