@@ -8,16 +8,16 @@ import { SessionRefreshService } from '../services/session-refresh.service';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const api = inject(HttpClientService);
-  const session = inject(AuthSessionService);
-  const refresh = inject(SessionRefreshService);
-  const profiles = inject(ProfileStore);
   const url = request.url.split(/[?#]/, 1)[0];
   const prefix = api.baseUrl + '/';
   if (!url.startsWith(prefix) || request.headers.has('Authorization')) return next(request);
 
   const path = url.slice(prefix.length).toLowerCase().replace(/\/+$/, '');
-  if (['account/login', 'account/register', 'account/refresh-token'].includes(path)) return next(request);
+  if (['system-lookups/toast-templates', 'account/login', 'account/register', 'account/refresh-token'].includes(path)) return next(request);
 
+  const session = inject(AuthSessionService);
+  const refresh = inject(SessionRefreshService);
+  const profiles = inject(ProfileStore);
   const token = session.getAccessToken();
   if (!token) return next(request);
   const withToken = (value: string) => request.clone({ setHeaders: { Authorization: 'Bearer ' + value } });

@@ -148,11 +148,11 @@ export class AdminAccountsComponent {
       finalize(() => this.savingStatus.set(false)),
     ).subscribe({
       next: () => {
-        this.toast.success('Customer status updated', account.isActive ? 'Customer deactivated.' : 'Customer reactivated.');
+        this.toast.success(account.isActive ? 'UI_CUSTOMER_DEACTIVATED' : 'UI_CUSTOMER_REACTIVATED');
         dialog.close();
         this.load(1);
       },
-      error: error => this.toast.error('Customer status update failed', getApiMessage(error, 'Unable to update the customer status.')),
+      error: error => this.toast.error('UI_CUSTOMER_STATUS_FAILED'),
     });
   }
 

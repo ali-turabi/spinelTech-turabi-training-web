@@ -6,7 +6,6 @@ import { AuthSessionService } from '../services/auth-session.service';
 import { ProfileStore } from '../services/profile-store.service';
 import { ToastService } from '../components/toast/toast.service';
 import { roleDashboardRoute } from '../utils/role-dashboard-route';
-import { getApiMessage } from '../utils/api-message';
 
 export const dashboardRedirectGuard: CanActivateFn = () => {
   const session = inject(AuthSessionService);
@@ -26,13 +25,7 @@ export const dashboardRedirectGuard: CanActivateFn = () => {
     ),
     defaultIfEmpty(loginRoute),
     catchError((error: unknown) => {
-      toast.warning(
-        'Session check',
-        getApiMessage(
-          error,
-          'Unable to verify your session. Sign in again to continue.'
-        )
-      );
+      toast.warning('UI_SESSION_CHECK_FAILED');
 
       return of(loginRoute);
     })

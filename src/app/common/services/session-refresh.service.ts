@@ -59,7 +59,7 @@ export class SessionRefreshService {
         takeUntil(this.session.sessionChanges),
         catchError(error => {
           if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403)) {
-            this.toast.warning('Session expired', 'Sign in again to continue.');
+            this.toast.warning('UI_SESSION_EXPIRED');
             this.session.endSession();
           }
           return throwError(() => error);

@@ -125,14 +125,14 @@ export class CatalogComponent implements OnInit {
   }
 
   private cartFailure(message: string): void {
-    if (/stock/i.test(message)) this.toast.warning('Insufficient stock', message);
-    else this.toast.error('Could not add to cart', message);
+    if (/stock/i.test(message)) this.toast.warning('UI_INSUFFICIENT_STOCK');
+    else this.toast.error('UI_CART_ADD_FAILED');
   }
 
   add(product: CatalogProduct, source: HTMLElement): void {
     if (this.addingId() !== null) return;
     if (product.stockQuantity <= 0) {
-      this.toast.warning('Out of stock', 'This product is currently unavailable.');
+      this.toast.warning('UI_OUT_OF_STOCK');
       return;
     }
     this.addFeedback?.unsubscribe();
@@ -142,16 +142,16 @@ export class CatalogComponent implements OnInit {
       .subscribe({
         next: result => {
           if (result.success) {
-            this.toast.success('Added to cart', `${product.name} was added to your cart.`);
+            this.toast.success('UI_CART_ADDED', { ProductName: product.name });
             this.addedId.set(product.id);
             this.addFeedback = timer(1500).pipe(takeUntilDestroyed(this.lifetime))
               .subscribe(() => this.addedId.set(null));
             this.flyToCart(source);
             source.closest('dialog')?.close();
           }
-          else this.cartFailure(getApiMessage(result, 'Could not add this product.'));
+          else this.cartFailure(getApiMessage(result, ''));
         },
-        error: error => this.cartFailure(getApiMessage(error, 'Could not add this product.')),
+        error: error => this.cartFailure(getApiMessage(error, '')),
       });
   }
 

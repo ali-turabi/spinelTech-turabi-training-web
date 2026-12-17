@@ -173,11 +173,11 @@ export class CategoriesComponent {
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('Category', getApiMessage(response, 'Unable to save the category.'));
+            this.toast.error('UI_CATEGORY_SAVE_FAILED');
             return;
           }
 
-          this.toast.success('Category', getApiMessage(response, 'Category saved.'));
+          this.toast.success('UI_CATEGORY_SAVED');
           if (id === null && this.imageManager?.previews().length && Number.isInteger(response.entityId)) {
             this.closeAfterImageUpload = true;
             this.editingId = response.entityId;
@@ -192,7 +192,7 @@ export class CategoriesComponent {
           this.loadCategories(page);
         },
         error: (error: unknown) => {
-          this.toast.error('Category', getApiMessage(error, 'Unable to save the category.'));
+          this.toast.error('UI_CATEGORY_SAVE_FAILED');
         },
       });
   }
@@ -239,12 +239,12 @@ export class CategoriesComponent {
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('Category', getApiMessage(response, 'Unable to delete the category.'));
+            this.toast.error('UI_CATEGORY_DELETE_FAILED');
             return;
           }
 
           dialog.close();
-          this.toast.success('Category', getApiMessage(response, 'Category deleted.'));
+          this.toast.success('UI_CATEGORY_DELETED');
 
           const page = this.categories.length === 1 && this.pageNumber > 1
             ? this.pageNumber - 1
@@ -253,7 +253,7 @@ export class CategoriesComponent {
           this.loadCategories(page);
         },
         error: (error: unknown) => {
-          this.toast.error('Category', getApiMessage(error, 'Unable to delete the category.'));
+          this.toast.error('UI_CATEGORY_DELETE_FAILED');
         },
       });
   }

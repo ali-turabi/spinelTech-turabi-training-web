@@ -1,3 +1,4 @@
+import { ToastTemplates } from '../../common/components/toast/toast-templates.service';
 import { adaptivePageSize } from '../../common/utils/adaptive-page-size';
 import { ToastService } from '../../common/components/toast/toast.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
@@ -31,11 +32,13 @@ interface EditableLookup {
 })
 export class SystemLookupsComponent {
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly templates = inject(ToastTemplates);
   private readonly toast = inject(ToastService);
   private readonly service = inject(SystemLookupsService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly defaults: LookupFilters = {
+    type: '',
     search: '',
     isActive: null,
     pageSize: 0,
@@ -64,7 +67,7 @@ export class SystemLookupsComponent {
   errorMessage = '';
 
   get hasActiveFilters(): boolean {
-    return !!this.appliedFilters.search.trim() || this.appliedFilters.isActive !== null;
+    return !!this.appliedFilters.type || !!this.appliedFilters.search.trim() || this.appliedFilters.isActive !== null;
   }
 
   constructor() {
@@ -139,10 +142,10 @@ isSaving = false;
 editError = '';
 
 
-readonly editableTypes = ['LOOKUP', 'EMAIL_TEMPLATE', 'NOTIFICATION_TEMPLATE'];
+readonly editableTypes = ['LOOKUP', 'EMAIL_TEMPLATE'];
 
 isSystemLookup(type: string): boolean {
-  return type === 'ORDER_STATUS' || type === 'USER_ROLE';
+  return type === 'NOTIFICATION_TEMPLATE' || type === 'ORDER_STATUS' || type === 'USER_ROLE';
 }
 
 openEditor(item: EditableLookup, dialog: HTMLDialogElement): void {
@@ -192,6 +195,18 @@ saveLookup(dialog: HTMLDialogElement): void {
   const subject = lookup.subject.trim();
   const { id, type, numericValue, body, isActive, sortOrder } = lookup;
 
+  if (type === 'NOTIFICATION_TEMPLATE') {
+    const tokens = (text: string) => [...new Set(text.match(/\{[A-Za-z]+\}/g) ?? [])].sort().join(',');
+    const original = this.items.find(item => item.id === id);
+    const text = subject + '\n' + body;
+    if (!subject || !body.trim() || subject.length > 160 || body.length > 400 ||
+        /[{}<>]/.test(text.replace(/\{[A-Za-z]+\}/g, '')) ||
+        tokens(text) !== tokens((original?.subject ?? '') + '\n' + (original?.body ?? ''))) {
+      this.editError = 'Use a plain-text title (160 characters) and message (400 characters). Keep the original placeholders.';
+      return;
+    }
+  }
+
   if (!code || !name || code.length > 100 || name.length > 150 || subject.length > 300) {
     this.editError = 'Enter a valid code, name, and subject.';
     return;
@@ -229,7 +244,7 @@ saveLookup(dialog: HTMLDialogElement): void {
     .subscribe({
       next: (response) => {
         if (response?.success !== true) {
-          this.toast.error('Lookup', getApiMessage(response, 'Unable to update the lookup.'));
+          this.toast.error('UI_LOOKUP_SAVE_FAILED');
           return;
         }
 
@@ -239,12 +254,14 @@ saveLookup(dialog: HTMLDialogElement): void {
           this.updatedId = null;
           this.changeDetector.markForCheck();
         });
-        this.toast.success('Lookup', getApiMessage(response, 'Lookup updated.'));
+        if (type === 'NOTIFICATION_TEMPLATE') this.templates.invalidate();
+        this.toast.success('UI_LOOKUP_SAVED');
         dialog.close();
         this.loadLookups(1);
       },
       error: (error: unknown) => {
-        this.toast.error('Lookup', getApiMessage(error, 'Unable to update the lookup.'));
+        this.editError = 'Check the lookup fields and try again.';
+        this.toast.error('UI_LOOKUP_SAVE_FAILED');
       },
     });
 }

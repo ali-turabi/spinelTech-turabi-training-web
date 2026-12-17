@@ -4,6 +4,11 @@ import type { Observable } from 'rxjs';
 
 import { HttpClientService } from '../../../common/services/http-client.service';
 
+interface UpdateOrderStatusResult {
+  success: boolean;
+  toast?: { code: 'UI_STATUS_UPDATED'; title: string; message: string } | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class OrdersService {
   private readonly api = inject(HttpClientService);
@@ -46,7 +51,7 @@ export class OrdersService {
     return this.api.post("Orders/admin/" + orderId + "/read", null);
   }
 
-  updateStatus(orderId: number, status: number): Observable<any> {
-    return this.api.post(`Orders/update-status/${orderId}`, { status });
+  updateStatus(orderId: number, status: number): Observable<UpdateOrderStatusResult> {
+    return this.api.post<UpdateOrderStatusResult>(`Orders/update-status/${orderId}`, { status });
   }
 }

@@ -1,3 +1,4 @@
+import { ToastTemplates, type Values } from './toast-templates.service';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { timer, type Subscription } from 'rxjs';
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
@@ -24,10 +25,28 @@ export class ToastService {
     });
   }
 
-  success(title: string, message: string): void { this.show('success', title, message); }
-  error(title: string, message: string): void { this.show('error', title, message); }
-  warning(title: string, message: string): void { this.show('warning', title, message); }
+  private readonly templates = inject(ToastTemplates);
+
+  success(code: string, values: Values = {}): void { this.notify('success', code, values); }
+  error(code: string, values: Values = {}): void { this.notify('error', code, values); }
+  warning(code: string, values: Values = {}): void { this.notify('warning', code, values); }
+
+  // The command already substituted values from the same snapshot as the saved notifications.
+  resolvedSuccess(title: string, message: string): void { this.show('success', title, message); }
+
+  // SignalR carries an already resolved, persisted snapshot.
   info(title: string, message: string): void { this.show('info', title, message); }
+
+  private notify(type: Exclude<ToastType, 'info'>, code: string, values: Values): void {
+    this.templates.resolve(code, values).subscribe(text => {
+      if (text) return this.show(type, text.title, text.message);
+      // Last resort when offline or during a rolling deployment.
+      if (code === 'UI_SESSION_EXPIRED') return this.show(type, 'Session expired', 'Sign in again to continue.');
+      if (type === 'success') return this.show(type, 'Success', 'Action completed.');
+      if (type === 'warning') return this.show(type, 'Warning', 'Please check before continuing.');
+      this.show(type, 'Error', 'Unable to complete the action. Please try again.');
+    });
+  }
 
   dismiss(id: number): void {
     this.clearTimer(id);

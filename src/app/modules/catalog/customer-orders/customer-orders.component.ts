@@ -129,13 +129,13 @@ export class CustomerOrdersComponent implements OnInit {
       .subscribe({
         next: result => {
           if (result.success) {
-            this.toast.success('Order cancelled', getApiMessage(result, 'Your order was cancelled.'));
+            this.toast.success('UI_ORDER_CANCELLED');
             this.confirmingCancel.set(false);
             if (this.details()?.id === order.id) this.details.set({ ...order, statusId: 4, status: this.statuses().find(option => option.id === 4)?.label ?? 'Cancelled' });
             this.load(this.page());
-          } else this.toast.error('Cancellation failed', getApiMessage(result, 'Could not cancel this order.'));
+          } else this.toast.error('UI_CANCEL_FAILED');
         },
-        error: error => this.toast.error('Cancellation failed', getApiMessage(error, 'Could not cancel this order.')),
+        error: error => this.toast.error('UI_CANCEL_FAILED'),
       });
   }
 }

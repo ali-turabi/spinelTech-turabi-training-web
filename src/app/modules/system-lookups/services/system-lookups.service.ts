@@ -4,6 +4,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClientService } from '../../../common/services/http-client.service';
 
 export interface LookupFilters {
+  type: string;
   search: string;
   isActive: boolean | null;
   pageSize: number;
@@ -21,6 +22,7 @@ export class SystemLookupsService {
     const search = filters.search.trim();
 
 
+    if (filters.type) params = params.set('type', filters.type);
     if (search) {
       params = params.set('search', search);
     }

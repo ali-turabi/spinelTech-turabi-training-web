@@ -8,6 +8,17 @@
     </div>
 
     <div class="lookup-filter-bar admin-record-filters">
+      <label>
+        <span class="visually-hidden">Type</span>
+        <span class="turabi-field-border">
+          <select class="form-select" name="filterType" [ngModel]="filters.type" (ngModelChange)="filters.type = $event; scheduleFilters()">
+            <option value="">All types</option>
+            <option value="EMAIL_TEMPLATE">Email Templates</option>
+            <option value="NOTIFICATION_TEMPLATE">Notification Templates</option>
+            <option value="OTHER">Other Lookups</option>
+          </select>
+        </span>
+      </label>
       <label class="lookup-search"><svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
         <span class="visually-hidden">Search lookups</span>
         <span class="turabi-field-border"><input type="search" class="form-control" name="search"
@@ -190,14 +201,14 @@
           </label>
 
           <label class="col-12">
-            <span class="form-label">Subject</span>
-            <span class="turabi-field-border"><input class="form-control" name="subject" maxlength="300"
+            <span class="form-label">{{ lookup.type === 'NOTIFICATION_TEMPLATE' ? 'Title' : 'Subject' }}</span>
+            <span class="turabi-field-border"><input class="form-control" name="subject" [maxlength]="lookup.type === 'NOTIFICATION_TEMPLATE' ? 160 : 300"
                    [(ngModel)]="lookup.subject" /></span>
           </label>
 
           <label class="col-12">
-            <span class="form-label">Body</span>
-            <span class="turabi-field-border"><textarea class="form-control" name="body" rows="5"
+            <span class="form-label">{{ lookup.type === 'NOTIFICATION_TEMPLATE' ? 'Message' : 'Body' }}</span>
+            <span class="turabi-field-border"><textarea class="form-control" name="body" rows="5" [attr.maxlength]="lookup.type === 'NOTIFICATION_TEMPLATE' ? 400 : null"
                       [(ngModel)]="lookup.body"></textarea></span>
           </label>
 

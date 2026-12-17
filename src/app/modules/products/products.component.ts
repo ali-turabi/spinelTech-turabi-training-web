@@ -365,11 +365,11 @@ export class ProductsComponent implements OnInit {
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('Product', getApiMessage(response, 'Unable to save the product.'));
+            this.toast.error('UI_PRODUCT_SAVE_FAILED');
             return;
           }
 
-          this.toast.success('Product', getApiMessage(response, id === 0 ? 'Product created.' : 'Product updated.'));
+          this.toast.success(id === 0 ? 'UI_PRODUCT_CREATED' : 'UI_PRODUCT_UPDATED');
           if (id === 0 && Number.isInteger(response.entityId)) {
             product.id = response.entityId;
             this.editorId = response.entityId;
@@ -380,7 +380,7 @@ export class ProductsComponent implements OnInit {
           this.loadProducts(this.pageNumber);
         },
         error: (error: unknown) => {
-          this.toast.error('Product', getApiMessage(error, 'Unable to save the product.'));
+          this.toast.error('UI_PRODUCT_SAVE_FAILED');
         },
       });
   }
@@ -411,15 +411,15 @@ export class ProductsComponent implements OnInit {
     ).subscribe({
       next: response => {
         if (response?.success !== true) {
-          this.toast.error('Product', getApiMessage(response, 'Unable to delete the product.'));
+          this.toast.error('UI_PRODUCT_DELETE_FAILED');
           return;
         }
         dialog.close();
-        this.toast.success('Product', 'Product deleted.');
+        this.toast.success('UI_PRODUCT_DELETED');
         this.loadProducts(this.pageNumber);
       },
       error: (error: unknown) => {
-        this.toast.error('Product', getApiMessage(error, 'Unable to delete the product.'));
+        this.toast.error('UI_PRODUCT_DELETE_FAILED');
       },
     });
   }

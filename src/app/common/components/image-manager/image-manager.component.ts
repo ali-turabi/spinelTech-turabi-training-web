@@ -85,8 +85,7 @@ export class ImageManagerComponent implements OnChanges {
     const selected = Array.from(files);
     const max = this.kind() === 'product' && this.replacement() === null ? 8 - this.images().length : 1;
     if (selected.length > max || selected.some(f => !/\.(jpe?g|jfif|png|webp)$/i.test(f.name) || f.size === 0 || f.size > 5242880)) {
-      this.toast.warning('Image selection invalid', max < 1 ? 'Remove an image before adding another.' :
-        `Select up to ${max} JPEG, JFIF, PNG, or WebP images, each no larger than 5 MB.`);
+      this.toast.warning(max < 1 ? 'UI_IMAGE_LIMIT' : 'UI_IMAGE_SELECTION', { Quantity: max });
       return;
     }
     this.clearSelection();
@@ -156,7 +155,7 @@ export class ImageManagerComponent implements OnChanges {
           if (this.kind() === 'user') this.cropDialog().nativeElement.close();
         }
       },
-      error: (error: unknown) => this.toast.error('Image action failed', getApiMessage(error, 'Could not upload the image.')),
+      error: (error: unknown) => this.toast.error('UI_IMAGE_UPLOAD_FAILED'),
     });
   }
 
@@ -169,7 +168,7 @@ export class ImageManagerComponent implements OnChanges {
       takeUntilDestroyed(this.lifetime), finalize(() => this.busy.set(false)),
     ).subscribe({
       next: result => this.accept(result),
-      error: (error: unknown) => this.toast.error('Image action failed', getApiMessage(error, 'Could not update the image.')),
+      error: (error: unknown) => this.toast.error('UI_IMAGE_UPDATE_FAILED'),
     });
   }
 
@@ -183,7 +182,7 @@ export class ImageManagerComponent implements OnChanges {
 
   private accept(result: { success?: boolean; data?: unknown } | null): boolean {
     if (!result?.success) {
-      this.toast.error('Image action failed', getApiMessage(result, 'Could not update the image.'));
+      this.toast.error('UI_IMAGE_UPDATE_FAILED');
       return false;
     }
     if (this.kind() === 'product') {
@@ -193,7 +192,7 @@ export class ImageManagerComponent implements OnChanges {
     } else {
       const path = typeof result.data === 'string' ? result.data : null;
       this.path.set(path);
-      this.toast.success(path ? 'Photo updated' : 'Photo removed', getApiMessage(result, path ? 'Your photo was saved.' : 'Your photo was removed.'));
+      this.toast.success(path ? 'UI_PHOTO_UPDATED' : 'UI_PHOTO_REMOVED');
       this.changed.emit(path);
     }
     return true;

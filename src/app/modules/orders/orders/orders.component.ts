@@ -285,7 +285,7 @@ export class OrdersComponent implements OnInit {
   private reportListError(message: string, background: boolean): void {
     this.isLoading.set(false);
     if (!background || this.orders().length === 0) this.listError.set(message);
-    this.toast.error('Orders', message);
+    this.toast.error('UI_ORDERS_FAILED');
   }
 
   private flushLiveRefresh(): void {
@@ -414,17 +414,23 @@ export class OrdersComponent implements OnInit {
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('Order', getApiMessage(response, 'Unable to update order status.'));
+            this.toast.error('UI_STATUS_FAILED');
             return;
           }
 
           this.isSaving = false;
           this.closeEditor();
-          this.toast.success('Order', getApiMessage(response, 'Order status updated.'));
+          const toast = response.toast;
+          if (toast?.code === 'UI_STATUS_UPDATED' && toast.title?.trim() && toast.message?.trim()) {
+            this.toast.resolvedSuccess(toast.title, toast.message);
+          } else {
+            // Older API versions do not include the resolved toast.
+            this.toast.success('UI_STATUS_UPDATED', { OrderStatus: nextStatus.label });
+          }
           this.loadOrders();
         },
         error: (error: unknown) => {
-          this.toast.error('Order', getApiMessage(error, 'Unable to update order status.'));
+          this.toast.error('UI_STATUS_FAILED');
         },
       });
   }

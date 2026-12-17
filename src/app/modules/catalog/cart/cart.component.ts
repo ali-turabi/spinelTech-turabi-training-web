@@ -44,14 +44,14 @@ export class CartComponent implements OnInit {
 
   update(item: CartItem, quantity: number): void {
     if (!Number.isInteger(quantity) || quantity < 1) {
-      this.toast.warning('Invalid quantity', 'Enter a whole quantity of at least 1.');
+      this.toast.warning('UI_INVALID_QUANTITY');
       return;
     }
-    this.run(this.shop.update(item.id, item.productId, quantity), 'Quantity updated', () => this.load());
+    this.run(this.shop.update(item.id, item.productId, quantity), 'UI_QUANTITY_UPDATED', () => this.load());
   }
 
   remove(id: number): void {
-    this.run(this.shop.remove(id), 'Item removed', () => this.refreshAfterRemoval([id]));
+    this.run(this.shop.remove(id), 'UI_ITEM_REMOVED', () => this.refreshAfterRemoval([id]));
   }
 
   clearCart(): void {
@@ -70,11 +70,11 @@ export class CartComponent implements OnInit {
       finalize(() => this.busy.set(false)),
     ).subscribe({
       next: removed => {
-        this.toast.success('Cart cleared', 'All items were removed from your cart.');
+        this.toast.success('UI_CART_CLEARED');
         this.refreshAfterRemoval(removed);
       },
       error: error => {
-        this.toast.error('Could not clear cart', getApiMessage(error, 'Some items may still be in your cart.'));
+        this.toast.error('UI_CART_CLEAR_FAILED');
         this.load();
       },
     });
@@ -90,19 +90,19 @@ export class CartComponent implements OnInit {
   }
 
   checkout(): void {
-    if (!this.cart()?.items.length) { this.toast.warning('Cart is empty', 'Add a product before checkout.'); return; }
-    this.run(this.shop.checkout(), 'Order placed', id => {
+    if (!this.cart()?.items.length) { this.toast.warning('UI_CART_EMPTY'); return; }
+    this.run(this.shop.checkout(), 'UI_ORDER_PLACED', id => {
       void this.router.navigate(['/shop/orders'], { queryParams: { detail: id }, state: { confirmedCheckout: true } });
     });
   }
 
   private cartFailure(message: string): void {
-    if (/out of stock|currently unavailable/i.test(message)) this.toast.warning('Out of stock', message);
-    else if (/stock/i.test(message)) this.toast.warning('Insufficient stock', message);
-    else this.toast.error('Cart action failed', message);
+    if (/out of stock|currently unavailable/i.test(message)) this.toast.warning('UI_OUT_OF_STOCK');
+    else if (/stock/i.test(message)) this.toast.warning('UI_INSUFFICIENT_STOCK');
+    else this.toast.error('UI_CART_FAILED');
   }
 
-  private run(request: Observable<{ success: boolean; entityId: number | null }>, title: string, success: (id?: number) => void): void {
+  private run(request: Observable<{ success: boolean; entityId: number | null }>, code: string, success: (id?: number) => void): void {
     if (this.busy() || this.loading()) return;
     this.error.set('');
     this.busy.set(true);
@@ -110,12 +110,12 @@ export class CartComponent implements OnInit {
       .subscribe({
         next: result => {
           if (result.success) {
-            this.toast.success(title, getApiMessage(result, 'Your changes were saved.'));
+            this.toast.success(code);
             success(result.entityId ?? undefined);
           }
-          else this.cartFailure(getApiMessage(result, 'Could not update your cart.'));
+          else this.cartFailure(getApiMessage(result, ''));
         },
-        error: error => this.cartFailure(getApiMessage(error, 'Could not update your cart.')),
+        error: error => this.cartFailure(getApiMessage(error, '')),
       });
   }
 }

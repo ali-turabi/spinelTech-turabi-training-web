@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '../../../common/components/toast/toast.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import {
@@ -10,7 +11,6 @@ import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, timeout } from 'rxjs';
 
-import { getApiMessage } from '../../../common/utils/api-message';
 import { AccountService } from '../services/account.service';
 
 @Component({
@@ -90,29 +90,28 @@ export class RegisterComponent {
       .subscribe({
         next: (response) => {
           if (response?.success !== true) {
-            this.toast.error('Registration failed', getApiMessage(response, 'Unable to create the account.'));
+            this.toast.error('UI_REGISTER_FAILED');
             return;
           }
-          const successMessage = getApiMessage(response, 'Account created. You can now sign in.');
           this.registerForm.reset();
           this.showPassword = false;
           void this.router.navigateByUrl('/account/login', { replaceUrl: true })
             .then(navigated => {
               if (navigated) {
-                this.toast.success('Account created', successMessage);
+                this.toast.success('UI_REGISTERED');
               } else {
-                this.toast.warning('Account created', 'Your account is ready. Sign in to continue.');
+                this.toast.warning('UI_REGISTER_SIGN_IN');
               }
             })
             .catch(() => {
-              this.toast.warning('Account created', 'Your account is ready. Open Sign in to continue.');
+              this.toast.warning('UI_REGISTER_SIGN_IN');
             });
         },
         error: (error: unknown) => {
-          this.toast.error('Registration', getApiMessage(
-            error,
-            'Unable to create the account. Check the details and try again.',
-          ));
+          const code = error instanceof HttpErrorResponse && error.status === 400
+            ? error.error?.notificationCode : undefined;
+          const allowed = ['UI_REGISTER_REQUIRED', 'UI_EMAIL_TAKEN'];
+          this.toast.error(allowed.includes(code) ? code : 'UI_REGISTER_FAILED');
         },
       });
   }
