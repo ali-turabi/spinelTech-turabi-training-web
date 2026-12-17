@@ -1,4 +1,4 @@
-<section class="record-panel history-panel" aria-label="Customer orders" [attr.aria-busy]="loading()">
+<section data-paginated class="record-panel history-panel" aria-label="Customer orders" [attr.aria-busy]="loading()">
   @if (placed()) { <section class="order-confirmation" aria-label="Order confirmation">
     <svg class="confirmation-mark" aria-hidden="true" viewBox="0 0 48 48">
       <circle cx="24" cy="24" r="20" pathLength="100"/>
@@ -24,7 +24,7 @@
       <span class="history-count" role="status">{{ loading() ? 'Loading orders…' : totalCount() + (totalCount() === 1 ? ' order' : ' orders') }}</span>
     }
   </form>
-  <div class="record-body stable-content stable-order-history" tabindex="0" role="region" aria-label="Order results" [style.--stable-rows]="pageSize">
+  <div class="record-body stable-content stable-order-history" tabindex="0" role="region" aria-label="Order results">
     <table class="history-table" role="table">
       <thead role="rowgroup"><tr role="row">
         <th scope="col" role="columnheader">Order number</th><th scope="col" role="columnheader">Order date</th>

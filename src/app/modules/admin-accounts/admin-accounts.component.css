@@ -56,7 +56,7 @@ svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-widt
 .accounts-report-facts > div { flex: 1 1 9rem; padding: .55rem .75rem; border-radius: .65rem; background: #eff7ff; }
 .accounts-report-facts dd { margin: 0; color: var(--turabi-action); font-size: 1.18rem; font-weight: 800; }
 .accounts-confirm { width: min(30rem, calc(100% - 1.2rem)); }
-@container (max-width: 62rem) {
+@media (max-width: 767px) {
   .accounts-filters { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
   .accounts-search { grid-column: 1 / -1; }
   .accounts-table, .accounts-table tbody { display: block; min-width: 0; }
@@ -112,7 +112,7 @@ svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-widt
 .account-status { min-width: 5.35rem; justify-content: center; }
 .accounts-center .account-actions .btn {
   min-height: 2.35rem;
-  min-width: 7.05rem;
+  min-width: 0;
   padding-inline: .58rem;
   border-radius: .58rem;
   font-weight: 700;
@@ -122,7 +122,7 @@ svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-widt
 .accounts-center .accounts-pagination { padding-top: .8rem; border-top: 1px solid #dce8f6; }
 .accounts-pagination .btn { min-height: 2.15rem; background: #f1f7ff; }
 .accounts-page-number { min-width: 2.15rem; text-align: center; box-shadow: 0 3px 10px rgb(11 31 58 / 20%); }
-@container (max-width: 62rem) {
+@media (max-width: 767px) {
   .accounts-center .accounts-table .account-row > :is(td,th) { padding-block: .46rem; }
   .accounts-center .accounts-table .account-row { padding-block: .65rem; }
 }
@@ -134,9 +134,31 @@ svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-widt
   .accounts-center :is(.account-actions,.accounts-pagination) .btn:active:not(:disabled) { translate: 0 1px; }
 }
 @keyframes account-avatar-orbit { to { transform: rotate(1turn); } }
-@container (max-width: 62rem) {
+@media (max-width: 767px) {
   .accounts-pagination > span { flex: 0 0 100%; }
 }
 
 .accounts-center .accounts-table .account-actions-heading { text-align: center; }
 
+
+.accounts-report[open] {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 2rem);
+  overflow: hidden;
+}
+.accounts-dialog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.accounts-dialog-body .record-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.accounts-dialog-body .stable-footer {
+  flex-shrink: 0;
+  margin-top: .5rem;
+}

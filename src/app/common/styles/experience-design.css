@@ -73,12 +73,7 @@ body {
   font-weight: 620;
 }
 
-#turabi-app .dashboard-layout .content {
-  min-width: 0;
-  overflow-x: clip;
-  background-color: var(--turabi-page);
-  background-image: none;
-}
+
 
 #turabi-app .dashboard-layout.admin-workspace {
   background: var(--turabi-page);
@@ -177,7 +172,6 @@ body {
   background: var(--turabi-page);
 }
 
-#turabi-app .customer-workspace .shop-page-title,
 #turabi-app .customer-workspace .profile-page-heading {
   margin: 0 0 .45rem;
   color: var(--turabi-ink);
@@ -405,7 +399,7 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #turabi-app .workspace > .content > * {
+  #turabi-app .dashboard-layout > .content > * {
     animation: turabi-page-arrive 320ms cubic-bezier(.2, .75, .25, 1) both;
   }
 

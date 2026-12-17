@@ -1,4 +1,4 @@
-<section class="record-panel lookups-card" aria-label="system lookups">
+<section data-paginated class="record-panel lookups-card" aria-label="system lookups">
   <div class="lookups-toolbar admin-record-toolbar">
     <div class="lookups-heading" role="status">
 
@@ -38,7 +38,7 @@
 
   </div>
 
-  <div class="table-responsive record-body stable-table-region lookup-results" [style.--stable-rows]="filters.pageSize" [class.refreshing]="isLoading && items.length > 0" role="region" aria-label="Lookup results" tabindex="0">
+  <div class="table-responsive record-body stable-table-region lookup-results" [class.refreshing]="isLoading && items.length > 0" role="region" aria-label="Lookup results" tabindex="0">
     <table class="lookups-table">
       <thead>
         <tr>

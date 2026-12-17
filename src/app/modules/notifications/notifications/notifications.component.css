@@ -8,7 +8,7 @@ nav span { margin-inline-end: auto; }
 .notification-filters { margin-top: 0.85rem; }
 .notification-filters input { flex: 1 1 12rem; width: auto; }
 .notification-filters select { width: auto; max-width: 100%; }
-.notification-results { max-height: 56dvh; overflow: auto; }
+
 article { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; padding: 0.85rem 1rem; border-top: 1px solid #e6edf5; }
 article.unread { background: #f4f6f9; }
 .notification-icon { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 0.4rem; background: #e9eef5; color: var(--brand); }

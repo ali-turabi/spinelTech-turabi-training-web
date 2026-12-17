@@ -1,1 +1,8 @@
-footer { display: grid; place-items: center; height: 100%; padding: .25rem .75rem; text-align: center; font-size: .85rem; background: #fff; border-top: 1px solid var(--turabi-line); }
+footer { display: grid;
+     place-items: center;
+      height: 100%; padding: .25rem .75rem; 
+      text-align: center; font-size: .85rem;
+     background: #10233d;
+     color: #f8faff;
+      border-top: 2px solid #64748b;
+     }

@@ -73,12 +73,12 @@
 
 <div class="catalog-layout">
   <aside class="catalog-filters" aria-label="Shop filters"><ng-container [ngTemplateOutlet]="filters" /></aside>
-  <div class="catalog-results stable-content stable-catalog">
+  <div class="catalog-results">
     <div #resultsStart id="catalog-results" tabindex="-1" class="results-toolbar">
       <span class="turabi-field-border"><input class="catalog-search" type="search" placeholder="Search products…" aria-label="Search catalog products"
         [ngModel]="search" (ngModelChange)="scheduleSearch($event)"></span>
       <div class="results-summary">
-        @if (loading() || (!error() && pageSize === 0)) {
+        @if (loading()) {
           <span class="products-count" role="status">Loading products…</span>
         } @else if (!error()) {
           <span class="products-count" role="status">{{ totalCount() | number }} {{ totalCount() === 1 ? 'product' : 'products' }}</span>

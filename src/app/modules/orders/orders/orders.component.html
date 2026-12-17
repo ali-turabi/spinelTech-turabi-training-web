@@ -1,4 +1,4 @@
-<section class="record-panel orders-card admin-record-card orders-center" aria-label="orders" [attr.aria-busy]="isLoading()">
+<section data-paginated class="record-panel orders-card admin-record-card orders-center" aria-label="orders" [attr.aria-busy]="isLoading()">
   <header class="admin-record-toolbar">
     <div class="orders-overview"><span class="orders-overview-icon"><svg class="admin-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 18v-8m9-5-9 5-9-5"/></svg></span>
 
@@ -36,7 +36,7 @@
     <p class="alert alert-danger orders-notice" role="alert">{{ readError }}</p>
   }
 
-  <div class="table-responsive record-body stable-table-region order-results" [style.--stable-rows]="pageSize" [class.refreshing]="isLoading() && orders().length > 0" tabindex="0" role="region" aria-label="orders">
+  <div class="table-responsive record-body stable-table-region order-results" [class.refreshing]="isLoading() && orders().length > 0" tabindex="0" role="region" aria-label="orders">
     <table class="orders-table">
       <thead>
         <tr>

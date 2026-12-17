@@ -1,4 +1,3 @@
-import { adaptivePageSize } from '../../../common/utils/adaptive-page-size';
 import { ToastService } from '../../../common/components/toast/toast.service';
 import { ActivatedRoute } from '@angular/router';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
@@ -243,19 +242,11 @@ export class CatalogComponent implements OnInit {
   readonly listView = signal(false);
   readonly filterDrawerOpen = signal(false);
 
-  pageSize = 0;
+  private readonly pageSize = 12;
 
-  constructor() {
-    adaptivePageSize({ row: 270, columns: true }, size => {
-      const pageSize = Math.max(12, Math.min(16, size));
-      if (pageSize === this.pageSize) return;
-      this.pageSize = pageSize;
-      this.changeDetector.markForCheck();
-      this.load(1);
-    });
-  }
   ngOnInit(): void {
     this.search = this.route.snapshot.queryParamMap.get('search') ?? '';
+    this.load(1);
     this.route.queryParamMap.pipe(
       map(params => params.get('search') ?? ''),
       distinctUntilChanged(),
@@ -312,7 +303,6 @@ export class CatalogComponent implements OnInit {
   }
 
   load(page: number): void {
-    if (!this.pageSize) return;
     if (page < 1) return;
     this.searchRequest?.unsubscribe();
     this.listRequest?.unsubscribe();

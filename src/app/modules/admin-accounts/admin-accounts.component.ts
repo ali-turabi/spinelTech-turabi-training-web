@@ -64,9 +64,15 @@ export class AdminAccountsComponent {
   readonly historyLoading = signal(false);
 
   accountPageSize = 0;
+  private historyPageSize = 5;
 
   constructor() {
     adaptivePageSize({ row: 54, mobileRow: 230 }, size => { this.accountPageSize = size; this.changeDetector.markForCheck(); this.load(1); });
+    adaptivePageSize({ row: 54, panel: '.accounts-report' }, size => {
+      if (this.historyPageSize === size) return;
+      this.historyPageSize = size;
+      if (this.customer()) this.loadHistory(1);
+    });
     this.lifetime.onDestroy(() => clearTimeout(this.searchTimer));
   }
 
@@ -89,7 +95,7 @@ export class AdminAccountsComponent {
     this.historyRequest?.unsubscribe();
     this.historyLoading.set(true);
     this.historyError.set('');
-    this.historyRequest = this.orders.getAdminOrders(page, 10, null, null, customer.id).pipe(
+    this.historyRequest = this.orders.getAdminOrders(page, this.historyPageSize, null, null, customer.id).pipe(
       takeUntilDestroyed(this.lifetime),
       finalize(() => this.historyLoading.set(false)),
     ).subscribe({

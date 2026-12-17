@@ -1,22 +1,18 @@
-<div [class.dashboard-layout]="authenticatedPage()"
-  [class.admin-workspace]="authenticatedPage() && role === 'Admin'"
-  [class.customer-workspace]="authenticatedPage() && role === 'Customer'">
-  @if (authenticatedPage()) {
-    <app-header #header [pageTitle]="pageTitle()" [fullName]="fullName" [role]="role"
-      [initials]="initials" [profileImageUrl]="profileImageUrl()" [isSigningOut]="isSigningOut"
-      [menuOpen]="menuOpen()" (menuToggle)="menuOpen.set(!menuOpen())"
-      (profileImageFailed)="profileImageFailed($event)" (signOut)="signOut()" />
-    <app-sidebar [role]="role" [unreadOrders]="liveOrders.unreadCount()" [menuOpen]="menuOpen()"
+<div [class.dashboard-layout]="showLayout()"
+  [class.admin-workspace]="showLayout() && role === 'Admin'"
+  [class.customer-workspace]="showLayout() && role === 'Customer'">
+  @if (showLayout()) {
+    <app-header #header [menuOpen]="menuOpen()" (menuToggle)="menuOpen.set(!menuOpen())" />
+    <app-sidebar [menuOpen]="menuOpen()"
       (dismiss)="menuOpen.set(false)" (escapeMenu)="menuOpen.set(false); header.focusMenu()" />
   }
-  <div [class.workspace]="authenticatedPage()">
-    <div [class.content]="authenticatedPage()" [attr.role]="authenticatedPage() ? 'main' : null">
-      @if (authenticatedPage() && errorMessage) {
-        <p class="alert alert-danger" role="alert">{{ errorMessage }}</p>
-      }
-      <router-outlet />
-    </div>
-  </div>
-  @if (authenticatedPage()) { <app-footer /> }
+
+  <main [class.content]="showLayout()">
+    <router-outlet />
+  </main>
+
+  @if (showLayout()) {
+    <app-footer />
+  }
 </div>
 <app-toast-container />

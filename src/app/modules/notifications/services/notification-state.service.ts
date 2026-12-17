@@ -1,3 +1,5 @@
+import { ProfileStore } from '../../../common/services/profile-store.service';
+import { AuthSessionService } from '../../../common/services/auth-session.service';
 import { ToastService } from '../../../common/components/toast/toast.service';
 import { HttpParams } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
@@ -44,7 +46,7 @@ export interface NotificationReadState {
   unreadCount: number;
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class NotificationStateService {
   private readonly toast = inject(ToastService);
   private readonly api = inject(HttpClientService);
@@ -65,7 +67,8 @@ export class NotificationStateService {
   readonly changed = this.changes.asObservable();
   private readonly arrivals = new Subject<number>();
   readonly arrived = this.arrivals.asObservable();
-  readonly customer = signal(false);
+  readonly customer = computed(() => this.profile()?.role === 'Customer');
+  private readonly profile = inject(ProfileStore).profile;
   readonly unreadCount = signal(0);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -77,13 +80,14 @@ export class NotificationStateService {
   }));
 
   constructor() {
+    inject(AuthSessionService).sessionChanges.pipe(takeUntilDestroyed()).subscribe(() => this.reset());
     this.lifecycle.onDestroy(() => {
       this.changes.complete();
       this.arrivals.complete();
     });
   }
 
-  reset(): void {
+  private reset(): void {
     this.sessionEnded.next();
     this.started = false;
     this.records.set(new Map());
@@ -97,10 +101,9 @@ export class NotificationStateService {
     this.unreadCount.set(0);
   }
 
-  start(customer = false): void {
+  start(): void {
     if (this.started) return;
     this.started = true;
-    this.customer.set(customer);
     this.hubs.notificationCreated.pipe(takeUntil(this.sessionEnded), takeUntilDestroyed(this.lifecycle))
       .subscribe(item => this.receive(item));
     this.hubs.notificationRead.pipe(takeUntil(this.sessionEnded), takeUntilDestroyed(this.lifecycle))

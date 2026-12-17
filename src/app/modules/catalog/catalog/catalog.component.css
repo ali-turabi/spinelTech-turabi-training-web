@@ -12,7 +12,7 @@ p { margin-bottom: 0; }
   background: transparent;
 }
 .gallery-strip button[aria-pressed='true'] { border-color: #214c89; }
-#catalog-results { scroll-margin-top: 1rem; }
+#catalog-results, .product-viewport { scroll-margin-top: calc(var(--header-height) + .75rem); }
 .catalog-gallery {
   width: min(calc(100% - 2rem), 58rem);
   max-height: calc(100dvh - 2rem);
@@ -451,11 +451,13 @@ p { margin-bottom: 0; }
   margin: 0 0 .8rem auto;
 }
 
-@media (min-width: 901px) and (min-height: 650px) {
+@media (min-width: 901px) {
   .catalog-filters {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--header-height) + .75rem);
     align-self: start;
+    max-height: calc(100dvh - var(--header-height) - var(--footer-height) - 1.5rem);
+    overflow-y: auto;
   }
 }
 

@@ -1,5 +1,5 @@
 <aside class="sidebar" (appClickOutside)="closeOutside($event)">
-  <a class="brand" [routerLink]="role().trim().toUpperCase() === 'ADMIN' ? '/admin/orders' : '/dashboard'">
+  <a class="brand" routerLink="/dashboard">
     <img class="admin-wordmark" src="/assets/login-wordmark-navy.png" width="1026" height="177" alt="Turabi Ecommerce" />
   </a>
 
@@ -9,10 +9,9 @@
       <li class="nav-section-label">NAVIGATION</li>
       @for (item of items; track item.label) {
         <li>
-          @if (item.path; as path) {
             <a
               class="nav-row"
-              [routerLink]="path"
+              [routerLink]="item.path"
               (click)="dismiss.emit()"
               routerLinkActive="active"
               ariaCurrentWhenActive="page"
@@ -32,19 +31,13 @@
                 </svg>
               </span>
               <span>{{ item.label }}</span>
-              @if (path === '/admin/orders' && unreadOrders() > 0) {
+              @if (item.path === '/admin/orders' && unreadOrders() > 0) {
                 <span class="order-badge">
                   <span aria-hidden="true">{{ unreadOrders() > 99 ? '99+' : unreadOrders() }}</span>
                   <span class="visually-hidden">{{ unreadOrders() }} new orders</span>
                 </span>
               }
             </a>
-          } @else {
-            <span class="nav-row unavailable" aria-disabled="true">
-              <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
-              <span>{{ item.label }}</span>
-            </span>
-          }
         </li>
       }
     </ul>
@@ -54,7 +47,7 @@
       <p class="nav-section-label">ACCOUNT</p>
       <a
         class="nav-row"
-        [routerLink]="profileRoute()"
+        [routerLink]="profileRoute"
         (click)="dismiss.emit()"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"

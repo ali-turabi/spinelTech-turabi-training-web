@@ -5,29 +5,32 @@
   <div class="page-heading"><h1>{{ pageTitle() }}</h1></div>
 
   <div class="header-actions">
-    @if (role() === 'Admin' || role() === 'Customer') { <app-notification-bell /> }
+    @if (profile()) { <app-notification-bell /> }
   <details class="account-menu" #accountMenu (appClickOutside)="accountMenu.open = false">
     <summary aria-label="Account menu">
       <span class="avatar" aria-hidden="true">
-        @if (profileImageUrl(); as url) { <img [src]="url" alt="" (error)="profileImageFailed.emit(url)"> }
-        @else { {{ initials() || 'T' }} }
+        @if (profileImageUrl(); as url) { <img [src]="url" alt="" (error)="profileImageFailed(url)"> }
+        @else { {{ initials || 'T' }} }
       </span>
       <span class="identity">
-        <strong>{{ fullName() || 'Account' }}</strong>
-        @if (role()) {
-          <small>{{ role() }}</small>
+        <strong>{{ profile()?.fullName || 'Account' }}</strong>
+        @if (profile()?.role) {
+          <small>{{ profile()?.role }}</small>
         }
       </span>
     </summary>
 
     <div class="actions">
-      <a [routerLink]="profileRoute()" (click)="accountMenu.open = false">
+      <a [routerLink]="profileRoute" (click)="accountMenu.open = false">
         My profile
       </a>
-      <button type="button" [disabled]="isSigningOut()" (click)="accountMenu.open = false; signOut.emit()">
+      <button type="button" [disabled]="isSigningOut()" (click)="accountMenu.open = false; signOut()">
         {{ isSigningOut() ? 'Signing out…' : 'Sign out' }}
       </button>
     </div>
   </details>
   </div>
 </header>
+@if (errorMessage(); as message) {
+  <p class="profile-load-error alert alert-danger" role="alert">{{ message }}</p>
+}

@@ -159,14 +159,6 @@ a.nav-row.active::before {
   border-radius: 0.5rem 0.5rem 0.2rem 0.2rem;
 }
 
-.unavailable {
-  color: var(--text-muted-on-dark);
-}
-
-.unavailable .nav-icon {
-  color: inherit;
-}
-
 .account-nav {
   margin-top: auto;
   padding-top: 0.85rem;

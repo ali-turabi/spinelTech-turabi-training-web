@@ -1,3 +1,5 @@
+import { TurabiTitleStrategy } from '../../../common/services/turabi-title.strategy';
+import { AuthSessionService } from '../../../common/services/auth-session.service';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,8 +11,9 @@ type OrderChange =
   | { kind: 'updated'; order?: { id: number; isRead: boolean; status: string; statusId: number } }
   | { kind: 'reconnected' };
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class LiveOrdersService {
+  private readonly title = inject(TurabiTitleStrategy);
   private readonly hubs = inject(SystemHubService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly changes = new Subject<OrderChange>();
@@ -25,16 +28,26 @@ export class LiveOrdersService {
 
   acknowledgeOrder(id: number): void {
     if (this.unreadIds.delete(id)) {
-      this.unread.set(this.unreadIds.size);
+      this.updateUnreadCount();
     }
   }
 
-  reset(): void {
+  constructor() {
+    inject(AuthSessionService).sessionChanges.pipe(takeUntilDestroyed()).subscribe(() => this.reset());
+  }
+
+  private reset(): void {
     this.sessionEnded.next();
     this.started = false;
     this.unreadIds.clear();
     this.recentOrderIds.clear();
-    this.unread.set(0);
+    this.updateUnreadCount();
+  }
+
+  private updateUnreadCount(): void {
+    const count = this.unreadIds.size;
+    this.unread.set(count);
+    this.title.setUnreadOrders(count);
   }
 
   start(): void {
@@ -54,7 +67,7 @@ export class LiveOrdersService {
         this.recentOrderIds.add(order.id);
         if (order.isRead !== true) {
           this.unreadIds.add(order.id);
-          this.unread.set(this.unreadIds.size);
+          this.updateUnreadCount();
         }
       }
       this.changes.next({ kind: 'created', id: order.id, statusId: order.statusId });

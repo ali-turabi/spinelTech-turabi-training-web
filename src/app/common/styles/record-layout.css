@@ -1,14 +1,9 @@
 /* Main record views share a viewport shell. Dialogs keep their own sizing. */
 .dashboard-layout:has(.content > * .record-panel) {
-  --record-gutter: 1rem;
   --record-ink: var(--turabi-ink);
   --record-line: var(--turabi-line);
 }
-.dashboard-layout:has(.content > * .record-panel) > .workspace {
-  min-block-size: 0;
-  block-size: auto;
-}
-.dashboard-layout.dashboard-layout > .workspace > .content:has(> * .record-panel) {
+.dashboard-layout.dashboard-layout > .content:has(> * .record-panel) {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -16,7 +11,7 @@
   min-inline-size: 0;
   overflow: visible;
 }
-.content > :is(.shop-page-title, .alert) { flex-shrink: 0; }
+.content > .alert { flex-shrink: 0; }
 .dashboard-layout .content > :not(router-outlet):has(.record-panel) {
   display: flex;
   flex-direction: column;
@@ -43,7 +38,7 @@
 .dashboard-layout .content .record-panel > :not(.record-body) { flex-shrink: 0; }
 .dashboard-layout .content .record-panel > .record-body {
   flex: 1 1 0;
-  min-block-size: 10rem;
+  min-block-size: 0;
   min-inline-size: 0;
   max-block-size: none;
   height: auto;
@@ -92,15 +87,11 @@
   .dashboard-layout .content .cart-layout { grid-template-rows: minmax(19rem, 1fr) auto; }
 }
 @media (max-width: 62rem) {
-  .dashboard-layout:has(.content > * .record-panel) { --record-gutter: .65rem; }
   .dashboard-layout .content .record-panel .stable-footer { min-block-size: 4.5rem; }
 }
 @media (max-width: 47.9375rem) {
-  .dashboard-layout:has(.content > * .record-panel) > .workspace {
-    block-size: auto;
-  }
   .dashboard-layout .content .record-panel > .record-body {
-    flex-basis: clamp(12rem, 42dvh, 24rem);
+    flex: 1 1 auto;
   }
   .dashboard-layout .content .record-panel .record-body .history-table thead { position: absolute; }
 }
@@ -118,4 +109,42 @@
 .record-panel .products-table tbody td:last-child { white-space: nowrap; }
 @media (max-width: 37rem) {
   .record-panel .history-state-row > td { grid-column: 1 / -1; }
+}
+
+/* Give the table body real space before data arrives. The toolbar and pager keep their natural height. */
+@media (min-width: 768px) {
+  .dashboard-layout.dashboard-layout > .content:has([data-paginated]) {
+    height: calc(100dvh - var(--header-height) - var(--footer-height));
+    padding-block: clamp(.75rem, 1.25vw, 1.25rem);
+  }
+  .dashboard-layout .content [data-paginated] > .record-body {
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+}
+.dashboard-layout .content [data-paginated] .stable-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+}
+.dashboard-layout .content [data-paginated] .stable-footer > nav {
+  margin-inline-start: auto;
+}
+
+/* Shared controls for the main records, regardless of role. */
+#turabi-app .dashboard-layout .content [data-paginated] .record-body thead th {
+  padding: .7rem .8rem;
+  border-bottom: 1px solid var(--turabi-table-line);
+  background: var(--turabi-table-head);
+  color: #475569;
+  font-size: .77rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+#turabi-app .dashboard-layout .content [data-paginated] .stable-footer button {
+  min-height: 2.15rem;
+  border-radius: .55rem;
 }

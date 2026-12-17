@@ -1,4 +1,4 @@
-<section class="record-panel notification-list" [class.admin-inbox]="!state.customer()" aria-label="Notifications">
+<section data-paginated class="record-panel notification-list" [class.admin-inbox]="!state.customer()" aria-label="Notifications">
   <header>
     @if (state.customer()) {
       <div class="notification-heading"><span>{{ state.unreadCount() }} unread</span></div>
@@ -33,7 +33,7 @@
     </div>
   </header>
 
-  <div class="record-body stable-content stable-notifications" tabindex="0" role="region" aria-label="Notification results" [style.--stable-rows]="pageSize">
+  <div class="record-body stable-content stable-notifications" tabindex="0" role="region" aria-label="Notification results">
   @if (state.readError()) { <p class="alert alert-danger mx-3" role="alert">{{ state.readError() }}</p> }
   @if (error()) {
     <div class="p-3"><p role="alert">{{ error() }}</p><button type="button" class="btn btn-sm btn-outline-primary" (click)="load(page()?.pageNumber ?? 1)">Try again</button></div>

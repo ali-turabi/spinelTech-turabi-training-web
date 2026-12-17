@@ -1,4 +1,4 @@
-<section class="record-panel accounts-card accounts-center" aria-label="accounts" [attr.aria-busy]="loading()">
+<section data-paginated class="record-panel accounts-card accounts-center" aria-label="accounts" [attr.aria-busy]="loading()">
   <header class="accounts-toolbar">
 
     <div class="accounts-overview" aria-live="polite"><span class="accounts-symbol"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2H3m13-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2h-3"/></svg></span>@if (results(); as page) { <strong>{{ page.totalCount }} {{ page.totalCount === 1 ? 'account' : 'accounts' }}</strong> }</div>
@@ -15,7 +15,7 @@
       <button type="button" class="btn btn-outline-primary" [disabled]="!term()" (click)="search('')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg> Clear search</button>
     </div>
   </header>
-  <div class="table-responsive record-body stable-table-region accounts-results" [style.--stable-rows]="accountPageSize" [class.refreshing]="loading() && results()" tabindex="0" role="region" aria-label="Account results">
+  <div class="table-responsive record-body stable-table-region accounts-results" [class.refreshing]="loading() && results()" tabindex="0" role="region" aria-label="Account results">
     <table class="table accounts-table" role="table">
       <colgroup><col class="identity-column"><col class="email-column"><col class="quantity-column"><col class="quantity-column"><col class="total-column"><col class="status-column"><col class="actions-column"></colgroup>
       <thead role="rowgroup"><tr role="row"><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Orders</th><th scope="col">Delivered</th><th scope="col">Delivered total</th><th scope="col">Status</th><th scope="col" class="account-actions-heading">Actions</th></tr></thead>
@@ -84,23 +84,24 @@
   </header>
   <div class="accounts-dialog-body stable-content" [attr.aria-busy]="historyLoading()">
     @let page = history();
-    @if (historyError()) {
-      <p role="alert">{{ historyError() }}</p>
-      <button type="button" class="btn btn-outline-primary" (click)="loadHistory(history()?.pageNumber ?? 1)">Retry</button>
-    } @else if (historyLoading()) {
-      <p role="status" class="mb-0">Loading order history…</p>
-    } @else if (page) {
+    @if (page) {
       <dl class="accounts-report-facts">
         <div><dt>Total orders</dt><dd>{{ page.totalCount }}</dd></div>
         <div><dt>Delivered orders</dt><dd>{{ customer()?.deliveredCount }}</dd></div>
         <div><dt>Delivered order total</dt><dd>{{ page.deliveredOrderTotal | number:'1.2-2' }}</dd></div>
       </dl>
-      @if (page.items.length) {
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Customer orders">
+    }
+    <div class="table-responsive record-body" tabindex="0" role="region" aria-label="Customer orders">
+      @if (historyError()) {
+        <p role="alert">{{ historyError() }}</p>
+        <button type="button" class="btn btn-outline-primary" (click)="loadHistory(1)">Retry</button>
+      } @else if (historyLoading()) {
+        <p role="status" class="mb-0">Loading order history…</p>
+      } @else if (page?.items?.length) {
           <table class="table mb-0">
             <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="text-end">Total</th></tr></thead>
             <tbody role="rowgroup">
-              @for (order of page.items; track order.id) {
+              @for (order of page?.items ?? []; track order.id) {
                 <tr>
                   <th scope="row" class="admin-identity-cell" role="rowheader"><a routerLink="/admin/orders" [queryParams]="{detail: order.id}">#{{ order.id }}</a></th>
                   <td>{{ order.orderDate | date:'mediumDate' }}</td><td>{{ order.status }}</td>
@@ -110,18 +111,21 @@
               }
             </tbody>
           </table>
-        </div>
-        @if (page.totalPages > 1) {
-          <nav class="d-flex align-items-center gap-2 mt-3" aria-label="Order history pages">
-            <span class="me-auto">Page {{ page.pageNumber }} of {{ page.totalPages }}</span>
-            <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="page.pageNumber <= 1"
-              (click)="loadHistory(page.pageNumber - 1)">Previous</button>
-            <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="loading() || page.pageNumber >= page.totalPages"
-              (click)="loadHistory(page.pageNumber + 1)">Next</button>
-          </nav>
-        }
-      } @else { <p class="mb-0">This customer has no orders yet.</p> }
-    }
+      } @else if (page) {
+        <p class="mb-0">This customer has no orders yet.</p>
+      }
+    </div>
+    <nav class="stable-footer table-pagination" aria-label="Order history pages">
+      @if (page) {
+        <span>Page {{ page.pageNumber }} of {{ page.totalPages || 1 }}</span>
+        <button type="button" class="btn btn-sm btn-outline-primary"
+          [disabled]="historyLoading() || page.pageNumber <= 1"
+          (click)="loadHistory(page.pageNumber - 1)">Previous</button>
+        <button type="button" class="btn btn-sm btn-outline-primary"
+          [disabled]="historyLoading() || page.pageNumber >= page.totalPages"
+          (click)="loadHistory(page.pageNumber + 1)">Next</button>
+      }
+    </nav>
   </div>
 </dialog>
 

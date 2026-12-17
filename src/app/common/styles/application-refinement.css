@@ -55,7 +55,7 @@
 }
 
 #turabi-app .dashboard-layout :is(.record-body, .table-responsive) tbody :is(th, td) {
-  padding: .75rem .9rem;
+  padding: .55rem .8rem;
   border-bottom: 1px solid var(--turabi-table-line);
   background: #fff;
   color: #334155;

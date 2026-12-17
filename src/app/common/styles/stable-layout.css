@@ -1,10 +1,7 @@
 .stable-content { min-block-size: clamp(12rem, 42svh, 30rem); }
-.stable-content.stable-catalog { min-block-size: clamp(33rem, 60svh, 38rem); }
 .stable-content.stable-cart { min-block-size: clamp(13rem, 38svh, 26rem); }
 .cart-panel.stable-cart { display: flex; flex-direction: column; }
 .stable-cart .cart-footer { margin-block-start: auto; }
-.catalog-results.stable-catalog { display: flex; flex-direction: column; }
-.catalog-results.stable-catalog .catalog-pagination { margin-block-start: auto; }
 .stable-footer { min-block-size: 3.25rem; }
 
 @media (max-width: 48rem) {
@@ -15,11 +12,6 @@
 @media (max-width: 62rem) {
   .dashboard-layout .content .stable-footer { min-block-size: 6.5rem; }
 }
-.stable-content:is(.stable-notifications,.stable-order-history) {
-  min-block-size: calc(var(--stable-rows, 5) * var(--stable-row-size, 4rem));
-
-}
-.stable-catalog .catalog-footer { margin-block-start: auto; }
 .dashboard-layout .content :is(.lookups-heading,.admin-record-heading) { min-block-size: 1.8rem; }
 .dashboard-layout .content .lookups-heading { min-block-size: 2.75rem; }
 

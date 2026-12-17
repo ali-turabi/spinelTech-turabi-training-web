@@ -267,7 +267,6 @@ export class OrdersComponent implements OnInit {
 
           this.orders.set(response.items);
           this.pageNumber = response.pageNumber;
-          this.pageSize = response.pageSize;
           this.totalCount = response.totalCount;
           this.totalPages = response.totalPages;
           this.hasNextPage = response.hasNextPage;
